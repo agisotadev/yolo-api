@@ -1,0 +1,187 @@
+---
+- name: Build and Deploy zed.md Apps Locally
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  
+  vars:
+    repo_root: "{{ playbook_dir }}/../../.."
+    yoloapi_port: 8080
+    control_port: 3000
+    
+  tasks:
+    # ============================================
+    # Bootstrap - Check Prerequisites
+    # ============================================
+    - name: Check macOS version
+      ansible.builtin.debug:
+        msg: "Running on macOS {{ ansible_distribution_version }}"
+    
+    - name: Check Xcode Command Line Tools
+      ansible.builtin.command: xcode-select -p
+      register: xcode_path
+      ignore_errors: true
+      changed_when: false
+    
+    - name: Fail if Xcode CLT not found
+      ansible.builtin.fail:
+        msg: "Xcode Command Line Tools not installed. Run: xcode-select --install"
+      when: xcode_path.rc != 0
+    
+    - name: Check Homebrew
+      ansible.builtin.command: which brew
+      register: brew_path
+      ignore_errors: true
+      changed_when: false
+    
+    - name: Fail if Homebrew not found
+      ansible.builtin.fail:
+        msg: "Homebrew not installed. See https://brew.sh"
+      when: brew_path.rc != 0
+    
+    # ============================================
+    # Build Counter
+    # ============================================
+    - name: Build Counter (SwiftPM)
+      ansible.builtin.command: swift build
+      args:
+        chdir: "{{ repo_root }}/apps/counter"
+      register: counter_build
+      changed_when: "'Build complete' in counter_build.stdout"
+    
+    - name: Counter build result
+      ansible.builtin.debug:
+        msg: "✅ Counter built successfully"
+    
+    # ============================================
+    # Build Yolo
+    # ============================================
+    - name: Resolve Yolo packages
+      ansible.builtin.command: xcodebuild -project Yolo.xcodeproj -resolvePackageDependencies
+      args:
+        chdir: "{{ repo_root }}/apps/yolo"
+      changed_when: false
+    
+    - name: Build Yolo (Xcode)
+      ansible.builtin.command: >
+        xcodebuild -project Yolo.xcodeproj -scheme Yolo 
+        -configuration Debug build CODE_SIGNING_ALLOWED=NO
+      args:
+        chdir: "{{ repo_root }}/apps/yolo"
+      register: yolo_build
+      changed_when: "'BUILD SUCCEEDED' in yolo_build.stdout"
+    
+    - name: Yolo build result
+      ansible.builtin.debug:
+        msg: "✅ Yolo built successfully"
+    
+    # ============================================
+    # Build YoloAPI
+    # ============================================
+    - name: Build YoloAPI (Go)
+      ansible.builtin.command: go build -o yoloapi ./cmd/server/
+      args:
+        chdir: "{{ repo_root }}/apps/yoloapi"
+      register: yoloapi_build
+      changed_when: true
+    
+    - name: Run YoloAPI tests
+      ansible.builtin.command: go test ./...
+      args:
+        chdir: "{{ repo_root }}/apps/yoloapi"
+      register: yoloapi_tests
+      changed_when: false
+    
+    - name: YoloAPI build result
+      ansible.builtin.debug:
+        msg: "✅ YoloAPI built and tested successfully"
+    
+    # ============================================
+    # Build Control
+    # ============================================
+    - name: Check Control dependencies
+      ansible.builtin.stat:
+        path: "{{ repo_root }}/apps/control/node_modules"
+      register: control_node_modules
+    
+    - name: Install Control dependencies
+      ansible.builtin.command: npm ci
+      args:
+        chdir: "{{ repo_root }}/apps/control"
+      when: not control_node_modules.stat.exists
+    
+    - name: Build Control
+      ansible.builtin.command: npm run build
+      args:
+        chdir: "{{ repo_root }}/apps/control"
+      register: control_build
+      changed_when: true
+    
+    - name: Control build result
+      ansible.builtin.debug:
+        msg: "✅ Control built successfully"
+    
+    # ============================================
+    # Deploy - Create launchd services
+    # ============================================
+    - name: Create LaunchAgents directory
+      ansible.builtin.file:
+        path: "{{ ansible_env.HOME }}/Library/LaunchAgents"
+        state: directory
+        mode: '0755'
+    
+    - name: Create YoloAPI launchd plist
+      ansible.builtin.template:
+        src: ../templates/yoloapi.plist.j2
+        dest: "{{ ansible_env.HOME }}/Library/LaunchAgents/zed.md.yoloapi.plist"
+        mode: '0644'
+      vars:
+        working_dir: "{{ repo_root }}/apps/yoloapi"
+        log_dir: "{{ ansible_env.HOME }}/Library/Logs/yoloapi"
+    
+    - name: Create Control launchd plist
+      ansible.builtin.template:
+        src: ../templates/control.plist.j2
+        dest: "{{ ansible_env.HOME }}/Library/LaunchAgents/zed.md.control.plist"
+        mode: '0644'
+      vars:
+        working_dir: "{{ repo_root }}/apps/control"
+        dist_dir: "{{ repo_root }}/apps/control/dist"
+    
+    - name: Create log directories
+      ansible.builtin.file:
+        path: "{{ ansible_env.HOME }}/Library/Logs/{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - yoloapi
+        - control
+    
+    # ============================================
+    # Summary
+    # ============================================
+    - name: Build and Deploy Summary
+      ansible.builtin.debug:
+        msg: |
+          ========================================
+          ✅ BUILD AND DEPLOY COMPLETE
+          ========================================
+          
+          Apps Built:
+            • Counter: {{ repo_root }}/apps/counter/.build/debug/Counter
+            • Yolo: ~/Library/Developer/Xcode/DerivedData/*/Build/Products/Debug/Yolo.app
+            • YoloAPI: {{ repo_root }}/apps/yoloapi/yoloapi
+            • Control: {{ repo_root }}/apps/control/dist/index.html
+          
+          To start services:
+            launchctl load ~/Library/LaunchAgents/zed.md.yoloapi.plist
+            launchctl load ~/Library/LaunchAgents/zed.md.control.plist
+          
+          Or run manually:
+            cd apps/yoloapi && ./yoloapi
+            cd apps/control && npx serve dist
+          
+          URLs (when running):
+            • YoloAPI: http://localhost:8080
+            • Control: http://localhost:3000
+          ========================================

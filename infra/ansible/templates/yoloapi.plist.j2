@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>zed.md.yoloapi</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>{{ working_dir }}/yoloapi</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>{{ working_dir }}</string>
+    <key>StandardOutPath</key>
+    <string>{{ log_dir }}/stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>{{ log_dir }}/stderr.log</string>
+    <key>KeepAlive</key>
+    <true/>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+</dict>
+</plist>
