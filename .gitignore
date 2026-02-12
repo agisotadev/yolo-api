@@ -1,0 +1,36 @@
+.build/
+.swiftpm/
+.DS_Store
+artifacts/
+build/
+build-mas/
+logs/
+.xcuserstate
+._*
+CodMate.app
+
+# Xcode per-user state and caches
+**/xcuserdata/**
+**/*.xcuserstate
+**/*.xcbkptlist
+CodMate.xcodeproj/project.xcworkspace/xcuserdata/
+codmate.xcodeproj/project.xcworkspace/xcuserdata/
+CodMate.xcodeproj/xcuserdata/
+codmate.xcodeproj/xcuserdata/
+
+# Vendored or local packages to exclude
+SwiftTerm/
+dist/
+.env
+.comate
+.serena
+# Project-level AI assistant configs (generated at runtime)
+.claude/
+.codex/
+.gemini/
+
+# Sisyphus (agent) workspace
+.sisyphus/
+
+# Local build artifacts
+libghostty.a
