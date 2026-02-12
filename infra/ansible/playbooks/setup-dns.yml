@@ -1,0 +1,44 @@
+---
+- name: Setup Cloudflare DNS for zed.md
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../group_vars/all.yml
+  
+  tasks:
+    - name: Create DNS records for subdomains
+      ansible.builtin.uri:
+        url: "https://api.cloudflare.com/client/v4/zones/{{ cloudflare_zone_id }}/dns_records"
+        method: POST
+        headers:
+          Authorization: "Bearer {{ cloudflare_api_token }}"
+          Content-Type: "application/json"
+        body:
+          type: CNAME
+          name: "{{ item.name }}"
+          content: "{{ root_domain }}"
+          ttl: 1
+          proxied: true
+        body_format: json
+        status_code: [200, 400]
+      loop:
+        - { name: "counter.{{ root_domain }}", comment: "Counter source code routing" }
+        - { name: "yolo.{{ root_domain }}", comment: "Yolo source code routing" }
+        - { name: "api.{{ root_domain }}", comment: "YoloAPI endpoint - headscale only" }
+        - { name: "control.{{ root_domain }}", comment: "Control management UI" }
+      register: dns_results
+      changed_when: dns_results.status == 200
+    
+    - name: Display DNS setup results
+      ansible.builtin.debug:
+        msg: |
+          DNS Records configured:
+          - counter.{{ root_domain }} -> {{ root_domain }} (CNAME)
+          - yolo.{{ root_domain }} -> {{ root_domain }} (CNAME)
+          - api.{{ root_domain }} -> {{ root_domain }} (CNAME)
+          - control.{{ root_domain }} -> {{ root_domain }} (CNAME)
+          
+          Next steps:
+          1. Configure Cloudflare Access rules for api.{{ root_domain }} to restrict to headscale
+          2. Set up origin server rules for control.{{ root_domain }}
+          3. Configure page rules for counter.{{ root_domain }} and yolo.{{ root_domain }}

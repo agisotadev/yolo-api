@@ -1,0 +1,42 @@
+---
+- name: Push Monorepo to GitLab
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - ../group_vars/all.yml
+  
+  tasks:
+    - name: Check if GitLab remote exists
+      ansible.builtin.command: git remote get-url gitlab
+      args:
+        chdir: "{{ playbook_dir }}/../../.."
+      register: gitlab_remote
+      ignore_errors: true
+      changed_when: false
+    
+    - name: Add GitLab remote
+      ansible.builtin.command: >
+        git remote add gitlab 
+        https://oauth2:{{ gitlab_token }}@{{ gitlab_url | replace('https://', '') }}/{{ gitlab_namespace }}/{{ gitlab_repo }}.git
+      args:
+        chdir: "{{ playbook_dir }}/../../.."
+      when: gitlab_remote.rc != 0
+    
+    - name: Update GitLab remote URL
+      ansible.builtin.command: >
+        git remote set-url gitlab 
+        https://oauth2:{{ gitlab_token }}@{{ gitlab_url | replace('https://', '') }}/{{ gitlab_namespace }}/{{ gitlab_repo }}.git
+      args:
+        chdir: "{{ playbook_dir }}/../../.."
+      when: gitlab_remote.rc == 0
+    
+    - name: Push to GitLab
+      ansible.builtin.command: git push -u gitlab main --force
+      args:
+        chdir: "{{ playbook_dir }}/../../.."
+      register: push_result
+      changed_when: "'Done' in push_result.stdout"
+    
+    - name: Display push result
+      ansible.builtin.debug:
+        msg: "Successfully pushed to GitLab: {{ gitlab_url }}/{{ gitlab_namespace }}/{{ gitlab_repo }}"

@@ -1,0 +1,32 @@
+# zed.md Monorepo Configuration
+# Copy this to group_vars/all.yml and fill in your values
+
+# GitLab Configuration
+gitlab_url: "https://gitlab.com"
+gitlab_namespace: "YOUR_NAMESPACE"  # e.g., zedmd
+gitlab_repo: "zed.md"
+gitlab_token: "{{ vault_gitlab_token }}"
+
+# Domain Configuration
+root_domain: "zed.md"
+subdomains:
+  counter: "counter.zed.md"      # Source code routing for Counter
+  yolo: "yolo.zed.md"            # Source code routing for Yolo
+  yoloapi: "api.zed.md"          # API endpoint (headscale-only)
+  control: "control.zed.md"      # Management UI
+
+# Cloudflare DNS Configuration
+cloudflare_api_token: "{{ vault_cloudflare_api_token }}"
+cloudflare_zone_id: "{{ vault_cloudflare_zone_id }}"
+
+# Headscale Configuration (for API access control)
+headscale_tailnet: "your-tailnet-name"
+headscale_api_key: "{{ vault_headscale_api_key }}"
+
+# Service Ports
+yoloapi_port: 8080
+control_port: 3000
+
+# macOS User
+macos_user: "{{ ansible_user_id }}"
+macos_home: "{{ ansible_env.HOME }}"
