@@ -22,7 +22,7 @@ actor SkillsStore {
 
     static func `default`(fileManager: FileManager = .default) -> Paths {
       let home = SessionPreferencesStore.getRealUserHomeURL()
-      let root = home.appendingPathComponent(".codmate", isDirectory: true)
+      let root = home.appendingPathComponent(".counter", isDirectory: true)
         .appendingPathComponent("skills", isDirectory: true)
       return Paths(
         root: root,
@@ -61,7 +61,7 @@ actor SkillsStore {
     guard !path.isEmpty else { return }
     let url = URL(fileURLWithPath: path, isDirectory: true)
     if fm.fileExists(atPath: url.path) {
-      if isCodMateManagedSkill(at: url) || url.standardizedFileURL.path.hasPrefix(paths.libraryDir.standardizedFileURL.path) {
+      if isCounterManagedSkill(at: url) || url.standardizedFileURL.path.hasPrefix(paths.libraryDir.standardizedFileURL.path) {
         try? fm.removeItem(at: url)
       }
     }
@@ -336,7 +336,7 @@ metadata:
   func validate(request: SkillInstallRequest) async -> Bool {
     do {
       let tempRoot = fm.temporaryDirectory
-        .appendingPathComponent("codmate-skill-validate-\(UUID().uuidString)", isDirectory: true)
+        .appendingPathComponent("counter-skill-validate-\(UUID().uuidString)", isDirectory: true)
       try fm.createDirectory(at: tempRoot, withIntermediateDirectories: true)
       defer { try? fm.removeItem(at: tempRoot) }
 
@@ -355,7 +355,7 @@ metadata:
     resolution: SkillConflictResolution? = nil
   ) async throws -> SkillInstallOutcome {
     let tempRoot = fm.temporaryDirectory
-      .appendingPathComponent("codmate-skill-install-\(UUID().uuidString)", isDirectory: true)
+      .appendingPathComponent("counter-skill-install-\(UUID().uuidString)", isDirectory: true)
     try fm.createDirectory(at: tempRoot, withIntermediateDirectories: true)
     defer { try? fm.removeItem(at: tempRoot) }
 
@@ -378,7 +378,7 @@ metadata:
 
     if fm.fileExists(atPath: destination.path) {
       if resolution == .skip { return .skipped }
-      let managed = isCodMateManagedSkill(at: destination)
+      let managed = isCounterManagedSkill(at: destination)
       if managed || resolution == .overwrite {
         try? fm.removeItem(at: destination)
       } else {
@@ -497,7 +497,7 @@ metadata:
       if let hit = nested.first(where: { hasSkillFile(in: $0) }) { return hit }
     }
     if hasSkillFile(in: tempRoot) { return tempRoot }
-    throw NSError(domain: "CodMate", code: -1, userInfo: [NSLocalizedDescriptionKey: "SKILL.md not found"])
+    throw NSError(domain: "Counter", code: -1, userInfo: [NSLocalizedDescriptionKey: "SKILL.md not found"])
   }
 
   private func hasSkillFile(in dir: URL) -> Bool {
@@ -524,7 +524,7 @@ metadata:
     if ditto.terminationStatus != 0 {
       let data = pipe.fileHandleForReading.readDataToEndOfFile()
       let output = String(data: data, encoding: .utf8) ?? ""
-      throw NSError(domain: "CodMate", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to extract zip: \(output)"])
+      throw NSError(domain: "Counter", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to extract zip: \(output)"])
     }
     return tempRoot
   }
@@ -553,9 +553,9 @@ metadata:
   }
 
   func writeMarker(to dir: URL, id: String, sourceType: String = "installed") throws {
-    let marker = dir.appendingPathComponent(".codmate.json", isDirectory: false)
+    let marker = dir.appendingPathComponent(".counter.json", isDirectory: false)
     let obj: [String: Any] = [
-      "managedByCodMate": true,
+      "managedByCounter": true,
       "id": id,
       "sourceType": sourceType
     ]
@@ -563,17 +563,17 @@ metadata:
     try data.write(to: marker, options: .atomic)
   }
 
-  func isCodMateManagedSkill(at dir: URL) -> Bool {
-    let marker = dir.appendingPathComponent(".codmate.json", isDirectory: false)
+  func isCounterManagedSkill(at dir: URL) -> Bool {
+    let marker = dir.appendingPathComponent(".counter.json", isDirectory: false)
     guard fm.fileExists(atPath: marker.path),
           let data = try? Data(contentsOf: marker),
           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
     else { return false }
-    return (obj["managedByCodMate"] as? Bool) == true
+    return (obj["managedByCounter"] as? Bool) == true
   }
 
   func getSourceType(at dir: URL) -> String? {
-    let marker = dir.appendingPathComponent(".codmate.json", isDirectory: false)
+    let marker = dir.appendingPathComponent(".counter.json", isDirectory: false)
     guard fm.fileExists(atPath: marker.path),
           let data = try? Data(contentsOf: marker),
           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
@@ -584,7 +584,7 @@ metadata:
   func conflictInfo(forProposedId id: String) -> SkillInstallConflict? {
     let dest = paths.libraryDir.appendingPathComponent(id, isDirectory: true)
     guard fm.fileExists(atPath: dest.path) else { return nil }
-    let managed = isCodMateManagedSkill(at: dest)
+    let managed = isCounterManagedSkill(at: dest)
     let suggested = suggestNewId(basedOn: id)
     return SkillInstallConflict(
       proposedId: id,

@@ -9,9 +9,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/watcher/synthesizer"
-	coreauth "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
+	"github.com/zedmd/yoloapi/internal/config"
+	"github.com/zedmd/yoloapi/internal/watcher/synthesizer"
+	coreauth "github.com/zedmd/yoloapi/sdk/cliproxy/auth"
 )
 
 func (w *Watcher) setAuthUpdateQueue(queue chan<- AuthUpdate) {

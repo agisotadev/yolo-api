@@ -7,7 +7,7 @@ actor HooksSyncService {
     if SessionPreferencesStore.isCLIEnabled(.codex) {
       let service = CodexConfigService()
       do {
-        warnings.append(contentsOf: try await service.applyHooksFromCodMate(rules))
+        warnings.append(contentsOf: try await service.applyHooksFromCounter(rules))
       } catch {
         warnings.append(HookSyncWarning(provider: .codex, message: "Failed to apply hooks: \(error.localizedDescription)"))
       }
@@ -16,7 +16,7 @@ actor HooksSyncService {
     if SessionPreferencesStore.isCLIEnabled(.claude) {
       let service = ClaudeSettingsService()
       do {
-        warnings.append(contentsOf: try await service.applyHooksFromCodMate(rules))
+        warnings.append(contentsOf: try await service.applyHooksFromCounter(rules))
       } catch {
         warnings.append(HookSyncWarning(provider: .claude, message: "Failed to apply hooks: \(error.localizedDescription)"))
       }
@@ -25,7 +25,7 @@ actor HooksSyncService {
     if SessionPreferencesStore.isCLIEnabled(.gemini) {
       let service = GeminiSettingsService()
       do {
-        warnings.append(contentsOf: try await service.applyHooksFromCodMate(rules))
+        warnings.append(contentsOf: try await service.applyHooksFromCounter(rules))
       } catch {
         warnings.append(HookSyncWarning(provider: .gemini, message: "Failed to apply hooks: \(error.localizedDescription)"))
       }

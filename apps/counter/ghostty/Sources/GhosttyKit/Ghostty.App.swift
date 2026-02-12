@@ -1,6 +1,6 @@
 //
 //  Ghostty.App.swift
-//  CodMate
+//  Counter
 //
 //  Minimal Ghostty app wrapper - Phase 1: Basic lifecycle
 //
@@ -19,7 +19,7 @@ import SwiftUI
 
 public enum Ghostty {
     static let logger = Logger(
-        subsystem: Bundle.main.bundleIdentifier ?? "ai.umate.codmate", category: "Ghostty")
+        subsystem: Bundle.main.bundleIdentifier ?? "ai.umate.counter", category: "Ghostty")
 
     /// Wrapper to hold reference to a surface for tracking
     /// Note: ghostty_surface_t is an opaque pointer, so we store it directly
@@ -487,8 +487,8 @@ extension Ghostty {
                 try configContent.write(toFile: configFilePath, atomically: true, encoding: .utf8)
 
                 // Set XDG_CONFIG_HOME to our temp directory
-                // With bundle ID "ai.umate.codmate", Ghostty will look for config at:
-                // ~/Library/Application Support/ai.umate.codmate/config (won't exist)
+                // With bundle ID "ai.umate.counter", Ghostty will look for config at:
+                // ~/Library/Application Support/ai.umate.counter/config (won't exist)
                 // So it will use our XDG config only
                 setenv(
                     "XDG_CONFIG_HOME", (tempDir as NSString).appendingPathComponent(".config"), 1)

@@ -13,7 +13,7 @@ final class CLIProxyBridge: ObservableObject {
     // MARK: - Properties
     
     private var listener: NWListener? 
-    private let stateQueue = DispatchQueue(label: "io.codmate.proxy-bridge-state")
+    private let stateQueue = DispatchQueue(label: "io.counter.proxy-bridge-state")
     
     /// The port this proxy listens on (user-facing port)
     /// IMPORTANT: This should NOT have a default value. Always call configure() before start().

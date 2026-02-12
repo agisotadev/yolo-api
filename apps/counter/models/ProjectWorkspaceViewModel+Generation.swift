@@ -9,7 +9,7 @@ extension ProjectWorkspaceViewModel {
     ///   - currentTitle: The current title being edited (may differ from task.title)
     ///   - currentDescription: The current description being edited (may differ from task.description)
     ///   - force: If true, skip confirmation dialog
-    func generateTitleAndDescription(for task: CodMateTask, currentTitle: String? = nil, currentDescription: String? = nil, force: Bool = false) async {
+    func generateTitleAndDescription(for task: CounterTask, currentTitle: String? = nil, currentDescription: String? = nil, force: Bool = false) async {
         // Check if task already has title or description
         let hasTitle = !task.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let hasDescription = task.description?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false

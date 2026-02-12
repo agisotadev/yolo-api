@@ -96,7 +96,7 @@ struct MCPImportSheet: View {
               }
 
               if item.hasConflict {
-                Label("Already exists in CodMate (default: skip)", systemImage: "exclamationmark.triangle")
+                Label("Already exists in Counter (default: skip)", systemImage: "exclamationmark.triangle")
                   .font(.caption)
                   .foregroundStyle(.orange)
               } else if item.hasNameCollision {
@@ -203,7 +203,7 @@ struct SkillsImportSheet: View {
               }
 
               if item.hasConflict {
-                Label(item.conflictDetail ?? "Already exists in CodMate (default: skip)", systemImage: "exclamationmark.triangle")
+                Label(item.conflictDetail ?? "Already exists in Counter (default: skip)", systemImage: "exclamationmark.triangle")
                   .font(.caption)
                   .foregroundStyle(.orange)
               }
@@ -326,7 +326,7 @@ struct CommandsImportSheet: View {
               }
 
               if item.hasConflict {
-                Label("Already exists in CodMate (default: skip)", systemImage: "exclamationmark.triangle")
+                Label("Already exists in Counter (default: skip)", systemImage: "exclamationmark.triangle")
                   .font(.caption)
                   .foregroundStyle(.orange)
               }
@@ -464,7 +464,7 @@ struct HooksImportSheet: View {
               }
 
               if item.hasConflict {
-                Label("Already exists in CodMate (default: skip)", systemImage: "exclamationmark.triangle")
+                Label("Already exists in Counter (default: skip)", systemImage: "exclamationmark.triangle")
                   .font(.caption)
                   .foregroundStyle(.orange)
               } else if item.hasNameCollision {

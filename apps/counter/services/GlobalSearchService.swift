@@ -658,11 +658,11 @@ actor GlobalSearchService {
     return (meta.asProject(), meta.updatedAt)
   }
 
-  private func loadTask(at url: URL) -> CodMateTask? {
+  private func loadTask(at url: URL) -> CounterTask? {
     guard let data = try? Data(contentsOf: url) else { return nil }
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
-    return try? decoder.decode(CodMateTask.self, from: data)
+    return try? decoder.decode(CounterTask.self, from: data)
   }
 
   nonisolated private static func scanSession(
@@ -790,7 +790,7 @@ actor GlobalSearchService {
     guard let data = try? Data(contentsOf: url) else { return [] }
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = .iso8601
-    guard let task = try? decoder.decode(CodMateTask.self, from: data) else { return [] }
+    guard let task = try? decoder.decode(CounterTask.self, from: data) else { return [] }
     let fields = [task.title, task.description, task.tags.joined(separator: " "), task.agentsConfig]
       .compactMap { $0 }
       .joined(separator: "\n")

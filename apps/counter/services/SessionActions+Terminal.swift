@@ -201,7 +201,7 @@ extension SessionActions {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         } catch { /* ignore */  }
 
-        let baseName = "codmate-resume-\(session.id)"
+        let baseName = "counter-resume-\(session.id)"
         let fileName = baseName + ".yaml"
         let fileURL = folder.appendingPathComponent(fileName)
         let commandString: String = {
@@ -219,7 +219,7 @@ extension SessionActions {
 
         let yaml = """
             version: 1
-            name: CodMate Resume \(session.id)
+            name: Counter Resume \(session.id)
             windows:
               - tabs:
                   - title: Codex

@@ -3,7 +3,7 @@ import OSLog
 
 @MainActor
 extension SessionListViewModel {
-    private static let projectLogger = Logger(subsystem: "io.umate.codmate", category: "SessionListVM.ProjectCounts")
+    private static let projectLogger = Logger(subsystem: "io.umate.counter", category: "SessionListVM.ProjectCounts")
     static let otherProjectId = "__other__"
     func loadProjects() async {
         var list = await projectsStore.listProjects()

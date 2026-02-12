@@ -3,13 +3,13 @@
 import PackageDescription
 
 let package = Package(
-  name: "CodMate",
+  name: "Counter",
   defaultLocalization: "en",
   platforms: [.macOS(.v13)],
   products: [
     .executable(
-      name: "CodMate",
-      targets: ["CodMate"]
+      name: "Counter",
+      targets: ["Counter"]
     ),
     .executable(
       name: "notify",
@@ -24,7 +24,7 @@ let package = Package(
   ],
   targets: [
     .executableTarget(
-      name: "CodMate",
+      name: "Counter",
       dependencies: [
         .product(name: "GhosttyKit", package: "ghostty"),
         .product(name: "MCP", package: "swift-sdk"),
@@ -49,12 +49,12 @@ let package = Package(
         "PrivacyInfo.xcprivacy",
         "assets/Assets.xcassets",
         "assets/Info.plist",
-        "assets/CodMate.entitlements",
-        "assets/CodMate-Notify.entitlements",
+        "assets/Counter.entitlements",
+        "assets/Counter-Notify.entitlements",
         "Ghostty-header.h",
       ],
       sources: [
-        "CodMateApp.swift",
+        "CounterApp.swift",
         "models",
         "services",
         "utils",
@@ -67,8 +67,8 @@ let package = Package(
       sources: ["NotifyMain.swift"]
     ),
     .testTarget(
-      name: "CodMateTests",
-      dependencies: ["CodMate"]
+      name: "CounterTests",
+      dependencies: ["Counter"]
     ),
   ],
   swiftLanguageModes: [.v5]

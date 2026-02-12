@@ -165,9 +165,9 @@ def main():
     out = [
         "Third-Party Notices",
         "",
-        "This document lists third-party components included in CodMate distributions, along with their licenses and attributions. The original license texts are reproduced or referenced below.",
+        "This document lists third-party components included in Counter distributions, along with their licenses and attributions. The original license texts are reproduced or referenced below.",
         "",
-        "If you distribute CodMate binaries, keep this file together with `LICENSE`.",
+        "If you distribute Counter binaries, keep this file together with `LICENSE`.",
         "",
         "---",
         "",

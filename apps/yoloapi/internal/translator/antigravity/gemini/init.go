@@ -1,9 +1,9 @@
 package gemini
 
 import (
-	. "github.com/router-for-me/CLIProxyAPI/v6/internal/constant"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/interfaces"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/translator/translator"
+	. "github.com/zedmd/yoloapi/internal/constant"
+	"github.com/zedmd/yoloapi/internal/interfaces"
+	"github.com/zedmd/yoloapi/internal/translator/translator"
 )
 
 func init() {

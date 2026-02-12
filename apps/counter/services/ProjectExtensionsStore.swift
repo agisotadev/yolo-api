@@ -7,7 +7,7 @@ actor ProjectExtensionsStore {
 
     static func `default`(fileManager: FileManager = .default) -> Paths {
       let home = SessionPreferencesStore.getRealUserHomeURL()
-      let root = home.appendingPathComponent(".codmate", isDirectory: true)
+      let root = home.appendingPathComponent(".counter", isDirectory: true)
         .appendingPathComponent("projects", isDirectory: true)
       let extensionsDir = root.appendingPathComponent("extensions", isDirectory: true)
       return Paths(root: root, extensionsDir: extensionsDir)
@@ -54,7 +54,7 @@ actor ProjectExtensionsStore {
 
   static func loadSync(projectId: String) -> ProjectExtensionsConfig? {
     let home = SessionPreferencesStore.getRealUserHomeURL()
-    let url = home.appendingPathComponent(".codmate", isDirectory: true)
+    let url = home.appendingPathComponent(".counter", isDirectory: true)
       .appendingPathComponent("projects", isDirectory: true)
       .appendingPathComponent("extensions", isDirectory: true)
       .appendingPathComponent(projectId + ".json", isDirectory: false)

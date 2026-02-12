@@ -22,11 +22,11 @@ struct SessionListColumnView: View {
   // notify which item is the user's primary (last clicked) for detail focus
   var onPrimarySelect: ((SessionSummary) -> Void)? = nil
   // callback for launching new session with task context
-  var onNewSessionWithTaskContext: ((CodMateTask, SessionSummary?, SessionSource, ExternalTerminalProfile) -> Void)? = nil
+  var onNewSessionWithTaskContext: ((CounterTask, SessionSummary?, SessionSource, ExternalTerminalProfile) -> Void)? = nil
   @EnvironmentObject private var viewModel: SessionListViewModel
   @Environment(\.colorScheme) private var colorScheme
   @State private var showNewProjectSheet = false
-  @State private var draftTaskFromSession: CodMateTask? = nil
+  @State private var draftTaskFromSession: CounterTask? = nil
   @State private var taskEditingMode: EditTaskSheet.Mode = .edit
   @State private var newProjectPrefill: ProjectEditorSheet.Prefill? = nil
   @State private var newProjectAssignIDs: [String] = []
@@ -350,7 +350,7 @@ struct SessionListColumnView: View {
         }
       }
       Button {
-        draftTaskFromSession = CodMateTask(
+        draftTaskFromSession = CounterTask(
           title: "",
           description: nil,
           projectId: project.id,
@@ -559,7 +559,7 @@ extension SessionListColumnView {
         if viewModel.workspaceVM != nil {
           Button {
             taskEditingMode = .new
-            draftTaskFromSession = CodMateTask(title: "", description: nil, projectId: selectedProject()?.id ?? "")
+            draftTaskFromSession = CounterTask(title: "", description: nil, projectId: selectedProject()?.id ?? "")
           } label: {
             Label("New Task…", systemImage: "checklist")
           }
@@ -616,7 +616,7 @@ extension SessionListColumnView {
         {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+              title: "Counter", body: "Command copied. Paste it in the opened terminal.")
           }
         }
         return
@@ -636,7 +636,7 @@ extension SessionListColumnView {
     if viewModel.shouldCopyCommandsToClipboard && viewModel.preferences.commandCopyNotificationsEnabled {
       Task {
         await SystemNotifier.shared.notify(
-          title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+          title: "Counter", body: "Command copied. Paste it in the opened terminal.")
       }
     }
     // Hint + targeted refresh aligns with viewModel.newSession external path
@@ -741,7 +741,7 @@ extension SessionListColumnView {
         SplitMenuItem(
           id: "resume-embedded-\(session.id)",
           kind: .action(
-            title: "CodMate",
+            title: "Counter",
             systemImage: "macwindow",
             run: {
               NotificationCenter.default.post(
@@ -1177,7 +1177,7 @@ extension TimeInterval {
           endedAt: Date().addingTimeInterval(-3600),
           activeDuration: nil,
           cliVersion: "1.2.3",
-          cwd: "/Users/developer/projects/codmate",
+          cwd: "/Users/developer/projects/counter",
           originator: "developer",
           instructions: "Optimize SwiftUI list performance",
           model: "gpt-4o-mini",

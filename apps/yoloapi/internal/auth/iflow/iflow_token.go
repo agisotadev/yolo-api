@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/misc"
+	"github.com/zedmd/yoloapi/internal/misc"
 )
 
 // IFlowTokenStorage persists iFlow OAuth credentials alongside the derived API key.

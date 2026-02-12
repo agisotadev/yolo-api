@@ -75,7 +75,7 @@ actor CodexAppServerProbeService {
     let client = try CodexRPCClient()
     defer { client.shutdown() }
 
-    try await client.initialize(clientName: "codmate", clientVersion: Bundle.main.shortVersionString)
+    try await client.initialize(clientName: "counter", clientVersion: Bundle.main.shortVersionString)
 
     let rateLimits = try await client.fetchRateLimits().rateLimits
     let account = try? await client.fetchAccount()

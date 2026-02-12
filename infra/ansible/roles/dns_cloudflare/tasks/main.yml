@@ -1,0 +1,19 @@
+- name: Write DNS plan artifact
+  ansible.builtin.copy:
+    dest: "{{ reports_root }}/tests/cloudflare-dns-plan.md"
+    mode: "0644"
+    content: |
+      # Cloudflare DNS Plan
+      Zone: {{ cloudflare_zone }}
+
+      - {{ source_domains.counter }} -> redirect via reverse proxy to GitLab apps/counter
+      - {{ source_domains.yolo }} -> redirect via reverse proxy to GitLab apps/yolo
+      - {{ runtime_domains.control }} -> proxied to local control service
+      - {{ runtime_domains.api }} -> proxied to yoloapi, restricted to {{ headscale_cidr }}
+
+      Token source: CLOUDFLARE_API_TOKEN env or ansible-vault.
+
+- name: Skip direct Cloudflare mutation when token unavailable
+  ansible.builtin.debug:
+    msg: "Cloudflare API token not set; DNS mutations skipped."
+  when: (cloudflare_api_token | default('')) | length == 0

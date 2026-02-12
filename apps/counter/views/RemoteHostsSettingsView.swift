@@ -13,7 +13,7 @@ struct RemoteHostsSettingsPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Remote Hosts").font(.title2).fontWeight(.bold)
-            Text("Choose which SSH hosts CodMate should mirror for remote Codex/Claude sessions.")
+            Text("Choose which SSH hosts Counter should mirror for remote Codex/Claude sessions.")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
 
@@ -49,7 +49,7 @@ struct RemoteHostsSettingsPane: View {
             }
 
             unavailableSection
-            Text("CodMate mirrors only the hosts you enable. Hosts that prompt for passwords will open interactively when needed.")
+            Text("Counter mirrors only the hosts you enable. Hosts that prompt for passwords will open interactively when needed.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -74,7 +74,7 @@ struct RemoteHostsSettingsPane: View {
         VStack(alignment: .leading, spacing: 8) {
             Label("Grant Access to ~/.ssh", systemImage: "lock.square")
                 .font(.headline)
-            Text("CodMate needs permission to read ~/.ssh/config before it can list your SSH hosts. Grant access once and the app will remember it for future launches.")
+            Text("Counter needs permission to read ~/.ssh/config before it can list your SSH hosts. Grant access once and the app will remember it for future launches.")
                 .font(.caption)
                 .foregroundColor(.secondary)
             Button {

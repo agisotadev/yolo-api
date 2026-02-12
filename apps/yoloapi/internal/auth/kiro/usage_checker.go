@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/util"
+	"github.com/zedmd/yoloapi/internal/config"
+	"github.com/zedmd/yoloapi/internal/util"
 )
 
 // UsageQuotaResponse represents the API response structure for usage quota checking.

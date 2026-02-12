@@ -46,7 +46,7 @@ actor ProvidersRegistryService {
         var id: String
         var name: String?
         var `class`: String? // openai-compatible | anthropic | other
-        var managedByCodMate: Bool
+        var managedByCounter: Bool
         // Shared API key environment variable (preferred). Connector-level envKey is deprecated.
         var envKey: String?
         // Optional references for user guidance (Get Key / Docs)
@@ -77,7 +77,7 @@ actor ProvidersRegistryService {
     struct Paths { let home: URL; let fileURL: URL }
     static func defaultPaths(fileManager: FileManager = .default) -> Paths {
         let home = fileManager.homeDirectoryForCurrentUser
-        let dir = home.appendingPathComponent(".codmate", isDirectory: true)
+        let dir = home.appendingPathComponent(".counter", isDirectory: true)
         return Paths(home: dir, fileURL: dir.appendingPathComponent("providers.json"))
     }
 
@@ -261,7 +261,7 @@ actor ProvidersRegistryService {
                 id: p.id,
                 name: p.name,
                 class: "openai-compatible",
-                managedByCodMate: p.managedByCodMate,
+                managedByCounter: p.managedByCounter,
                 envKey: p.envKey,
                 connectors: connectors,
                 catalog: nil,

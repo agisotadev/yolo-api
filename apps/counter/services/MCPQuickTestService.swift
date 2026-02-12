@@ -86,7 +86,7 @@ actor MCPQuickTestService {
                 },
                 logger: nil
             )
-            let client = Client(name: "CodMate", version: "1.0.0")
+            let client = Client(name: "Counter", version: "1.0.0")
             let initResult = try await client.connect(transport: transport)
             // Console diagnostics for investigation
             print("[MCPTest] HTTP connect ok → protocol=\(initResult.protocolVersion) server=\(initResult.serverInfo.name) \(initResult.serverInfo.version)")
@@ -212,7 +212,7 @@ actor MCPQuickTestService {
         let outFD = CInt(childStdin.fileHandleForWriting.fileDescriptor)
         #endif
         let transport = StdioTransport(input: inFD, output: outFD, logger: nil)
-        let client = Client(name: "CodMate", version: "1.0.0")
+        let client = Client(name: "Counter", version: "1.0.0")
         do {
             let initResult = try await client.connect(transport: transport)
             print("[MCPTest] stdio connect ok → protocol=\(initResult.protocolVersion) server=\(initResult.serverInfo.name) \(initResult.serverInfo.version)")

@@ -126,7 +126,7 @@ final class SkillsLibraryViewModel: ObservableObject {
         }.value
         let existing = await store.list()
         let managedIds = Set(existing.map(\.id))
-        // CodMate store is the source of truth; provider directories can drift if edited by other tools.
+        // Counter store is the source of truth; provider directories can drift if edited by other tools.
         let filtered = scanned.filter { !managedIds.contains($0.id) }
 
         var candidates: [SkillImportCandidate] = []
@@ -139,7 +139,7 @@ final class SkillsLibraryViewModel: ObservableObject {
                 updated.renameId = conflict.suggestedId
                 updated.suggestedId = conflict.suggestedId
                 updated.conflictDetail = conflict.existingIsManaged
-                    ? "Existing CodMate-managed skill"
+                    ? "Existing Counter-managed skill"
                     : "Skill already exists"
             }
             candidates.append(updated)
@@ -165,11 +165,11 @@ final class SkillsLibraryViewModel: ObservableObject {
 
         if SecurityScopedBookmarks.shared.isSandboxed {
             let home = SessionPreferencesStore.getRealUserHomeURL()
-            let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+            let counter = home.appendingPathComponent(".counter", isDirectory: true)
             AuthorizationHub.shared.ensureDirectoryAccessOrPrompt(
-                directory: codmate,
+                directory: counter,
                 purpose: .generalAccess,
-                message: "Authorize ~/.codmate to import skills"
+                message: "Authorize ~/.counter to import skills"
             )
         }
 

@@ -50,7 +50,7 @@ actor RemoteSessionMirror {
     init(fileManager: FileManager = .default) {
         self.fileManager = fileManager
         let base = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first!
-            .appendingPathComponent("CodMate", isDirectory: true)
+            .appendingPathComponent("Counter", isDirectory: true)
             .appendingPathComponent("remote", isDirectory: true)
         self.cacheRoot = base
         try? fileManager.createDirectory(at: base, withIntermediateDirectories: true)

@@ -1,6 +1,6 @@
 //
 //  GhosttyTerminalView.swift
-//  CodMate
+//  Counter
 //
 //  NSView subclass that integrates Ghostty terminal rendering
 //
@@ -53,7 +53,7 @@ public class GhosttyTerminalView: NSView {
     /// Current scrollbar state from Ghostty core (used by scroll view)
     var scrollbar: Ghostty.Action.Scrollbar?
 
-    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "ai.umate.codmate", category: "GhosttyTerminal")
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "ai.umate.counter", category: "GhosttyTerminal")
 
     // MARK: - Handler Components
 
@@ -584,7 +584,7 @@ public class GhosttyTerminalView: NSView {
     private func writeImageToTemp(_ image: NSImage) -> URL? {
         guard let data = image.pngData() else { return nil }
         let dir = URL(fileURLWithPath: NSTemporaryDirectory())
-            .appendingPathComponent("codmate-ghostty", isDirectory: true)
+            .appendingPathComponent("counter-ghostty", isDirectory: true)
         do {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         } catch {

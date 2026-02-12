@@ -3,7 +3,7 @@ import AppKit
 import SwiftUI
 
 /// Manages the CLIProxyAPI binary process and configuration.
-/// Integrates the CLI Proxy capability into CodMate.
+/// Integrates the CLI Proxy capability into Counter.
 @MainActor
 final class CLIProxyService: ObservableObject {
     static let shared = CLIProxyService()
@@ -54,7 +54,7 @@ final class CLIProxyService: ObservableObject {
     enum BinarySource: String, Equatable {
         case none
         case homebrew
-        case codmate
+        case counter
         case other
     }
 
@@ -64,7 +64,7 @@ final class CLIProxyService: ObservableObject {
     private var errorPipe: Pipe?
 
     var port: UInt16 {
-        let p = UserDefaults.standard.integer(forKey: "codmate.localserver.port")
+        let p = UserDefaults.standard.integer(forKey: "counter.localserver.port")
         return p > 0 ? UInt16(p) : Self.defaultPort
     }
 
@@ -101,7 +101,7 @@ final class CLIProxyService: ObservableObject {
     private var modelToProviderNameCache: [String: String] = [:]
 
     // Constants
-    private static let githubRepo = "router-for-me/CLIProxyAPIPlus"
+    private static let githubRepo = "zedmd/yoloapi"
     private static let binaryName = "CLIProxyAPI"
 
     private var internalPort: UInt16 {
@@ -111,18 +111,18 @@ final class CLIProxyService: ObservableObject {
     init() {
         // Setup paths in Application Support (for binary only)
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let codMateDir = appSupport.appendingPathComponent("CodMate")
+        let codMateDir = appSupport.appendingPathComponent("Counter")
         let binDir = codMateDir.appendingPathComponent("bin", isDirectory: true)
         try? FileManager.default.createDirectory(at: binDir, withIntermediateDirectories: true)
 
         let homeDir = FileManager.default.homeDirectoryForCurrentUser
-        // Config and auth now live in ~/.codmate/cliproxyapi for easier management
-        let cliproxyapiDir = homeDir.appendingPathComponent(".codmate/cliproxyapi", isDirectory: true)
+        // Config and auth now live in ~/.counter/cliproxyapi for easier management
+        let cliproxyapiDir = homeDir.appendingPathComponent(".counter/cliproxyapi", isDirectory: true)
         try? FileManager.default.createDirectory(at: cliproxyapiDir, withIntermediateDirectories: true)
 
         self.binaryPath = binDir.appendingPathComponent(Self.binaryName).path
         self.configPath = cliproxyapiDir.appendingPathComponent("config.yaml").path
-        self.authDir = homeDir.appendingPathComponent(".codmate/auth").path
+        self.authDir = homeDir.appendingPathComponent(".counter/auth").path
 
         // Persistent Management Key
         if let savedKey = UserDefaults.standard.string(forKey: "CLIProxyManagementKey") {
@@ -144,11 +144,11 @@ final class CLIProxyService: ObservableObject {
     private func performInitialDetection() {
         let path = CLIEnvironment.resolvedPATHForCLI()
 
-        // First, check if CodMate's own installation exists
+        // First, check if Counter's own installation exists
         if FileManager.default.fileExists(atPath: binaryPath) {
             detectedBinaryPath = binaryPath
-            binarySource = .codmate
-            appendLog("Using CodMate's built-in installation at: \(binaryPath)\n")
+            binarySource = .counter
+            appendLog("Using Counter's built-in installation at: \(binaryPath)\n")
             return
         }
 
@@ -156,7 +156,7 @@ final class CLIProxyService: ObservableObject {
         guard let detectedPath = CLIEnvironment.resolveExecutablePath("cliproxyapi", path: path) else {
             binarySource = .none
             detectedBinaryPath = nil
-            appendLog("No cliproxyapi binary detected in PATH or CodMate installation.\n")
+            appendLog("No cliproxyapi binary detected in PATH or Counter installation.\n")
             return
         }
 
@@ -165,7 +165,7 @@ final class CLIProxyService: ObservableObject {
             // Path was found in PATH but file doesn't exist (likely uninstalled)
             binarySource = .none
             detectedBinaryPath = nil
-            appendLog("cliproxyapi found in PATH but file does not exist. Using CodMate installation path.\n")
+            appendLog("cliproxyapi found in PATH but file does not exist. Using Counter installation path.\n")
             return
         }
 
@@ -182,13 +182,13 @@ final class CLIProxyService: ObservableObject {
             } else {
                 // Path matches Homebrew but brew command not found
                 binarySource = .other
-                conflictWarning = "cliproxyapi found at Homebrew path but brew command not available. Please install Homebrew or use CodMate's built-in management."
+                conflictWarning = "cliproxyapi found at Homebrew path but brew command not available. Please install Homebrew or use Counter's built-in management."
                 appendLog("Warning: Homebrew path detected but brew command not found.\n", isError: true)
             }
         } else {
             // Other installation path
             binarySource = .other
-            conflictWarning = "cliproxyapi found at non-standard path: \(detectedPath). This may cause port conflicts. Consider using Homebrew (brew install cliproxyapi) or CodMate's built-in management."
+            conflictWarning = "cliproxyapi found at non-standard path: \(detectedPath). This may cause port conflicts. Consider using Homebrew (brew install cliproxyapi) or Counter's built-in management."
             appendLog("Warning: Non-standard installation path detected. Potential conflicts may occur.\n", isError: true)
 
             // Check for port conflicts
@@ -238,12 +238,12 @@ final class CLIProxyService: ObservableObject {
     var resolvedBinaryPath: String {
         switch binarySource {
         case .homebrew, .other:
-            // If detected path exists, use it; otherwise fall back to CodMate path
+            // If detected path exists, use it; otherwise fall back to Counter path
             if let detected = detectedBinaryPath, FileManager.default.fileExists(atPath: detected) {
                 return detected
             }
             return binaryPath
-        case .codmate:
+        case .counter:
             return binaryPath
         case .none:
             return binaryPath
@@ -258,10 +258,10 @@ final class CLIProxyService: ObservableObject {
                 return FileManager.default.fileExists(atPath: detected)
             }
             return false
-        case .codmate:
+        case .counter:
             return FileManager.default.fileExists(atPath: binaryPath)
         case .none:
-            // Even if source is none, check if CodMate has installed it
+            // Even if source is none, check if Counter has installed it
             return FileManager.default.fileExists(atPath: binaryPath)
         }
     }
@@ -313,7 +313,7 @@ final class CLIProxyService: ObservableObject {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: execPath)
 
-        // Use CodMate's config path for non-Homebrew installations
+        // Use Counter's config path for non-Homebrew installations
         process.arguments = ["-config", configPath]
         process.currentDirectoryURL = URL(fileURLWithPath: execPath).deletingLastPathComponent()
 
@@ -1186,7 +1186,7 @@ final class CLIProxyService: ObservableObject {
         // Only create if doesn't exist
         guard !FileManager.default.fileExists(atPath: configPath.path) else { return }
 
-        // Use same config as CodMate for consistency
+        // Use same config as Counter for consistency
         let apiKey = resolvePublicAPIKey()
         let config = """
 host: \"127.0.0.1\"
@@ -1241,7 +1241,7 @@ routing:
 
     private func loadEnabledAPIKeyProviders() -> Set<String> {
         let defaults = UserDefaults.standard
-        let enabled = defaults.array(forKey: "codmate.providers.apikey.enabled") as? [String] ?? []
+        let enabled = defaults.array(forKey: "counter.providers.apikey.enabled") as? [String] ?? []
         return Set(enabled)
     }
 
@@ -1984,7 +1984,7 @@ routing:
     private func search(_ dir: URL) -> URL? {
         guard let items = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isExecutableKey, .isDirectoryKey]) else { return nil }
 
-        let candidates = ["cliproxyapiplus", "cliproxyapi", "cli-proxy-api", "cli-proxy-api-plus"]
+        let candidates = ["cliproxyapiplus", "cliproxyapi", "cli-proxy-api", "yoloapi"]
 
         for item in items {
             if let vals = try? item.resourceValues(forKeys: [.isDirectoryKey]), vals.isDirectory == true {

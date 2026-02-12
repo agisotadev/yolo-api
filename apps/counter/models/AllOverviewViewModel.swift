@@ -11,7 +11,7 @@ final class AllOverviewViewModel: ObservableObject {
   private let sessionListViewModel: SessionListViewModel
   private var cancellables: Set<AnyCancellable> = []
   private var pendingRefreshTask: Task<Void, Never>? = nil
-  private let logger = Logger(subsystem: "io.umate.codmate", category: "AllOverviewVM")
+  private let logger = Logger(subsystem: "io.umate.counter", category: "AllOverviewVM")
 
   init(sessionListViewModel: SessionListViewModel) {
     self.sessionListViewModel = sessionListViewModel

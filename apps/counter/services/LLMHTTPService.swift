@@ -159,7 +159,7 @@ actor LLMHTTPService {
                 id: pid,
                 name: name,
                 class: "openai-compatible",
-                managedByCodMate: true,
+                managedByCounter: true,
                 connectors: ["internal": vConnector]
             )
             var headers: [String:String] = [:]
@@ -189,7 +189,7 @@ actor LLMHTTPService {
                 id: id,
                 name: builtin.displayName,
                 class: "openai-compatible",
-                managedByCodMate: true,
+                managedByCounter: true,
                 connectors: ["internal": vConnector]
             )
             var headers: [String:String] = [:]
@@ -245,11 +245,11 @@ actor LLMHTTPService {
 
         guard let resolved = result else { return nil }
 
-        // All API key providers managed by CodMate route through CLIProxyAPI
+        // All API key providers managed by Counter route through CLIProxyAPI
         // This provides unified model access and matches the Auto-Proxy model list
         let (provider, _, _, _, _) = resolved
 
-        if provider.managedByCodMate == true {
+        if provider.managedByCounter == true {
             // Route through CLIProxyAPI for unified access
             let port = Self.localServerPort()
             let base = "http://127.0.0.1:\(port)/v1"
@@ -278,7 +278,7 @@ actor LLMHTTPService {
     /// so we read UserDefaults directly instead of using CLIProxyService.shared.port
     /// which is @MainActor isolated.
     private static func localServerPort() -> Int {
-        let p = UserDefaults.standard.integer(forKey: "codmate.localserver.port")
+        let p = UserDefaults.standard.integer(forKey: "counter.localserver.port")
         return p > 0 ? p : Int(CLIProxyService.defaultPort)
     }
 
@@ -294,7 +294,7 @@ actor LLMHTTPService {
 
     private static func localServerConfigPath() -> String {
         let homeDir = FileManager.default.homeDirectoryForCurrentUser
-        let cliproxyapiDir = homeDir.appendingPathComponent(".codmate/cliproxyapi", isDirectory: true)
+        let cliproxyapiDir = homeDir.appendingPathComponent(".counter/cliproxyapi", isDirectory: true)
         return cliproxyapiDir.appendingPathComponent("config.yaml").path
     }
 

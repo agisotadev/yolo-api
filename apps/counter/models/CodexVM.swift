@@ -43,7 +43,7 @@ final class CodexVM: ObservableObject {
   @Published var providerDraft: CodexProvider = .init(
     id: "", name: nil, baseURL: nil, envKey: nil, wireAPI: nil, queryParamsRaw: nil,
     httpHeadersRaw: nil, envHttpHeadersRaw: nil, requestMaxRetries: nil, streamMaxRetries: nil,
-    streamIdleTimeoutMs: nil, managedByCodMate: true)
+    streamIdleTimeoutMs: nil, managedByCounter: true)
   private var editingExistingId: String? = nil
   var editingKindIsNew: Bool { editingExistingId == nil }
   @Published var showDeleteAlert: Bool = false
@@ -237,7 +237,7 @@ final class CodexVM: ObservableObject {
     providerDraft = .init(
       id: "", name: nil, baseURL: nil, envKey: nil, wireAPI: nil, queryParamsRaw: nil,
       httpHeadersRaw: nil, envHttpHeadersRaw: nil, requestMaxRetries: nil,
-      streamMaxRetries: nil, streamIdleTimeoutMs: nil, managedByCodMate: true)
+      streamMaxRetries: nil, streamIdleTimeoutMs: nil, managedByCounter: true)
     providerKeyApplyURL = nil
     showProviderEditor = true
   }
@@ -251,7 +251,7 @@ final class CodexVM: ObservableObject {
         wireAPI: "responses", queryParamsRaw: nil, httpHeadersRaw: nil,
         envHttpHeadersRaw: nil,
         requestMaxRetries: nil, streamMaxRetries: nil, streamIdleTimeoutMs: nil,
-        managedByCodMate: true)
+        managedByCounter: true)
       providerKeyApplyURL = "https://platform.moonshot.cn/console/api-keys"
     case .glm:
       providerDraft = .init(
@@ -259,7 +259,7 @@ final class CodexVM: ObservableObject {
         wireAPI: "responses", queryParamsRaw: nil, httpHeadersRaw: nil,
         envHttpHeadersRaw: nil,
         requestMaxRetries: nil, streamMaxRetries: nil, streamIdleTimeoutMs: nil,
-        managedByCodMate: true)
+        managedByCounter: true)
       providerKeyApplyURL = "https://bigmodel.cn/usercenter/proj-mgmt/apikeys"
     case .deepseek:
       providerDraft = .init(
@@ -267,7 +267,7 @@ final class CodexVM: ObservableObject {
         wireAPI: "responses", queryParamsRaw: nil, httpHeadersRaw: nil,
         envHttpHeadersRaw: nil,
         requestMaxRetries: nil, streamMaxRetries: nil, streamIdleTimeoutMs: nil,
-        managedByCodMate: true)
+        managedByCounter: true)
       providerKeyApplyURL = "https://platform.deepseek.com/api_keys"
     }
     showProviderEditor = true
@@ -492,7 +492,7 @@ final class CodexVM: ObservableObject {
       let key = CLIProxyService.shared.resolvePublicAPIKey()
       let port = preferences.localServerPort
       try await service.applyLocalProxyProvider(
-        providerId: "codmate-proxy",
+        providerId: "counter-proxy",
         port: port,
         apiKey: key,
         modelId: modelId
@@ -654,7 +654,7 @@ final class CodexVM: ObservableObject {
       return
     }
     let payload =
-      #"{"type":"agent-turn-complete","last-assistant-message":"Self-test: turn done","thread-id":"codmate-selftest"}"#
+      #"{"type":"agent-turn-complete","last-assistant-message":"Self-test: turn done","thread-id":"counter-selftest"}"#
     do {
       let proc = Process()
       proc.executableURL = URL(fileURLWithPath: path)
@@ -669,7 +669,7 @@ final class CodexVM: ObservableObject {
       if proc.terminationStatus == 0 {
         if outStr.contains("__CODMATE_NOTIFIED__") {
           // Success: show a lightweight status to avoid a "no feedback" experience
-          await SystemNotifier.shared.notify(title: "CodMate", body: "Notifications self-test sent")
+          await SystemNotifier.shared.notify(title: "Counter", body: "Notifications self-test sent")
           notifySelfTestResult = "Sent (check Notification Center)"
         } else {
           notifySelfTestResult =

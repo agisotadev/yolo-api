@@ -1,7 +1,7 @@
 import Foundation
 
 // TasksStore: manages task metadata and session-to-task relationships
-// Layout (under ~/.codmate/tasks):
+// Layout (under ~/.counter/tasks):
 //  - metadata/<taskId>.json  (one file per task)
 //  - relationships.json      (central mapping: { version, sessionToTask, taskToProject })
 
@@ -21,7 +21,7 @@ struct TaskMeta: Codable, Hashable, Sendable {
     var tags: [String]
     var primaryProvider: ProjectSessionSource?
 
-    init(from task: CodMateTask) {
+    init(from task: CounterTask) {
         self.id = task.id
         self.title = task.title
         self.description = task.description
@@ -63,8 +63,8 @@ struct TaskMeta: Codable, Hashable, Sendable {
         primaryProvider = try container.decodeIfPresent(ProjectSessionSource.self, forKey: .primaryProvider)
     }
 
-    func asTask() -> CodMateTask {
-        CodMateTask(
+    func asTask() -> CounterTask {
+        CounterTask(
             id: id,
             title: title,
             description: description,
@@ -91,7 +91,7 @@ actor TasksStore {
 
         static func `default`(fileManager: FileManager = .default) -> Paths {
             let home = fileManager.homeDirectoryForCurrentUser
-            let root = home.appendingPathComponent(".codmate", isDirectory: true)
+            let root = home.appendingPathComponent(".counter", isDirectory: true)
                 .appendingPathComponent("tasks", isDirectory: true)
             return Paths(
                 root: root,
@@ -142,7 +142,7 @@ actor TasksStore {
 
         // Ensure "Others" task exists (directly inline to avoid actor isolation issue in init)
         if self.tasks[Self.othersTaskId] == nil {
-            let othersTask = CodMateTask(
+            let othersTask = CounterTask(
                 id: Self.othersTaskId,
                 title: "Others",
                 description: "Automatically collected sessions without explicit task assignment",
@@ -172,22 +172,22 @@ actor TasksStore {
 
     // MARK: - Public API
 
-    func listTasks() -> [CodMateTask] {
+    func listTasks() -> [CounterTask] {
         tasks.values.map { $0.asTask() }.sorted { $0.updatedAt > $1.updatedAt }
     }
 
-    func listTasks(for projectId: String) -> [CodMateTask] {
+    func listTasks(for projectId: String) -> [CounterTask] {
         tasks.values
             .filter { $0.projectId == projectId }
             .map { $0.asTask() }
             .sorted { $0.updatedAt > $1.updatedAt }
     }
 
-    func getTask(id: UUID) -> CodMateTask? {
+    func getTask(id: UUID) -> CounterTask? {
         tasks[id]?.asTask()
     }
 
-    func upsertTask(_ task: CodMateTask) {
+    func upsertTask(_ task: CounterTask) {
         var meta = tasks[task.id] ?? TaskMeta(from: task)
         meta.title = task.title
         meta.description = task.description

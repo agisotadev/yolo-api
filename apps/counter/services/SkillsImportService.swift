@@ -74,7 +74,7 @@ enum SkillsImportService {
         guard (try? entry.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { continue }
         let skillFile = entry.appendingPathComponent("SKILL.md", isDirectory: false)
         guard fileManager.fileExists(atPath: skillFile.path) else { continue }
-        if await store.isCodMateManagedSkill(at: entry) { continue }
+        if await store.isCounterManagedSkill(at: entry) { continue }
 
         let proposedId = entry.lastPathComponent
         let metadata = try? await store.parseSkillMetadata(at: entry, sourceLabel: "import")

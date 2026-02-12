@@ -452,7 +452,7 @@ struct GeminiUsageAPIClient {
   private func userAgent() -> String {
     let version = Bundle.main.shortVersionString
     let platform = ProcessInfo.processInfo.operatingSystemVersionString
-    return "CodMate/\(version) (\(platform))"
+    return "Counter/\(version) (\(platform))"
   }
 
   // MARK: - Token Refresh
@@ -587,7 +587,7 @@ struct GeminiUsageAPIClient {
   private func extractOAuthCredentials() -> OAuthClientCredentials? {
     let fm = FileManager.default
 
-    // Step 1: Find gemini binary using CodMate's CLIEnvironment
+    // Step 1: Find gemini binary using Counter's CLIEnvironment
     let path = CLIEnvironment.resolvedPATHForCLI()
     guard let geminiPath = CLIEnvironment.resolveExecutablePath("gemini", path: path) else {
       NSLog("[GeminiUsage] Could not find gemini binary in PATH")

@@ -13,11 +13,11 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	. "github.com/router-for-me/CLIProxyAPI/v6/internal/constant"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/interfaces"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/registry"
-	responsesconverter "github.com/router-for-me/CLIProxyAPI/v6/internal/translator/openai/openai/responses"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api/handlers"
+	. "github.com/zedmd/yoloapi/internal/constant"
+	"github.com/zedmd/yoloapi/internal/interfaces"
+	"github.com/zedmd/yoloapi/internal/registry"
+	responsesconverter "github.com/zedmd/yoloapi/internal/translator/openai/openai/responses"
+	"github.com/zedmd/yoloapi/sdk/api/handlers"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )

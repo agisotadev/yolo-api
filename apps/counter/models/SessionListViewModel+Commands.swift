@@ -341,7 +341,7 @@ extension SessionListViewModel {
                 object: nil,
                 userInfo: ["projectId": project.id]
             )
-            Task { await SystemNotifier.shared.notify(title: "CodMate", body: "Starting embedded New…") }
+            Task { await SystemNotifier.shared.notify(title: "Counter", body: "Starting embedded New…") }
             return
         }
 
@@ -371,7 +371,7 @@ extension SessionListViewModel {
         if preferences.commandCopyNotificationsEnabled {
             Task {
                 await SystemNotifier.shared.notify(
-                    title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+                    title: "Counter", body: "Command copied. Paste it in the opened terminal.")
             }
         }
 
@@ -608,7 +608,7 @@ extension SessionListViewModel {
     private func notifyCommandCopiedIfEnabled(message: String = "Command copied. Paste it in the opened terminal.") {
         guard shouldCopyCommandsToClipboard, preferences.commandCopyNotificationsEnabled else { return }
         Task {
-            await SystemNotifier.shared.notify(title: "CodMate", body: message)
+            await SystemNotifier.shared.notify(title: "Counter", body: message)
         }
     }
 
@@ -649,7 +649,7 @@ extension SessionListViewModel {
             return d.isEmpty ? NSHomeDirectory() : d
         }()
 
-        if profile.id == "codmate.embedded" {
+        if profile.id == "counter.embedded" {
             #if APPSTORE
             newSession(project: project)
             #else
@@ -747,7 +747,7 @@ extension SessionListViewModel {
         let dir = workingDirectory ?? resolvedWorkingDirectory(for: target)
 
         // Handle embedded terminal
-        if profile.id == "codmate.embedded" {
+        if profile.id == "counter.embedded" {
             if let embeddedHandler {
                 embeddedHandler(target, source)
             } else {

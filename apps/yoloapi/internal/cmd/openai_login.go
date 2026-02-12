@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/auth/codex"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	sdkAuth "github.com/router-for-me/CLIProxyAPI/v6/sdk/auth"
+	"github.com/zedmd/yoloapi/internal/auth/codex"
+	"github.com/zedmd/yoloapi/internal/config"
+	sdkAuth "github.com/zedmd/yoloapi/sdk/auth"
 	log "github.com/sirupsen/logrus"
 )
 

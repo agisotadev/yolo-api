@@ -16,7 +16,7 @@ struct AdvancedPathPane: View {
                             VStack(alignment: .leading, spacing: 0) {
                                 Label("Projects Directory", systemImage: "folder")
                                     .font(.subheadline).fontWeight(.medium)
-                                Text("Directory where CodMate stores projects data")
+                                Text("Directory where Counter stores projects data")
                                     .font(.caption).foregroundColor(.secondary)
                             }
                             Text(preferences.projectsRoot.path)
@@ -223,7 +223,7 @@ struct AdvancedPathPane: View {
         panel.allowsMultipleSelection = false
         panel.canCreateDirectories = true
         panel.directoryURL = preferences.projectsRoot
-        panel.message = "Select the directory where CodMate stores projects data"
+        panel.message = "Select the directory where Counter stores projects data"
 
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }

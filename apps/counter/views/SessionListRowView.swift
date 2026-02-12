@@ -359,7 +359,7 @@ extension SessionListRowView {}
     endedAt: Date().addingTimeInterval(-1800),
     activeDuration: nil,
     cliVersion: "1.2.3",
-    cwd: "/Users/developer/projects/codmate",
+    cwd: "/Users/developer/projects/counter",
     originator: "developer",
     instructions:
       "Please help optimize this SwiftUI app's performance, especially scroll stutter in lists. It should remain smooth with large datasets.",

@@ -4,7 +4,7 @@ import Foundation
 
 @MainActor
 final class GitChangesViewModel: ObservableObject {
-    private static let log = Logger(subsystem: "ai.codmate.app", category: "AICommit")
+    private static let log = Logger(subsystem: "ai.counter.app", category: "AICommit")
     @Published private(set) var repoRoot: URL? = nil
     @Published private(set) var changes: [GitService.Change] = []
     @Published var selectedPath: String? = nil

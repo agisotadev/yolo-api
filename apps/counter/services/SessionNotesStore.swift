@@ -20,15 +20,15 @@ actor SessionNotesStore {
 
     init(notesRoot: URL? = nil, fileManager: FileManager = .default) {
         self.fm = fileManager
-        // Default to ~/.codmate/notes (centralized CodMate data root)
+        // Default to ~/.counter/notes (centralized Counter data root)
         let home = fileManager.homeDirectoryForCurrentUser
-        let defaultRoot = home.appendingPathComponent(".codmate", isDirectory: true)
+        let defaultRoot = home.appendingPathComponent(".counter", isDirectory: true)
             .appendingPathComponent("notes", isDirectory: true)
         self.notesRoot = notesRoot ?? defaultRoot
 
         // Legacy single-file JSON in Application Support (existing path in project)
         let legacyDir = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-            .appendingPathComponent("ai.umate.codmate", isDirectory: true)
+            .appendingPathComponent("ai.umate.counter", isDirectory: true)
         self.legacyURL = legacyDir.appendingPathComponent("session-notes.json")
 
         // First migrate from legacy ~/.codex/notes directory if present
@@ -42,9 +42,9 @@ actor SessionNotesStore {
 
     // Compute default notes directory from sessions root
     static func defaultNotesRoot(for sessionsRoot: URL) -> URL {
-        // Kept for compatibility, but now always prefers centralized ~/.codmate/notes
+        // Kept for compatibility, but now always prefers centralized ~/.counter/notes
         let home = FileManager.default.homeDirectoryForCurrentUser
-        return home.appendingPathComponent(".codmate", isDirectory: true)
+        return home.appendingPathComponent(".counter", isDirectory: true)
             .appendingPathComponent("notes", isDirectory: true)
     }
 
@@ -174,7 +174,7 @@ actor SessionNotesStore {
         }
     }
 
-    /// Migrate notes directory from old `~/.codex/notes` to new `~/.codmate/notes`.
+    /// Migrate notes directory from old `~/.codex/notes` to new `~/.counter/notes`.
     /// Prefer moving the entire directory if the destination is missing or empty; otherwise copy only missing files.
     private static func migrateLegacyNotesDirectoryIfNeeded(fm: FileManager, newNotesRoot: URL) {
         let home = fm.homeDirectoryForCurrentUser

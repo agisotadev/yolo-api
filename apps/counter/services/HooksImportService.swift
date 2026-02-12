@@ -19,7 +19,7 @@ enum HooksImportService {
       let notify = await codex.getNotifyArray()
       if let program = notify.first,
          !program.isEmpty,
-         !program.contains("codmate-notify")
+         !program.contains("counter-notify")
       {
         let args = Array(notify.dropFirst())
         let rule = HookRule(
@@ -46,7 +46,7 @@ enum HooksImportService {
     // Claude hooks
     if SessionPreferencesStore.isCLIEnabled(.claude) {
       let claude = ClaudeSettingsService()
-      let rules = await claude.importHooksAsCodMateRules()
+      let rules = await claude.importHooksAsCounterRules()
       for rule in rules {
         upsertCandidate(
           into: &aggregated,
@@ -60,7 +60,7 @@ enum HooksImportService {
     // Gemini hooks
     if SessionPreferencesStore.isCLIEnabled(.gemini) {
       let gemini = GeminiSettingsService()
-      let rules = await gemini.importHooksAsCodMateRules()
+      let rules = await gemini.importHooksAsCounterRules()
       for rule in rules {
         upsertCandidate(
           into: &aggregated,

@@ -63,7 +63,7 @@ struct MCPServersSettingsPane: View {
                 isImporting: vm.isImporting,
                 statusMessage: vm.importStatusMessage,
                 title: "Import MCP Servers",
-                subtitle: "Scan Home for existing Codex/Claude/Gemini MCP servers and import into CodMate.",
+                subtitle: "Scan Home for existing Codex/Claude/Gemini MCP servers and import into Counter.",
                 onCancel: { vm.cancelImport() },
                 onImport: { Task { await vm.importSelectedServers() } }
             )
@@ -288,9 +288,9 @@ struct MCPServersSettingsPane: View {
                         .font(.subheadline).fontWeight(.semibold)
                 }
             }
-            Text("MCPMate offers advanced MCP server management beyond CodMate's basic import and enable/disable controls.")
+            Text("MCPMate offers advanced MCP server management beyond Counter's basic import and enable/disable controls.")
                 .font(.body).foregroundColor(.secondary)
-            Text("Download MCPMate to configure MCP servers alongside CodMate.")
+            Text("Download MCPMate to configure MCP servers alongside Counter.")
                 .font(.subheadline).foregroundColor(.secondary)
             Button(action: openMCPMateDownload) { Label("Download MCPMate", systemImage: "arrow.down.circle.fill").labelStyle(.titleAndIcon) }
                 .buttonStyle(.borderedProminent)
@@ -391,7 +391,7 @@ private struct NewMCPServerSheet: View {
             Button("Import", role: .none) { Task { await vm.importDrafts(); onClose() } }
             Button("Discard Drafts", role: .destructive) { vm.clearImport() }
             Button("Cancel", role: .cancel) {}
-        } message: { Text("Import \(vm.drafts.count) server(s) into CodMate?") }
+        } message: { Text("Import \(vm.drafts.count) server(s) into Counter?") }
     }
 
     @ViewBuilder

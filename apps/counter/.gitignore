@@ -7,16 +7,16 @@ build-mas/
 logs/
 .xcuserstate
 ._*
-CodMate.app
+Counter.app
 
 # Xcode per-user state and caches
 **/xcuserdata/**
 **/*.xcuserstate
 **/*.xcbkptlist
-CodMate.xcodeproj/project.xcworkspace/xcuserdata/
-codmate.xcodeproj/project.xcworkspace/xcuserdata/
-CodMate.xcodeproj/xcuserdata/
-codmate.xcodeproj/xcuserdata/
+Counter.xcodeproj/project.xcworkspace/xcuserdata/
+counter.xcodeproj/project.xcworkspace/xcuserdata/
+Counter.xcodeproj/xcuserdata/
+counter.xcodeproj/xcuserdata/
 
 # Vendored or local packages to exclude
 SwiftTerm/

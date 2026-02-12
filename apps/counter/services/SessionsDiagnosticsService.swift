@@ -80,18 +80,18 @@ actor SessionsDiagnosticsService {
 
         // Notes suggestions
         if !notesCurrent.exists {
-            suggestions.append("Notes directory does not exist; it will be created on demand under ~/.codmate/notes by default.")
+            suggestions.append("Notes directory does not exist; it will be created on demand under ~/.counter/notes by default.")
         }
         if notesCurrent.exists, !notesCurrent.isDirectory {
             suggestions.append("Notes path is not a directory; select a folder.")
         }
         if notesCurrent.enumeratedCount == 0, notesDefault.enumeratedCount > 0 {
-            suggestions.append("Notes directory is empty; consider switching to default ~/.codmate/notes or migrating.")
+            suggestions.append("Notes directory is empty; consider switching to default ~/.counter/notes or migrating.")
         }
 
         // Projects suggestions
         if !projectsCurrent.exists {
-            suggestions.append("Projects directory does not exist; it will be created under ~/.codmate/projects.")
+            suggestions.append("Projects directory does not exist; it will be created under ~/.counter/projects.")
         }
         if projectsCurrent.exists, !projectsCurrent.isDirectory {
             suggestions.append("Projects path is not a directory; select a folder.")

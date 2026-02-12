@@ -19,7 +19,7 @@ actor PresetPromptsStore {
     func load(for workingDirectory: String?) -> [Prompt] {
         let projectURL: URL? = workingDirectory.map {
             URL(fileURLWithPath: $0)
-                .appendingPathComponent(".codmate", isDirectory: true)
+                .appendingPathComponent(".counter", isDirectory: true)
                 .appendingPathComponent("prompts.json", isDirectory: false)
         }
         let userURL = userFileURL()
@@ -37,7 +37,7 @@ actor PresetPromptsStore {
     func loadProjectOnly(for workingDirectory: String?) -> [Prompt] {
         guard let workingDirectory else { return [] }
         let url = URL(fileURLWithPath: workingDirectory)
-            .appendingPathComponent(".codmate", isDirectory: true)
+            .appendingPathComponent(".counter", isDirectory: true)
             .appendingPathComponent("prompts.json", isDirectory: false)
         return read(url: url) ?? []
     }
@@ -51,7 +51,7 @@ actor PresetPromptsStore {
         guard let workingDirectory else { return false }
         let fm = FileManager.default
         let url = URL(fileURLWithPath: workingDirectory)
-            .appendingPathComponent(".codmate", isDirectory: true)
+            .appendingPathComponent(".counter", isDirectory: true)
             .appendingPathComponent("prompts.json", isDirectory: false)
         return fm.fileExists(atPath: url.path)
     }
@@ -74,7 +74,7 @@ actor PresetPromptsStore {
         let fm = FileManager.default
         let projectURL = workingDirectory.map {
             URL(fileURLWithPath: $0)
-                .appendingPathComponent(".codmate", isDirectory: true)
+                .appendingPathComponent(".counter", isDirectory: true)
                 .appendingPathComponent("prompts.json", isDirectory: false)
         }
         let userURL = userFileURL()
@@ -98,7 +98,7 @@ actor PresetPromptsStore {
         let fm = FileManager.default
         let projectURL: URL? = workingDirectory.map {
             URL(fileURLWithPath: $0)
-                .appendingPathComponent(".codmate", isDirectory: true)
+                .appendingPathComponent(".counter", isDirectory: true)
                 .appendingPathComponent("prompts.json", isDirectory: false)
         }
         let userURL = userFileURL()
@@ -140,7 +140,7 @@ actor PresetPromptsStore {
             case .project:
                 guard let cwd = workingDirectory else { return userFileURL() }
                 return URL(fileURLWithPath: cwd)
-                    .appendingPathComponent(".codmate", isDirectory: true)
+                    .appendingPathComponent(".counter", isDirectory: true)
                     .appendingPathComponent("prompts.json", isDirectory: false)
             case .user:
                 return userFileURL()
@@ -219,7 +219,7 @@ actor PresetPromptsStore {
     }
     private func projectHiddenURL(for workingDirectory: String) -> URL {
         URL(fileURLWithPath: workingDirectory)
-            .appendingPathComponent(".codmate", isDirectory: true)
+            .appendingPathComponent(".counter", isDirectory: true)
             .appendingPathComponent("prompts-hidden.json", isDirectory: false)
     }
 
@@ -262,7 +262,7 @@ actor PresetPromptsStore {
     private func userFileURL() -> URL {
         let home = FileManager.default.homeDirectoryForCurrentUser
         return home
-            .appendingPathComponent(".codmate", isDirectory: true)
+            .appendingPathComponent(".counter", isDirectory: true)
             .appendingPathComponent("prompts.json", isDirectory: false)
     }
 

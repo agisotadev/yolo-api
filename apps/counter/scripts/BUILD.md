@@ -1,6 +1,6 @@
-# CodMate Build Scripts (SwiftPM)
+# Counter Build Scripts (SwiftPM)
 
-This directory contains scripts for building CodMate using SwiftPM and packaging a notarized DMG.
+This directory contains scripts for building Counter using SwiftPM and packaging a notarized DMG.
 
 ## Quick Start
 
@@ -20,7 +20,7 @@ VER=1.2.3 ./scripts/macos-build-notarized-dmg.sh
 **Purpose**: Build a SwiftPM release binary, compile assets, and assemble a macOS .app bundle.
 
 **Outputs**:
-- `build/CodMate.app` (default, override with `APP_DIR`)
+- `build/Counter.app` (default, override with `APP_DIR`)
 
 **Notes**:
 - Compiles `assets/Assets.xcassets` with `xcrun actool` into `Assets.car` (includes AppIcon).
@@ -29,13 +29,13 @@ VER=1.2.3 ./scripts/macos-build-notarized-dmg.sh
   - `payload/terminals.json`
   - `PrivacyInfo.xcprivacy`
   - `THIRD-PARTY-NOTICES.md`
-  - `codmate-notify` helper into `Contents/Resources/bin/`
+  - `counter-notify` helper into `Contents/Resources/bin/`
 
 **Usage Examples**:
 ```bash
 VER=1.2.3 ./scripts/create-app-bundle.sh
 ARCH_MATRIX="arm64" VER=1.2.3 ./scripts/create-app-bundle.sh
-APP_DIR=build/CodMate.app VER=1.2.3 ./scripts/create-app-bundle.sh
+APP_DIR=build/Counter.app VER=1.2.3 ./scripts/create-app-bundle.sh
 ```
 
 ---
@@ -43,7 +43,7 @@ APP_DIR=build/CodMate.app VER=1.2.3 ./scripts/create-app-bundle.sh
 ### 2) `macos-build-notarized-dmg.sh`
 **Purpose**: Build and optionally notarize a Developer ID DMG for direct distribution.
 
-**Output**: `.dmg` files per architecture (e.g., `codmate-arm64.dmg`)
+**Output**: `.dmg` files per architecture (e.g., `counter-arm64.dmg`)
 
 **Usage Examples**:
 ```bash
@@ -80,9 +80,9 @@ VER=1.2.3 ./scripts/macos-build-notarized-dmg.sh
 | `ARCH_MATRIX` | `arm64 x86_64` | Architectures to build |
 | `MIN_MACOS` | `13.5` | Minimum macOS version |
 | `BUILD_DIR` | `build` | Build workspace |
-| `APP_DIR` | `build/CodMate.app` | Output .app path |
-| `BUNDLE_ID` | `ai.umate.codmate` | Bundle identifier |
-| `OUTPUT_DIR` | `artifacts` | DMG output directory (e.g., `codmate-arm64.dmg`) |
+| `APP_DIR` | `build/Counter.app` | Output .app path |
+| `BUNDLE_ID` | `ai.umate.counter` | Bundle identifier |
+| `OUTPUT_DIR` | `artifacts` | DMG output directory (e.g., `counter-arm64.dmg`) |
 | `STRIP` | `1` | Set to `0` to disable binary stripping |
 | `STRIP_FLAGS` | `-x` | Flags passed to `strip` |
 
@@ -90,7 +90,7 @@ VER=1.2.3 ./scripts/macos-build-notarized-dmg.sh
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `SIGNING_CERT` | `Developer ID Application` | Signing certificate name |
-| `SANDBOX` | `off` | `on` to apply `assets/CodMate.entitlements` |
+| `SANDBOX` | `off` | `on` to apply `assets/Counter.entitlements` |
 | `APPLE_NOTARY_PROFILE` | - | Keychain profile for notarization |
 | `APPLE_ID` / `APPLE_PASSWORD` / `TEAM_ID` | - | Apple ID credentials for notarization |
 

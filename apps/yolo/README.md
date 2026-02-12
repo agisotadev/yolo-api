@@ -1,10 +1,10 @@
-# Quotio
+# Yolo
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="screenshots/menu_bar_dark.png" />
     <source media="(prefers-color-scheme: light)" srcset="screenshots/menu_bar.png" />
-    <img alt="Quotio Banner" src="screenshots/menu_bar.png" height="600" />
+    <img alt="Yolo Banner" src="screenshots/menu_bar.png" height="600" />
   </picture>
 </p>
 
@@ -12,7 +12,6 @@
   <img src="https://img.shields.io/badge/platform-macOS-lightgrey.svg?style=flat" alt="Platform macOS" />
   <img src="https://img.shields.io/badge/language-Swift-orange.svg?style=flat" alt="Language Swift" />
   <img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" alt="License MIT" />
-  <a href="https://discord.gg/dFzeZ7qS"><img src="https://img.shields.io/badge/Discord-Join%20us-5865F2.svg?style=flat&logo=discord&logoColor=white" alt="Discord" /></a>
   <a href="README.vi.md"><img src="https://img.shields.io/badge/lang-Tiếng%20Việt-red.svg?style=flat" alt="Vietnamese" /></a>
   <a href="README.zh.md"><img src="https://img.shields.io/badge/lang-zh--CN-green.svg?style=flat" alt="Chinese" /></a>
   <a href="README.fr.md"><img src="https://img.shields.io/badge/lang-Français-blue.svg?style=flat" alt="French" /></a>
@@ -22,7 +21,7 @@
   <strong>The ultimate command center for your AI coding assistants on macOS.</strong>
 </p>
 
-Quotio is a native macOS application for managing **CLIProxyAPI** - a local proxy server that powers your AI coding agents. It helps you manage multiple AI accounts, track quotas, and configure CLI tools in one place.
+Yolo is a native macOS application for managing **CLIProxyAPI** - a local proxy server that powers your AI coding agents. It helps you manage multiple AI accounts, track quotas, and configure CLI tools in one place.
 
 ## ✨ Features
 
@@ -61,7 +60,7 @@ Quotio is a native macOS application for managing **CLIProxyAPI** - a local prox
 > **Note**: These IDEs are only used for quota usage monitoring. They cannot be used as providers for the proxy.
 
 ### Compatible CLI Agents
-Quotio can automatically configure these tools to use your centralized proxy:
+Yolo can automatically configure these tools to use your centralized proxy:
 - Claude Code
 - Codex CLI
 - Gemini CLI
@@ -77,33 +76,33 @@ Quotio can automatically configure these tools to use your centralized proxy:
 
 ### Homebrew (Recommended)
 ```bash
-brew tap nguyenphutrong/tap
-brew install --cask quotio
+brew tap zedmd/tap
+brew install --cask yolo
 ```
 
 ### Download
-Download the latest `.dmg` from the [Releases](https://github.com/nguyenphutrong/quotio/releases) page.
+Download the latest `.dmg` from the [Releases](https://github.com/zedmd/yolo/releases) page.
 
 > ⚠️ **Note**: The app is not signed with an Apple Developer certificate yet. If macOS blocks the app, run:
 > ```bash
-> xattr -cr /Applications/Quotio.app
+> xattr -cr /Applications/Yolo.app
 > ```
 
 ### Building from Source
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/nguyenphutrong/quotio.git
-   cd Quotio
+   git clone https://github.com/zedmd/yolo.git
+   cd Yolo
    ```
 
 2. **Open in Xcode:**
    ```bash
-   open Quotio.xcodeproj
+   open Yolo.xcodeproj
    ```
 
 3. **Build and Run:**
-   - Select the "Quotio" scheme
+   - Select the "Yolo" scheme
    - Press `Cmd + R` to build and run
 
 > The app will automatically download the `CLIProxyAPI` binary on first launch.
@@ -111,7 +110,7 @@ Download the latest `.dmg` from the [Releases](https://github.com/nguyenphutrong
 ## 📖 Usage
 
 ### 1. Start the Server
-Launch Quotio and click **Start** on the dashboard to initialize the local proxy server.
+Launch Yolo and click **Start** on the dashboard to initialize the local proxy server.
 
 ### 2. Connect Accounts
 Go to **Providers** tab → Click on a provider → Authenticate via OAuth or import credentials.
@@ -128,7 +127,7 @@ Go to **Agents** tab → Select an installed agent → Click **Configure** → C
 
 - **Port**: Change the proxy listening port
 - **Routing Strategy**: Round Robin or Fill First
-- **Auto-start**: Launch proxy automatically when Quotio opens
+- **Auto-start**: Launch proxy automatically when Yolo opens
 - **Notifications**: Toggle alerts for various events
 
 ## 📸 Screenshots
@@ -208,7 +207,7 @@ Go to **Agents** tab → Select an installed agent → Click **Configure** → C
 
 Join our Discord community to get help, share feedback, and connect with other users:
 
-<a href="https://discord.gg/dFzeZ7qS">
+
   <img src="https://img.shields.io/badge/Discord-Join%20our%20community-5865F2.svg?style=for-the-badge&logo=discord&logoColor=white" alt="Join Discord" />
 </a>
 
@@ -218,18 +217,18 @@ Join our Discord community to get help, share feedback, and connect with other u
   <source
     media="(prefers-color-scheme: dark)"
     srcset="
-      https://api.star-history.com/svg?repos=nguyenphutrong/quotio&type=Date&theme=dark
+      https://api.star-history.com/svg?repos=zedmd/yolo&type=Date&theme=dark
     "
   />
   <source
     media="(prefers-color-scheme: light)"
     srcset="
-      https://api.star-history.com/svg?repos=nguyenphutrong/quotio&type=Date
+      https://api.star-history.com/svg?repos=zedmd/yolo&type=Date
     "
   />
   <img
     alt="Star History Chart"
-    src="https://api.star-history.com/svg?repos=nguyenphutrong/quotio&type=Date"
+    src="https://api.star-history.com/svg?repos=zedmd/yolo&type=Date"
   />
 </picture>
 
@@ -241,8 +240,8 @@ Join our Discord community to get help, share feedback, and connect with other u
 
 We couldn't have done this without you. Thank you! 🙏
 
-<a href="https://github.com/nguyenphutrong/quotio/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=nguyenphutrong/quotio" />
+<a href="https://github.com/zedmd/yolo/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=zedmd/yolo" />
 </a>
 
 ## 📄 License

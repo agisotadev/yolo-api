@@ -18,11 +18,11 @@ struct TaskListView: View {
   var isUpdating: ((SessionSummary) -> Bool)? = nil
   var isAwaitingFollowup: ((SessionSummary) -> Bool)? = nil
   var onPrimarySelect: ((SessionSummary) -> Void)? = nil
-  var onNewSessionWithTaskContext: ((CodMateTask, SessionSummary?, SessionSource, ExternalTerminalProfile) -> Void)? = nil
-  @State private var editingTask: CodMateTask? = nil
+  var onNewSessionWithTaskContext: ((CounterTask, SessionSummary?, SessionSource, ExternalTerminalProfile) -> Void)? = nil
+  @State private var editingTask: CounterTask? = nil
   @Environment(\.colorScheme) private var colorScheme
   @State private var draggedSession: SessionSummary? = nil
-  @State private var taskToDelete: CodMateTask? = nil
+  @State private var taskToDelete: CounterTask? = nil
   @State private var showDeleteConfirmation = false
   @State private var lastClickedID: SessionSummary.ID? = nil
   @State private var pendingMove: PendingSessionMove? = nil
@@ -37,8 +37,8 @@ struct TaskListView: View {
   private struct PendingSessionMove: Identifiable {
     let id = UUID()
     let session: SessionSummary
-    let fromTask: CodMateTask
-    let toTask: CodMateTask
+    let fromTask: CounterTask
+    let toTask: CounterTask
   }
 
   var body: some View {
@@ -528,7 +528,7 @@ struct TaskListView: View {
             Menu { SplitMenuItemsView(items: items) } label: { Label("Collaborate with…", systemImage: "person.2") }
           }
           Button {
-            let draft = CodMateTask(
+            let draft = CounterTask(
               title: "",
               description: nil,
               projectId: project.id
@@ -560,7 +560,7 @@ struct TaskListView: View {
   // MARK: - Session Row
 
   @ViewBuilder
-  private func sessionRow(_ session: SessionSummary, parentTask: CodMateTask? = nil) -> some View {
+  private func sessionRow(_ session: SessionSummary, parentTask: CounterTask? = nil) -> some View {
     EquatableSessionListRow(
       summary: session,
       isRunning: isRunning?(session) ?? false,
@@ -618,7 +618,7 @@ struct TaskListView: View {
         }
         Divider()
         Button {
-          let draft = CodMateTask(
+          let draft = CounterTask(
             title: "",
             description: nil,
             projectId: project.id
@@ -770,12 +770,12 @@ struct TaskListView: View {
   }
 
   private func handleMoveRequest(
-    session: SessionSummary, fromTask: CodMateTask, toTask: CodMateTask
+    session: SessionSummary, fromTask: CounterTask, toTask: CounterTask
   ) {
     pendingMove = PendingSessionMove(session: session, fromTask: fromTask, toTask: toTask)
   }
 
-  private func projectForSession(_ session: SessionSummary, parentTask: CodMateTask?) -> Project? {
+  private func projectForSession(_ session: SessionSummary, parentTask: CounterTask?) -> Project? {
     if let parentTask {
       return projectForTask(parentTask)
     }
@@ -784,7 +784,7 @@ struct TaskListView: View {
     return viewModel.projects.first(where: { $0.id == pid })
   }
 
-  private func projectForTask(_ task: CodMateTask) -> Project? {
+  private func projectForTask(_ task: CounterTask) -> Project? {
     let pid = task.projectId
     if pid == SessionListViewModel.otherProjectId { return nil }
     return viewModel.projects.first(where: { $0.id == pid })
@@ -837,7 +837,7 @@ struct TaskListView: View {
       }
       Button {
         editingMode = .new
-        editingTask = CodMateTask(title: "", description: nil, projectId: currentProjectId ?? "")
+        editingTask = CounterTask(title: "", description: nil, projectId: currentProjectId ?? "")
       } label: {
         Label("New Task…", systemImage: "checklist")
       }
@@ -892,7 +892,7 @@ struct TaskListView: View {
         SplitMenuItem(
           id: "resume-embedded-\(session.id)",
           kind: .action(
-            title: "CodMate",
+            title: "Counter",
             systemImage: "macwindow",
             run: {
               NotificationCenter.default.post(
@@ -1177,12 +1177,12 @@ struct EditTaskSheet: View {
     case edit
   }
 
-  let task: CodMateTask
+  let task: CounterTask
   let mode: Mode
   @State private var title: String
   @State private var description: String
   @State private var status: TaskStatus
-  let onSave: (CodMateTask) -> Void
+  let onSave: (CounterTask) -> Void
   let onCancel: () -> Void
   @FocusState private var focusedField: Field?
   @ObservedObject var workspaceVM: ProjectWorkspaceViewModel
@@ -1193,10 +1193,10 @@ struct EditTaskSheet: View {
   }
 
   init(
-    task: CodMateTask,
+    task: CounterTask,
     mode: Mode = .edit,
     workspaceVM: ProjectWorkspaceViewModel,
-    onSave: @escaping (CodMateTask) -> Void,
+    onSave: @escaping (CounterTask) -> Void,
     onCancel: @escaping () -> Void
   ) {
     self.task = task
@@ -1262,7 +1262,7 @@ struct EditTaskSheet: View {
         Text("Description (optional)").font(.subheadline)
         TextEditor(text: $description)
           .font(.body)
-          .codmatePlainTextEditorStyleIfAvailable()
+          .counterPlainTextEditorStyleIfAvailable()
           .scrollContentBackground(.hidden)
           .frame(minHeight: 120)
           .padding(8)
@@ -1368,10 +1368,10 @@ struct SessionDropDelegate: DropDelegate {
 
 /// Drop delegate for dropping a session onto a task (adds session to task)
 struct TaskDropDelegate: DropDelegate {
-  let task: CodMateTask
+  let task: CounterTask
   @Binding var draggedSession: SessionSummary?
   let workspaceVM: ProjectWorkspaceViewModel
-  let onRequestMove: (SessionSummary, CodMateTask, CodMateTask) -> Void
+  let onRequestMove: (SessionSummary, CounterTask, CounterTask) -> Void
 
   func performDrop(info: DropInfo) -> Bool {
     guard let draggedSession = draggedSession else {
@@ -1417,13 +1417,13 @@ struct TaskDropDelegate: DropDelegate {
 
 // MARK: - Task Selection Sheet
 struct TaskSelectionSheet: View {
-  let tasks: [CodMateTask]
-  let onSelect: (CodMateTask) -> Void
+  let tasks: [CounterTask]
+  let onSelect: (CounterTask) -> Void
   let onCreate: (String) -> Void
   let onCancel: () -> Void
   @State private var searchText = ""
 
-  var filteredTasks: [CodMateTask] {
+  var filteredTasks: [CounterTask] {
     if searchText.isEmpty {
       return tasks
     }

@@ -59,7 +59,7 @@ struct OpenSourceLicensesView: View {
         }
         // Fallback to remote raw file on GitHub if local not found
         if let remote = URL(
-            string: "https://raw.githubusercontent.com/loocor/CodMate/main/THIRD-PARTY-NOTICES.md")
+            string: "https://raw.githubusercontent.com/zedmd/counter/main/THIRD-PARTY-NOTICES.md")
         {
             do {
                 let (data, _) = try await URLSession.shared.data(from: remote)
@@ -228,11 +228,11 @@ struct AboutSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("About CodMate")
+                    Text("About Counter")
                         .font(.title2)
                         .fontWeight(.bold)
                     Text(
-                        "CodMate is a macOS SwiftUI app for managing CLI AI sessions: browse, search, organize, resume, and review work produced by Codex, Claude Code, and Gemini CLI."
+                        "Counter is a macOS SwiftUI app for managing CLI AI sessions: browse, search, organize, resume, and review work produced by Codex, Claude Code, and Gemini CLI."
                     )
                     .font(.subheadline)
                     .foregroundColor(.secondary)
@@ -290,7 +290,7 @@ struct AboutSettingsView: View {
         }
     }
 
-    private var projectURL: URL { URL(string: "https://umate.ai/codmate")! }
-    private var repoURL: URL { URL(string: "https://github.com/loocor/CodMate")! }
-    private var discordURL: URL { URL(string: "https://discord.gg/5AcaTpVCcx")! }
+    private var projectURL: URL { URL(string: "https://umate.ai/counter")! }
+    private var repoURL: URL { URL(string: "https://github.com/zedmd/Counter")! }
+    private var discordURL: URL { URL(string: "https://discord.gg/zedmd")! }
 }

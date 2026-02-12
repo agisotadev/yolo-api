@@ -10,7 +10,7 @@ actor CommandsStore {
 
     static func `default`(fileManager: FileManager = .default) -> Paths {
       let home = SessionPreferencesStore.getRealUserHomeURL()
-      let root = home.appendingPathComponent(".codmate", isDirectory: true)
+      let root = home.appendingPathComponent(".counter", isDirectory: true)
         .appendingPathComponent("commands", isDirectory: true)
       return Paths(
         root: root,

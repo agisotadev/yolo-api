@@ -114,7 +114,7 @@ struct ContextItem: Identifiable, Hashable, Codable, Sendable {
     }
 }
 
-struct CodMateTask: Identifiable, Hashable, Codable, Sendable {
+struct CounterTask: Identifiable, Hashable, Codable, Sendable {
     var id: UUID
     var title: String
     var description: String?
@@ -195,9 +195,9 @@ struct CodMateTask: Identifiable, Hashable, Codable, Sendable {
     }
 }
 
-// CodMateTask with enriched session summaries for display
+// CounterTask with enriched session summaries for display
 struct TaskWithSessions: Identifiable, Hashable {
-    let task: CodMateTask
+    let task: CounterTask
     let sessions: [SessionSummary]
 
     var id: UUID { task.id }

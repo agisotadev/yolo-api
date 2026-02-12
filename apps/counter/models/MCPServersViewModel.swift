@@ -62,8 +62,8 @@ final class MCPServersViewModel: ObservableObject {
     func loadServers() async {
         if SecurityScopedBookmarks.shared.isSandboxed {
             let home = SessionPreferencesStore.getRealUserHomeURL()
-            let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
-            AuthorizationHub.shared.ensureDirectoryAccessOrPrompt(directory: codmate, purpose: .generalAccess, message: "Authorize ~/.codmate to read MCP servers")
+            let counter = home.appendingPathComponent(".counter", isDirectory: true)
+            AuthorizationHub.shared.ensureDirectoryAccessOrPrompt(directory: counter, purpose: .generalAccess, message: "Authorize ~/.counter to read MCP servers")
         }
         let list = await store.list()
         self.servers = list
@@ -102,7 +102,7 @@ final class MCPServersViewModel: ObservableObject {
             MCPImportService.scan(scope: .home)
         }.value
 
-        // CodMate store is the source of truth; provider configs can drift if edited by other tools.
+        // Counter store is the source of truth; provider configs can drift if edited by other tools.
         let filtered = MCPImportService.filterManagedCandidates(scanned, managedSignatures: managedSignatures)
         let candidates = filtered.map { item -> MCPImportCandidate in
             var updated = item
@@ -158,9 +158,9 @@ final class MCPServersViewModel: ObservableObject {
 
         if SecurityScopedBookmarks.shared.isSandboxed {
             let home = SessionPreferencesStore.getRealUserHomeURL()
-            let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+            let counter = home.appendingPathComponent(".counter", isDirectory: true)
             let codex = home.appendingPathComponent(".codex", isDirectory: true)
-            _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codmate, purpose: .generalAccess, message: "Authorize ~/.codmate to save MCP servers")
+            _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: counter, purpose: .generalAccess, message: "Authorize ~/.counter to save MCP servers")
             _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codex, purpose: .generalAccess, message: "Authorize ~/.codex to update Codex config")
             _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: home, purpose: .generalAccess, message: "Authorize your Home folder to update Claude config")
         }
@@ -379,9 +379,9 @@ final class MCPServersViewModel: ObservableObject {
         do {
             if SecurityScopedBookmarks.shared.isSandboxed {
                 let home = SessionPreferencesStore.getRealUserHomeURL()
-                let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+                let counter = home.appendingPathComponent(".counter", isDirectory: true)
                 let codex = home.appendingPathComponent(".codex", isDirectory: true)
-                _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codmate, purpose: .generalAccess, message: "Authorize ~/.codmate to save MCP servers")
+                _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: counter, purpose: .generalAccess, message: "Authorize ~/.counter to save MCP servers")
                 _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codex, purpose: .generalAccess, message: "Authorize ~/.codex to update Codex config")
                 _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: home, purpose: .generalAccess, message: "Authorize your Home folder to update Claude config")
             }
@@ -515,9 +515,9 @@ final class MCPServersViewModel: ObservableObject {
             }
             if SecurityScopedBookmarks.shared.isSandboxed {
                 let home = SessionPreferencesStore.getRealUserHomeURL()
-                let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+                let counter = home.appendingPathComponent(".counter", isDirectory: true)
                 let codex = home.appendingPathComponent(".codex", isDirectory: true)
-                _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codmate, purpose: .generalAccess, message: "Authorize ~/.codmate to save MCP servers")
+                _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: counter, purpose: .generalAccess, message: "Authorize ~/.counter to save MCP servers")
                 _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codex, purpose: .generalAccess, message: "Authorize ~/.codex to update Codex config")
                 _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: home, purpose: .generalAccess, message: "Authorize your Home folder to update Claude config")
             }
@@ -538,9 +538,9 @@ final class MCPServersViewModel: ObservableObject {
         do {
             if SecurityScopedBookmarks.shared.isSandboxed {
                 let home = SessionPreferencesStore.getRealUserHomeURL()
-                let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+                let counter = home.appendingPathComponent(".counter", isDirectory: true)
                 let codex = home.appendingPathComponent(".codex", isDirectory: true)
-                _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codmate, purpose: .generalAccess)
+                _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: counter, purpose: .generalAccess)
                 _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codex, purpose: .generalAccess)
                 _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: home, purpose: .generalAccess)
             }
@@ -574,9 +574,9 @@ final class MCPServersViewModel: ObservableObject {
         do {
             if SecurityScopedBookmarks.shared.isSandboxed {
                 let home = SessionPreferencesStore.getRealUserHomeURL()
-                let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+                let counter = home.appendingPathComponent(".counter", isDirectory: true)
                 let codex = home.appendingPathComponent(".codex", isDirectory: true)
-                _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codmate, purpose: .generalAccess)
+                _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: counter, purpose: .generalAccess)
                 _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codex, purpose: .generalAccess)
                 _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: home, purpose: .generalAccess)
             }
@@ -596,9 +596,9 @@ final class MCPServersViewModel: ObservableObject {
         do {
             if SecurityScopedBookmarks.shared.isSandboxed {
                 let home = SessionPreferencesStore.getRealUserHomeURL()
-                let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+                let counter = home.appendingPathComponent(".counter", isDirectory: true)
                 let codex = home.appendingPathComponent(".codex", isDirectory: true)
-                _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codmate, purpose: .generalAccess)
+                _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: counter, purpose: .generalAccess)
                 _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codex, purpose: .generalAccess)
                 _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: home, purpose: .generalAccess)
             }

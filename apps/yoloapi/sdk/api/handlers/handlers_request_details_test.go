@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/registry"
-	coreauth "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
-	sdkconfig "github.com/router-for-me/CLIProxyAPI/v6/sdk/config"
+	"github.com/zedmd/yoloapi/internal/registry"
+	coreauth "github.com/zedmd/yoloapi/sdk/cliproxy/auth"
+	sdkconfig "github.com/zedmd/yoloapi/sdk/config"
 )
 
 func TestGetRequestDetails_PreservesSuffix(t *testing.T) {

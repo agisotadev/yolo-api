@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/translator"
-	_ "github.com/router-for-me/CLIProxyAPI/v6/sdk/translator/builtin"
+	"github.com/zedmd/yoloapi/sdk/translator"
+	_ "github.com/zedmd/yoloapi/sdk/translator/builtin"
 )
 
 func main() {

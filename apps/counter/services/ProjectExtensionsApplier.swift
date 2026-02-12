@@ -77,7 +77,7 @@ actor ProjectExtensionsApplier {
 
     // Claude Code official path: project_root/.mcp.json
     let claudeRootFile = projectDirectory.appendingPathComponent(".mcp.json", isDirectory: false)
-    // CodMate legacy path: project_root/.claude/.mcp.json (for backward compatibility)
+    // Counter legacy path: project_root/.claude/.mcp.json (for backward compatibility)
     let claudeLegacyDir = projectDirectory.appendingPathComponent(".claude", isDirectory: true)
     let claudeLegacyFile = claudeLegacyDir.appendingPathComponent(".mcp.json", isDirectory: false)
 

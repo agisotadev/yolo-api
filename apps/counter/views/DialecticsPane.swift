@@ -117,7 +117,7 @@ struct DialecticsPane: View {
                         settingsCard {
                             VStack(alignment: .leading, spacing: 16) {
                                 VStack(alignment: .leading, spacing: 8) {
-                                    Text("CodMate needs access to the following directories to function properly:")
+                                    Text("Counter needs access to the following directories to function properly:")
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
 

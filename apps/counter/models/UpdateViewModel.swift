@@ -9,7 +9,7 @@ final class UpdateViewModel: ObservableObject {
   @Published var lastError: String?
   @Published private(set) var lastCheckedAt: Date?
 
-  let installInstructions = "Download completed. Open the DMG and drag CodMate into Applications."
+  let installInstructions = "Download completed. Open the DMG and drag Counter into Applications."
 
   private let service: UpdateService
   private var checkTask: Task<Void, Never>?

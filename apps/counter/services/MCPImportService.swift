@@ -7,8 +7,8 @@ enum MCPImportService {
     let loader: () -> String?
   }
 
-  private static let codmateBegin = "# codmate-mcp begin"
-  private static let codmateEnd = "# codmate-mcp end"
+  private static let counterBegin = "# counter-mcp begin"
+  private static let counterEnd = "# counter-mcp end"
 
   static func scan(scope: ExtensionsImportScope, fileManager: FileManager = .default)
     -> [MCPImportCandidate]
@@ -25,7 +25,7 @@ enum MCPImportService {
           loader: {
             let url = home.appendingPathComponent(".codex", isDirectory: true)
               .appendingPathComponent("config.toml", isDirectory: false)
-            return readText(url: url, fileManager: fileManager).map(stripCodMateManagedBlock)
+            return readText(url: url, fileManager: fileManager).map(stripCounterManagedBlock)
           }),
         SourceDescriptor(
           label: "Claude",
@@ -55,7 +55,7 @@ enum MCPImportService {
           loader: {
             let url = directory.appendingPathComponent(".codex", isDirectory: true)
               .appendingPathComponent("config.toml", isDirectory: false)
-            return readText(url: url, fileManager: fileManager).map(stripCodMateManagedBlock)
+            return readText(url: url, fileManager: fileManager).map(stripCounterManagedBlock)
           }),
         // Claude Code official path: project_root/.mcp.json
         SourceDescriptor(
@@ -65,7 +65,7 @@ enum MCPImportService {
             let url = directory.appendingPathComponent(".mcp.json", isDirectory: false)
             return readMCPServersJSON(url: url, fileManager: fileManager)
           }),
-        // CodMate legacy path: project_root/.claude/.mcp.json (for backward compatibility)
+        // Counter legacy path: project_root/.claude/.mcp.json (for backward compatibility)
         SourceDescriptor(
           label: "Claude",
           url: directory.appendingPathComponent(".claude", isDirectory: true)
@@ -210,8 +210,8 @@ enum MCPImportService {
     return String(data: out, encoding: .utf8)
   }
 
-  private static func stripCodMateManagedBlock(_ text: String) -> String {
-    guard let begin = text.range(of: codmateBegin), let end = text.range(of: codmateEnd) else {
+  private static func stripCounterManagedBlock(_ text: String) -> String {
+    guard let begin = text.range(of: counterBegin), let end = text.range(of: counterEnd) else {
       return text
     }
     var updated = text

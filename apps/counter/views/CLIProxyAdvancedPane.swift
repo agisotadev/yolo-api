@@ -140,18 +140,18 @@ struct CLIProxyAdvancedPane: View {
 
   private var configFilePath: String {
     let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-    let configPath = appSupport.appendingPathComponent("CodMate/config.yaml")
+    let configPath = appSupport.appendingPathComponent("Counter/config.yaml")
     return configPath.path
   }
 
   private var authDirPath: String {
     let home = FileManager.default.homeDirectoryForCurrentUser
-    return home.appendingPathComponent(".codmate/auth").path
+    return home.appendingPathComponent(".counter/auth").path
   }
 
   private var logsPath: String {
     let home = FileManager.default.homeDirectoryForCurrentUser
-    return home.appendingPathComponent(".codmate/auth/logs").path
+    return home.appendingPathComponent(".counter/auth/logs").path
   }
 
   private func revealConfigInFinder() {
@@ -161,13 +161,13 @@ struct CLIProxyAdvancedPane: View {
 
   private func revealAuthDirInFinder() {
     let home = FileManager.default.homeDirectoryForCurrentUser
-    let authPath = home.appendingPathComponent(".codmate/auth")
+    let authPath = home.appendingPathComponent(".counter/auth")
     NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: authPath.path)
   }
 
   private func revealLogsInFinder() {
     let home = FileManager.default.homeDirectoryForCurrentUser
-    let logsPath = home.appendingPathComponent(".codmate/auth/logs")
+    let logsPath = home.appendingPathComponent(".counter/auth/logs")
     NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: logsPath.path)
   }
 
@@ -182,8 +182,8 @@ struct CLIProxyAdvancedPane: View {
       return "No binary detected"
     case .homebrew:
       return "Homebrew installation (managed via brew services)"
-    case .codmate:
-      return "CodMate built-in installation"
+    case .counter:
+      return "Counter built-in installation"
     case .other:
       return "Other installation (potential conflicts)"
     }
@@ -195,8 +195,8 @@ struct CLIProxyAdvancedPane: View {
       return "Not Detected"
     case .homebrew:
       return "Homebrew"
-    case .codmate:
-      return "CodMate"
+    case .counter:
+      return "Counter"
     case .other:
       return "Other"
     }
@@ -208,7 +208,7 @@ struct CLIProxyAdvancedPane: View {
       return .secondary
     case .homebrew:
       return .green
-    case .codmate:
+    case .counter:
       return .blue
     case .other:
       return .orange
@@ -221,7 +221,7 @@ struct CLIProxyAdvancedPane: View {
       return "Install"
     case .homebrew:
       return service.isBinaryInstalled ? "Upgrade" : "Install"
-    case .codmate:
+    case .counter:
       return service.isBinaryInstalled ? "Reinstall" : "Install"
     case .other:
       return service.isBinaryInstalled ? "Reinstall" : "Install"
@@ -234,7 +234,7 @@ struct CLIProxyAdvancedPane: View {
       return .blue
     case .homebrew:
       return .green
-    case .codmate:
+    case .counter:
       return service.isBinaryInstalled ? .red : .blue
     case .other:
       return service.isBinaryInstalled ? .red : .blue

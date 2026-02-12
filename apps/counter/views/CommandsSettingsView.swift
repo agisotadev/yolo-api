@@ -31,7 +31,7 @@ struct CommandsSettingsView: View {
         isImporting: vm.isImporting,
         statusMessage: vm.importStatusMessage,
         title: "Import Commands",
-        subtitle: "Scan Home for existing Codex/Claude/Gemini commands and import into CodMate.",
+        subtitle: "Scan Home for existing Codex/Claude/Gemini commands and import into Counter.",
         onCancel: { vm.cancelImport() },
         onImport: { Task { await vm.importSelectedCommands() } }
       )

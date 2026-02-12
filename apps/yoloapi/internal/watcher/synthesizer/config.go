@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	kiroauth "github.com/router-for-me/CLIProxyAPI/v6/internal/auth/kiro"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/watcher/diff"
-	coreauth "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
+	kiroauth "github.com/zedmd/yoloapi/internal/auth/kiro"
+	"github.com/zedmd/yoloapi/internal/watcher/diff"
+	coreauth "github.com/zedmd/yoloapi/sdk/cliproxy/auth"
 	log "github.com/sirupsen/logrus"
 )
 

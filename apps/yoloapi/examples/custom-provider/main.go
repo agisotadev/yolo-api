@@ -24,14 +24,14 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api"
-	sdkAuth "github.com/router-for-me/CLIProxyAPI/v6/sdk/auth"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy"
-	coreauth "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
-	clipexec "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/executor"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/config"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/logging"
-	sdktr "github.com/router-for-me/CLIProxyAPI/v6/sdk/translator"
+	"github.com/zedmd/yoloapi/sdk/api"
+	sdkAuth "github.com/zedmd/yoloapi/sdk/auth"
+	"github.com/zedmd/yoloapi/sdk/cliproxy"
+	coreauth "github.com/zedmd/yoloapi/sdk/cliproxy/auth"
+	clipexec "github.com/zedmd/yoloapi/sdk/cliproxy/executor"
+	"github.com/zedmd/yoloapi/sdk/config"
+	"github.com/zedmd/yoloapi/sdk/logging"
+	sdktr "github.com/zedmd/yoloapi/sdk/translator"
 )
 
 const (

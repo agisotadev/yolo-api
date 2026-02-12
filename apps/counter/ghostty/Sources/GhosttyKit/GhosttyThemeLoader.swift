@@ -4,7 +4,7 @@ import os.log
 /// Utility for loading and managing Ghostty terminal themes
 @MainActor
 public struct GhosttyThemeLoader {
-    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "ai.umate.codmate", category: "GhosttyThemeLoader")
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "ai.umate.counter", category: "GhosttyThemeLoader")
     
     /// Curated list of popular/well-known themes to show in the picker
     /// Users can still use any theme by typing its name, but this list provides quick access

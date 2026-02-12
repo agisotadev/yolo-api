@@ -633,7 +633,7 @@ final class ClaudeCodeVM: ObservableObject {
         }
         let settings = ClaudeSettingsService()
         do {
-            try await settings.setCodMateNotificationHooks(enabled: notificationsEnabled)
+            try await settings.setCounterNotificationHooks(enabled: notificationsEnabled)
             await loadNotificationSettings()
         } catch {
             await MainActor.run { self.lastError = "Failed to update Claude notifications" }
@@ -643,9 +643,9 @@ final class ClaudeCodeVM: ObservableObject {
     func runNotificationSelfTest() async {
         notificationSelfTestResult = nil
         var comps = URLComponents()
-        comps.scheme = "codmate"
+        comps.scheme = "counter"
         comps.host = "notify"
-        let title = "CodMate"
+        let title = "Counter"
         let body = "Claude notifications self-test"
         var items = [
             URLQueryItem(name: "source", value: "claude"),
@@ -663,7 +663,7 @@ final class ClaudeCodeVM: ObservableObject {
             return
         }
         let success = NSWorkspace.shared.open(url)
-        notificationSelfTestResult = success ? "Sent (check Notification Center)" : "Failed to open codmate:// URL"
+        notificationSelfTestResult = success ? "Sent (check Notification Center)" : "Failed to open counter:// URL"
     }
 
     // MARK: - Debounced operations

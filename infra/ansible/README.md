@@ -1,0 +1,26 @@
+# Unified Rebrand/Build/Deploy (macOS)
+
+## What this does
+- Imports/reuses four apps under `apps/`.
+- Scans and rewrites branding/link references.
+- Runs per-app build/test checks.
+- Prepares local runtime deploy for `yoloapi` + `control`.
+- Generates Caddy routing config for:
+  - `counter.zed.md`
+  - `yolo.zed.md`
+  - `api.zed.md` (headscale CIDR restricted)
+  - `control.zed.md`
+
+## Run
+```bash
+cd infra/ansible
+ansible-galaxy collection install -r requirements.yml
+cp group_vars/all.yml.example group_vars/all.yml
+# Fill gitlab_namespace/gitlab_repo and secrets (vault/env)
+ansible-playbook playbooks/site.yml
+```
+
+## Notes
+- If `ansible-playbook` is missing, install Ansible first.
+- Cloudflare DNS mutations are skipped if `CLOUDFLARE_API_TOKEN` is not set.
+- Build logs/reports are written under `infra/reports/`.

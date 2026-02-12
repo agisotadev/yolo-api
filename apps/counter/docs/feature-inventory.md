@@ -1,4 +1,4 @@
-# CodMate Feature Inventory
+# Counter Feature Inventory
 
 > Purpose: Provide a traceable feature inventory with code evidence (file paths) for value/advantage/use-case synthesis. Each feature includes code evidence (file paths).
 
@@ -60,7 +60,7 @@
 - Notes storage and migration. Evidence: `services/SessionNotesStore.swift`, `utils/FilenameSanitizer.swift`
 
 ## 9) Resume / New / Terminal Workflow
-- Resume session (external terminal or embedded terminal). Evidence: `services/SessionActions+Terminal.swift`, `views/EmbeddedTerminalView.swift`, `views/CodMateTerminalView.swift`
+- Resume session (external terminal or embedded terminal). Evidence: `services/SessionActions+Terminal.swift`, `views/EmbeddedTerminalView.swift`, `views/CounterTerminalView.swift`
 - New session (reuse cwd / model / policy). Evidence: `services/SessionActions+Commands.swift`, `models/SessionListViewModel+Commands.swift`
 - Terminal session management (keep running per session). Evidence: `services/TerminalSessionManager.swift`
 - External terminal configuration (Terminal/iTerm2/Warp). Evidence: `services/ExternalTerminalProfileStore.swift`, `views/ExternalTerminalMenuHelpers.swift`
@@ -184,7 +184,7 @@
 ## 19) Security and Authorization
 - Security Scoped Bookmarks management. Evidence: `services/SecurityScopedBookmarks.swift`, `services/AuthorizationHub.swift`
 - Sandbox permissions management and prompts. Evidence: `services/SandboxPermissionsManager.swift`, `views/SandboxPermissionsView.swift`
-- External URL routing (codmate://). Evidence: `services/ExternalURLRouter.swift`
+- External URL routing (counter://). Evidence: `services/ExternalURLRouter.swift`
 
 ## 20) Data Export and Formatting
 - Markdown export builder. Evidence: `utils/MarkdownExportBuilder.swift`, `views/SessionDetailView.swift`
@@ -269,7 +269,7 @@
 - Result types and summaries (session/notes/project summaries). Evidence: `views/Search/GlobalSearchPanel.swift`, `models/GlobalSearchViewModel.swift`
 
 ### 26.2 Terminal
-- Embedded terminal (SwiftTerm) and external terminal coexistence. Evidence: `views/EmbeddedTerminalView.swift`, `views/CodMateTerminalView.swift`
+- Embedded terminal (SwiftTerm) and external terminal coexistence. Evidence: `views/EmbeddedTerminalView.swift`, `views/CounterTerminalView.swift`
 - Theme synchronization (dark/light) and font strategy (CJK-friendly). Evidence: `views/EmbeddedTerminalView.swift`
 - Initial command injection and one-click copy/open external terminal. Evidence: `views/EmbeddedTerminalView.swift`
 - Terminal running and session binding (no exit on switch). Evidence: `services/TerminalSessionManager.swift`, `views/Content/ContentView+Detail.swift`

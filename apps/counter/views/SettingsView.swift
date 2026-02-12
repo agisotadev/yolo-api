@@ -33,10 +33,10 @@ struct SettingsView: View {
     ZStack(alignment: .topLeading) {
       WindowConfigurator { window in
         window.isMovableByWindowBackground = false
-        window.identifier = NSUserInterfaceItemIdentifier("CodMateSettingsWindow")
+        window.identifier = NSUserInterfaceItemIdentifier("CounterSettingsWindow")
         window.delegate = SettingsWindowDelegate.shared
         if window.toolbar == nil {
-          let toolbar = NSToolbar(identifier: "CodMateSettingsToolbar")
+          let toolbar = NSToolbar(identifier: "CounterSettingsToolbar")
           SettingsToolbarCoordinator.shared.configure(toolbar: toolbar)
           window.toolbar = toolbar
         }
@@ -88,8 +88,8 @@ struct SettingsView: View {
           .task { await codexVM.loadAll() }
           .navigationSplitViewColumnWidth(min: 640, ideal: 800, max: 1800)
       }
-      .codmateNavigationSplitViewBalancedIfAvailable()
-      .codmateToolbarRemovingSidebarToggleIfAvailable()
+      .counterNavigationSplitViewBalancedIfAvailable()
+      .counterToolbarRemovingSidebarToggleIfAvailable()
     }
     .frame(minWidth: 900, minHeight: 520)
     .environmentObject(wizardGuard)
@@ -109,7 +109,7 @@ struct SettingsView: View {
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
       // Check if main window is still visible
-      let mainWindowId = NSUserInterfaceItemIdentifier("CodMateMainWindow")
+      let mainWindowId = NSUserInterfaceItemIdentifier("CounterMainWindow")
       let mainWindowVisible = NSApplication.shared.windows.contains { window in
         window.identifier == mainWindowId && window.isVisible
       }
@@ -118,7 +118,7 @@ struct SettingsView: View {
       // 1. No other app windows are visible, AND
       // 2. User preference is "Menu Bar Only" mode
       let defaults = UserDefaults.standard
-      let rawVisibility = defaults.string(forKey: "codmate.systemMenu.visibility") ?? "visible"
+      let rawVisibility = defaults.string(forKey: "counter.systemMenu.visibility") ?? "visible"
       let visibility = SystemMenuVisibility(rawValue: rawVisibility) ?? .visible
 
       if !mainWindowVisible && visibility == .menuOnly {
@@ -131,7 +131,7 @@ struct SettingsView: View {
 
   private final class SettingsToolbarCoordinator: NSObject, NSToolbarDelegate {
     static let shared = SettingsToolbarCoordinator()
-    private let spacerID = NSToolbarItem.Identifier("CodMateSettingsSpacer")
+    private let spacerID = NSToolbarItem.Identifier("CounterSettingsSpacer")
 
     func configure(toolbar: NSToolbar) {
       toolbar.delegate = self
@@ -237,7 +237,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                   Label("Launch at login", systemImage: "power")
                     .font(.subheadline).fontWeight(.medium)
-                  Text("Automatically start CodMate when you log in")
+                  Text("Automatically start Counter when you log in")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -368,7 +368,7 @@ struct SettingsView: View {
                       .font(.subheadline)
                       .fontWeight(.semibold)
                     Text(
-                      "You're using the Mac App Store version of CodMate, which includes enhanced security through App Sandbox."
+                      "You're using the Mac App Store version of Counter, which includes enhanced security through App Sandbox."
                     )
                     .font(.caption)
                     .foregroundColor(.secondary)
@@ -626,7 +626,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 0) {
                   Text("Auto open external terminal")
                     .font(.subheadline).fontWeight(.medium)
-                  Text("CodMate helps open the terminal app for external sessions")
+                  Text("Counter helps open the terminal app for external sessions")
                     .font(.caption).foregroundColor(.secondary)
                 }
                 let terminals = externalTerminalOrderedProfiles(includeNone: true)
@@ -857,7 +857,7 @@ struct SettingsView: View {
                   VStack(alignment: .leading, spacing: 2) {
                     Label("Auto open external terminal", systemImage: "arrow.up.right.square")
                       .font(.subheadline).fontWeight(.medium)
-                    Text("CodMate helps open the terminal app for external sessions")
+                    Text("Counter helps open the terminal app for external sessions")
                       .font(.caption)
                       .foregroundStyle(.secondary)
                       .fixedSize(horizontal: false, vertical: true)
@@ -1097,7 +1097,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                   Label("System Notifications", systemImage: "bell")
                     .font(.subheadline).fontWeight(.medium)
-                  Text("Forward Claude Code permission and completion hooks to macOS via codmate://notify.")
+                  Text("Forward Claude Code permission and completion hooks to macOS via counter://notify.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1152,7 +1152,7 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                   Label("System Notifications", systemImage: "bell")
                     .font(.subheadline).fontWeight(.medium)
-                  Text("Forward Gemini permission prompts to macOS via codmate://notify.")
+                  Text("Forward Gemini permission prompts to macOS via counter://notify.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1319,7 +1319,7 @@ struct SettingsView: View {
           Text("Remote Hosts")
             .font(.title2)
             .fontWeight(.bold)
-          Text("Choose which SSH hosts CodMate should mirror for remote Codex/Claude sessions.")
+          Text("Choose which SSH hosts Counter should mirror for remote Codex/Claude sessions.")
             .font(.subheadline)
             .foregroundColor(.secondary)
         }
@@ -1360,7 +1360,7 @@ struct SettingsView: View {
             Label("Grant Access to ~/.ssh", systemImage: "lock.square")
               .font(.headline)
             Text(
-              "CodMate needs permission to read ~/.ssh/config before it can list your SSH hosts. Grant access once and the app will remember it for future launches."
+              "Counter needs permission to read ~/.ssh/config before it can list your SSH hosts. Grant access once and the app will remember it for future launches."
             )
             .font(.caption)
             .foregroundColor(.secondary)
@@ -1430,7 +1430,7 @@ struct SettingsView: View {
             Text("Grant access above to inspect ~/.ssh/config.")
               .font(.body)
               .foregroundColor(.secondary)
-            Text("CodMate cannot mirror remote sessions until it can read your SSH config.")
+            Text("Counter cannot mirror remote sessions until it can read your SSH config.")
               .font(.caption)
               .foregroundStyle(.tertiary)
           }
@@ -1460,7 +1460,7 @@ struct SettingsView: View {
         }
 
         Text(
-          "CodMate mirrors only the hosts you enable. Hosts that prompt for passwords will open interactively when needed."
+          "Counter mirrors only the hosts you enable. Hosts that prompt for passwords will open interactively when needed."
         )
         .font(.caption)
         .foregroundStyle(.secondary)

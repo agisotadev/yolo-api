@@ -1,4 +1,4 @@
-Projects in CodMate (Phase 1)
+Projects in Counter (Phase 1)
 
 Overview
 - Introduces a virtual “Projects” view to organize Codex sessions conceptually, in addition to the existing physical directory view.
@@ -37,7 +37,7 @@ Persistence
 - Projects: Codex config at `~/.codex/config.toml` via `[projects.<id>]` tables.
   - Supported keys: `name`, `directory`, `trust_level`, `overview`, `instructions`, `profile`.
   - We read both `directory` and `path` for compatibility; we write `directory`.
-- Session-to-project mapping: stored in notes JSON under `~/.codmate/notes/<sessionId>.json` along with title/comment (with automatic migration from the legacy `~/.codex/notes`).
+- Session-to-project mapping: stored in notes JSON under `~/.counter/notes/<sessionId>.json` along with title/comment (with automatic migration from the legacy `~/.codex/notes`).
 
 View Model Changes
 - `SessionListViewModel`

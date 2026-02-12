@@ -7,15 +7,15 @@ final class WindowStateStore: ObservableObject {
   private let defaults: UserDefaults
 
   private struct Keys {
-    static let selectedProjectIDs = "codmate.window.selectedProjectIDs"
-    static let selectedDay = "codmate.window.selectedDay"
-    static let selectedDays = "codmate.window.selectedDays"
-    static let monthStart = "codmate.window.monthStart"
-    static let selectedSessionIDs = "codmate.window.selectedSessionIDs"
-    static let selectionPrimaryId = "codmate.window.selectionPrimaryId"
-    static let contentColumnWidth = "codmate.window.contentColumnWidth"
-    static let reviewLeftPaneWidth = "codmate.window.reviewLeftPaneWidth"
-    static let expandedProjects = "codmate.window.expandedProjects"
+    static let selectedProjectIDs = "counter.window.selectedProjectIDs"
+    static let selectedDay = "counter.window.selectedDay"
+    static let selectedDays = "counter.window.selectedDays"
+    static let monthStart = "counter.window.monthStart"
+    static let selectedSessionIDs = "counter.window.selectedSessionIDs"
+    static let selectionPrimaryId = "counter.window.selectionPrimaryId"
+    static let contentColumnWidth = "counter.window.contentColumnWidth"
+    static let reviewLeftPaneWidth = "counter.window.reviewLeftPaneWidth"
+    static let expandedProjects = "counter.window.expandedProjects"
   }
 
   init(defaults: UserDefaults = .standard) {

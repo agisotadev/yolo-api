@@ -1,0 +1,15 @@
+- name: Check required binaries
+  ansible.builtin.command: "bash -lc 'command -v {{ item }}'"
+  changed_when: false
+  loop:
+    - git
+    - rg
+    - sed
+    - awk
+    - swift
+    - go
+    - node
+    - npm
+    - ansible-playbook
+  register: bootstrap_checks
+  failed_when: bootstrap_checks is failed

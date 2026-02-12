@@ -32,7 +32,7 @@ struct SkillsSettingsView: View {
         isImporting: vm.isImporting,
         statusMessage: vm.importStatusMessage,
         title: "Import Skills",
-        subtitle: "Scan Home for existing Codex/Claude/Gemini skills and import into CodMate.",
+        subtitle: "Scan Home for existing Codex/Claude/Gemini skills and import into Counter.",
         onCancel: { vm.cancelImport() },
         onImport: { Task { await vm.importSelectedSkills() } }
       )

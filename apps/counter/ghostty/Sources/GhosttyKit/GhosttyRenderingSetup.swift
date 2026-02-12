@@ -1,6 +1,6 @@
 //
 //  GhosttyRenderingSetup.swift
-//  CodMate
+//  Counter
 //
 //  Handles Metal layer setup and rendering configuration for Ghostty terminal
 //
@@ -17,7 +17,7 @@ import CGhostty
 /// Manages Metal rendering setup and configuration for Ghostty terminal
 @MainActor
 class GhosttyRenderingSetup {
-    nonisolated private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "ai.umate.codmate", category: "GhosttyRendering")
+    nonisolated private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "ai.umate.counter", category: "GhosttyRendering")
 
     // MARK: - Terminal Settings from AppStorage
 

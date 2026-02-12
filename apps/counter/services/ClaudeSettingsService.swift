@@ -44,10 +44,10 @@ actor ClaudeSettingsService {
         var body: String
     }
 
-    private let codMateHookURLPrefix = "codmate://notify?source=claude&event="
+    private let codMateHookURLPrefix = "counter://notify?source=claude&event="
     private let claudeNotificationKey = "Notification"
     private let claudeStopKey = "Stop"
-    private let codMateManagedHookNamePrefix = "codmate-hook:"
+    private let codMateManagedHookNamePrefix = "counter-hook:"
 
     func applyRuntime(_ r: Runtime) throws {
         var obj = loadObject()
@@ -81,19 +81,19 @@ actor ClaudeSettingsService {
         try writeObject(obj)
     }
 
-    // MARK: - Notification hooks (CodMate-managed)
+    // MARK: - Notification hooks (Counter-managed)
     func codMateNotificationHooksStatus() -> NotificationHooksStatus {
         let obj = loadObject()
         guard let hooks = obj["hooks"] as? [String: Any] else {
             return NotificationHooksStatus(permissionHookInstalled: false, completionHookInstalled: false)
         }
         return NotificationHooksStatus(
-            permissionHookInstalled: containsCodMateHook(in: hooks, key: claudeNotificationKey, event: .permission),
-            completionHookInstalled: containsCodMateHook(in: hooks, key: claudeStopKey, event: .complete)
+            permissionHookInstalled: containsCounterHook(in: hooks, key: claudeNotificationKey, event: .permission),
+            completionHookInstalled: containsCounterHook(in: hooks, key: claudeStopKey, event: .complete)
         )
     }
 
-    func setCodMateNotificationHooks(enabled: Bool) throws {
+    func setCounterNotificationHooks(enabled: Bool) throws {
         var obj = loadObject()
         var hooks = obj["hooks"] as? [String: Any] ?? [:]
         hooks = updateHooksContainer(
@@ -116,8 +116,8 @@ actor ClaudeSettingsService {
         try writeObject(obj)
     }
 
-    // MARK: - User hooks (CodMate Extensions)
-    func applyHooksFromCodMate(_ rules: [HookRule]) throws -> [HookSyncWarning] {
+    // MARK: - User hooks (Counter Extensions)
+    func applyHooksFromCounter(_ rules: [HookRule]) throws -> [HookSyncWarning] {
         var obj = loadObject()
         if (obj["allowManagedHooksOnly"] as? Bool) == true {
             return [
@@ -131,8 +131,8 @@ actor ClaudeSettingsService {
         var warnings: [HookSyncWarning] = []
         var hooks = obj["hooks"] as? [String: Any] ?? [:]
 
-        // Remove previously applied CodMate-managed hooks (by name prefix).
-        hooks = pruneCodMateManagedHooks(hooks)
+        // Remove previously applied Counter-managed hooks (by name prefix).
+        hooks = pruneCounterManagedHooks(hooks)
 
         let filtered = rules.filter { $0.isEnabled(for: .claude) }
         for rule in filtered {
@@ -210,7 +210,7 @@ actor ClaudeSettingsService {
         return warnings
     }
 
-    func importHooksAsCodMateRules() -> [HookRule] {
+    func importHooksAsCounterRules() -> [HookRule] {
         let obj = loadObject()
         guard let hooks = obj["hooks"] as? [String: Any] else { return [] }
         var rules: [HookRule] = []
@@ -248,7 +248,7 @@ actor ClaudeSettingsService {
         return rules
     }
 
-    private func pruneCodMateManagedHooks(_ hooks: [String: Any]) -> [String: Any] {
+    private func pruneCounterManagedHooks(_ hooks: [String: Any]) -> [String: Any] {
         var out: [String: Any] = [:]
         for (event, value) in hooks {
             guard let entries = value as? [[String: Any]] else {
@@ -276,7 +276,7 @@ actor ClaudeSettingsService {
         return out
     }
 
-    private func containsCodMateHook(in hooks: [String: Any], key: String, event: HookEvent) -> Bool {
+    private func containsCounterHook(in hooks: [String: Any], key: String, event: HookEvent) -> Bool {
         guard let entries = hooks[key] as? [[String: Any]] else { return false }
         let marker = "\(codMateHookURLPrefix)\(event.rawValue)"
         for entry in entries {
@@ -319,7 +319,7 @@ actor ClaudeSettingsService {
     private func hookURL(for event: HookEvent) -> String? {
         let payload = hookPayload(for: event)
         var comps = URLComponents()
-        comps.scheme = "codmate"
+        comps.scheme = "counter"
         comps.host = "notify"
         var query: [URLQueryItem] = [
             URLQueryItem(name: "source", value: "claude"),

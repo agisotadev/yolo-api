@@ -99,7 +99,7 @@ actor ClaudeSessionProvider {
         return Array(bestById.values)
     }
 
-    /// Load only the sessions under a specific project directory (e.g. ~/.claude/projects/-Users-loocor-GitHub-CodMate)
+    /// Load only the sessions under a specific project directory (e.g. ~/.claude/projects/-Users-dev-project-Counter)
     /// Directory should be the original project cwd; it will be encoded to Claude's folder name.
     func sessions(inProjectDirectory directory: String) async throws -> [SessionSummary] {
         guard cacheStore != nil else { throw SessionProviderCacheError.cacheUnavailable }

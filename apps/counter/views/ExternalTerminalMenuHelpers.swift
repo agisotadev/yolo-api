@@ -23,13 +23,13 @@ func externalTerminalMenuProfiles() -> [ExternalTerminalProfile] {
 
 func embeddedTerminalProfile() -> ExternalTerminalProfile {
   ExternalTerminalProfile(
-    id: "codmate.embedded",
-    title: "CodMate",
+    id: "counter.embedded",
+    title: "Counter",
     bundleIdentifiers: [],
     urlTemplate: nil,
     supportsCommand: true,
     supportsDirectory: true,
-    managedByCodMate: true,
+    managedByCounter: true,
     commandStyle: .standard
   )
 }
@@ -44,7 +44,7 @@ func externalTerminalMenuItems(
   let list = profiles ?? externalTerminalMenuProfiles()
   return list.map { profile in
     let title = (titlePrefix ?? "") + profile.displayTitle + (titleSuffix ?? "")
-    let icon = profile.id == "codmate.embedded" ? "macwindow" : "terminal"
+    let icon = profile.id == "counter.embedded" ? "macwindow" : "terminal"
     return SplitMenuItem(
       id: "\(idPrefix)-\(profile.id)",
       kind: .action(title: title, systemImage: icon, run: { action(profile) })

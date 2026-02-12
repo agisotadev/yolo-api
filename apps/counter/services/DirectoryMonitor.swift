@@ -4,7 +4,7 @@ import Darwin
 final class DirectoryMonitor {
     private var fileDescriptor: CInt = -1
     private var source: DispatchSourceFileSystemObject?
-    private let queue = DispatchQueue(label: "io.codmate.directorymonitor", qos: .utility)
+    private let queue = DispatchQueue(label: "io.counter.directorymonitor", qos: .utility)
     private let handler: () -> Void
 
     init?(url: URL, handler: @escaping () -> Void) {

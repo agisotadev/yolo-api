@@ -66,7 +66,7 @@ enum CommandsImportService {
       for entry in entries where entry.pathExtension.lowercased() == source.fileExtension {
         let id = entry.deletingPathExtension().lastPathComponent
         guard !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
-        let marker = source.directory.appendingPathComponent(".\(id).codmate")
+        let marker = source.directory.appendingPathComponent(".\(id).counter")
         if fileManager.fileExists(atPath: marker.path) { continue }
 
         guard let candidate = parseCommandCandidate(id: id, url: entry, source: source.label, format: source.format) else { continue }

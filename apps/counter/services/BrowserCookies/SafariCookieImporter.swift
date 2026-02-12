@@ -15,7 +15,7 @@ enum SafariCookieImporter {
       case .cookieFileNotFound:
         "Safari cookie file not found."
       case let .cookieFileNotReadable(path):
-        "Safari cookie file exists but is not readable (\(path)). CodMate needs Full Disk Access to read Safari cookies."
+        "Safari cookie file exists but is not readable (\(path)). Counter needs Full Disk Access to read Safari cookies."
       case .invalidFile:
         "Safari cookie file is invalid."
       }

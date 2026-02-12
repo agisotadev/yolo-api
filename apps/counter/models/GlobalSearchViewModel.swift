@@ -376,17 +376,17 @@ final class GlobalSearchViewModel: ObservableObject {
       if let pwDir = getpwuid(getuid())?.pointee.pw_dir {
         let path = String(cString: pwDir)
         return URL(fileURLWithPath: path, isDirectory: true)
-          .appendingPathComponent(".codmate", isDirectory: true)
+          .appendingPathComponent(".counter", isDirectory: true)
           .appendingPathComponent("tasks", isDirectory: true)
       }
     #endif
     if let home = ProcessInfo.processInfo.environment["HOME"] {
       return URL(fileURLWithPath: home, isDirectory: true)
-        .appendingPathComponent(".codmate", isDirectory: true)
+        .appendingPathComponent(".counter", isDirectory: true)
         .appendingPathComponent("tasks", isDirectory: true)
     }
     let fallback = FileManager.default.homeDirectoryForCurrentUser
-      .appendingPathComponent(".codmate", isDirectory: true)
+      .appendingPathComponent(".counter", isDirectory: true)
       .appendingPathComponent("tasks", isDirectory: true)
     return fallback
   }

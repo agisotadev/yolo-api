@@ -7,9 +7,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/thinking"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/util"
+	"github.com/zedmd/yoloapi/internal/config"
+	"github.com/zedmd/yoloapi/internal/thinking"
+	"github.com/zedmd/yoloapi/internal/util"
 	log "github.com/sirupsen/logrus"
 )
 

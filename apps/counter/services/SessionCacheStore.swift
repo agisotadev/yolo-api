@@ -13,7 +13,7 @@ actor SessionCacheStore {
 
     init(fileManager: FileManager = .default) {
         let dir = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first!
-            .appendingPathComponent("CodMate", isDirectory: true)
+            .appendingPathComponent("Counter", isDirectory: true)
         try? fileManager.createDirectory(at: dir, withIntermediateDirectories: true)
         url = dir.appendingPathComponent("sessionIndex-v2.json")
 

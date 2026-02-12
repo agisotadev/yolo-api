@@ -10,9 +10,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/api"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy"
+	"github.com/zedmd/yoloapi/internal/api"
+	"github.com/zedmd/yoloapi/internal/config"
+	"github.com/zedmd/yoloapi/sdk/cliproxy"
 	log "github.com/sirupsen/logrus"
 )
 

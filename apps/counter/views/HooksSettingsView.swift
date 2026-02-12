@@ -31,7 +31,7 @@ struct HooksSettingsView: View {
         isImporting: vm.isImporting,
         statusMessage: vm.importStatusMessage,
         title: "Import Hooks",
-        subtitle: "Scan Home for existing Codex/Claude/Gemini hooks and import into CodMate.",
+        subtitle: "Scan Home for existing Codex/Claude/Gemini hooks and import into Counter.",
         onCancel: { vm.cancelImport() },
         onImport: { Task { await vm.importSelectedHooks() } }
       )

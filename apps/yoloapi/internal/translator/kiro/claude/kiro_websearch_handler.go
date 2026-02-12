@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	kiroauth "github.com/router-for-me/CLIProxyAPI/v6/internal/auth/kiro"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/util"
+	kiroauth "github.com/zedmd/yoloapi/internal/auth/kiro"
+	"github.com/zedmd/yoloapi/internal/util"
 	log "github.com/sirupsen/logrus"
 )
 

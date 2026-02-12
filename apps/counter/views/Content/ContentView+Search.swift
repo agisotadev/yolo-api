@@ -122,7 +122,7 @@ extension ContentView {
     isListHidden = false
   }
 
-  private func focusOnTask(_ task: CodMateTask) {
+  private func focusOnTask(_ task: CounterTask) {
     viewModel.clearScopeFilters()
     viewModel.setSelectedProject(task.projectId)
     viewModel.requestProjectExpansion(for: task.projectId)

@@ -1,4 +1,4 @@
-# Quotio - Codebase Structure, Architecture, and Code Standards
+# Yolo - Codebase Structure, Architecture, and Code Standards
 
 > **Last Updated**: January 2, 2025  
 > **Swift Version**: 6.0  
@@ -18,13 +18,13 @@
 ## Directory Structure
 
 ```
-Quotio/
+Yolo/
 ├── Config/
 │   ├── Debug.xcconfig           # Debug build configuration
 │   ├── Release.xcconfig         # Release build configuration
 │   └── Local.xcconfig.example   # Template for local overrides
 │
-├── Quotio/
+├── Yolo/
 │   ├── Assets.xcassets/
 │   │   ├── AccentColor.colorset/    # Accent color definition
 │   │   ├── AppIcon.appiconset/      # Production app icons
@@ -96,14 +96,14 @@ Quotio/
 │   │       └── SettingsScreen.swift
 │   │
 │   ├── Info.plist                   # App metadata
-│   ├── Quotio.entitlements          # App entitlements
-│   └── QuotioApp.swift              # App entry point
+│   ├── Yolo.entitlements          # App entitlements
+│   └── YoloApp.swift              # App entry point
 │
-├── Quotio.xcodeproj/
+├── Yolo.xcodeproj/
 │   ├── project.pbxproj              # Project configuration
 │   └── xcshareddata/
 │       └── xcschemes/
-│           └── Quotio.xcscheme      # Build scheme
+│           └── Yolo.xcscheme      # Build scheme
 │
 ├── scripts/
 │   ├── build.sh                     # Build script
@@ -130,7 +130,7 @@ Quotio/
 
 ### MVVM (Model-View-ViewModel)
 
-Quotio follows the MVVM architectural pattern with SwiftUI:
+Yolo follows the MVVM architectural pattern with SwiftUI:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -808,7 +808,7 @@ When implementing features, test manually:
 
 1. **Build Verification**:
    ```bash
-   xcodebuild -project Quotio.xcodeproj -scheme Quotio -configuration Debug build
+   xcodebuild -project Yolo.xcodeproj -scheme Yolo -configuration Debug build
    ```
 
 2. **UI Testing**:
@@ -836,22 +836,22 @@ When implementing features, test manually:
 
 ```bash
 # Open project in Xcode
-open Quotio.xcodeproj
+open Yolo.xcodeproj
 
 # Build for development (Debug)
-xcodebuild -project Quotio.xcodeproj -scheme Quotio -configuration Debug build
+xcodebuild -project Yolo.xcodeproj -scheme Yolo -configuration Debug build
 
 # Build for release (unsigned)
 ./scripts/build.sh
 
 # Archive for distribution
 xcodebuild archive \
-    -project Quotio.xcodeproj \
-    -scheme Quotio \
+    -project Yolo.xcodeproj \
+    -scheme Yolo \
     -configuration Release \
-    -archivePath build/Quotio.xcarchive \
+    -archivePath build/Yolo.xcarchive \
     -destination "generic/platform=macOS"
 
 # Check for compile errors
-xcodebuild -project Quotio.xcodeproj -scheme Quotio -configuration Debug build 2>&1 | head -50
+xcodebuild -project Yolo.xcodeproj -scheme Yolo -configuration Debug build 2>&1 | head -50
 ```

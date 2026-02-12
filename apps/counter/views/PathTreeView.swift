@@ -76,7 +76,7 @@ private struct PathTreeRowView: View, Equatable {
                 count: 8,
                 children: [
                     PathTreeNode(
-                        id: "/Users/developer/projects/codmate", name: "codmate", count: 3,
+                        id: "/Users/developer/projects/counter", name: "counter", count: 3,
                         children: nil),
                     PathTreeNode(
                         id: "/Users/developer/projects/other", name: "other", count: 5,

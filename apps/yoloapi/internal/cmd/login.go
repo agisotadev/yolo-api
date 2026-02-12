@@ -17,11 +17,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/auth/gemini"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/interfaces"
-	sdkAuth "github.com/router-for-me/CLIProxyAPI/v6/sdk/auth"
-	cliproxyauth "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
+	"github.com/zedmd/yoloapi/internal/auth/gemini"
+	"github.com/zedmd/yoloapi/internal/config"
+	"github.com/zedmd/yoloapi/internal/interfaces"
+	sdkAuth "github.com/zedmd/yoloapi/sdk/auth"
+	cliproxyauth "github.com/zedmd/yoloapi/sdk/cliproxy/auth"
 	log "github.com/sirupsen/logrus"
 	"github.com/tidwall/gjson"
 )

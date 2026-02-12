@@ -484,7 +484,7 @@ struct SkillPackageExplorerView: View {
       guard itemPath.hasPrefix(base) else { continue }
       let relative = String(itemPath.dropFirst(base.count))
       if relative.isEmpty { continue }
-      if relative == ".codmate.json" || relative.hasSuffix("/.codmate.json") { continue }
+      if relative == ".counter.json" || relative.hasSuffix("/.counter.json") { continue }
       if relative == ".git" || relative.hasPrefix(".git/") {
         enumerator.skipDescendants()
         continue

@@ -17,7 +17,7 @@ RED='\033[0;31m'
 NC='\033[0m' # No Color
 
 # Test directories
-CODMATE_DIR="$HOME/.codmate"
+CODMATE_DIR="$HOME/.counter"
 CLAUDE_DIR="$HOME/.claude/commands"
 CODEX_DIR="$HOME/.codex/prompts"
 GEMINI_DIR="$HOME/.gemini/commands"
@@ -107,7 +107,7 @@ echo ""
 # Step 7: Instructions
 echo -e "${BLUE}Step 7: Next steps${NC}"
 echo "To enable automatic sync:"
-echo "  1. Launch CodMate application"
+echo "  1. Launch Counter application"
 echo "  2. Go to Settings → Extensions → Commands"
 echo "  3. Click 'Sync Now' button"
 echo ""
@@ -121,4 +121,4 @@ echo ""
 echo -e "${GREEN}✓ All basic tests passed!${NC}"
 echo ""
 echo "Commands system is ready for use."
-echo "Run CodMate and navigate to Settings → Extensions → Commands to manage your commands."
+echo "Run Counter and navigate to Settings → Extensions → Commands to manage your commands."

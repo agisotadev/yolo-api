@@ -14,11 +14,11 @@ import (
 	"time"
 
 	"github.com/fsnotify/fsnotify"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/watcher/diff"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/watcher/synthesizer"
-	sdkAuth "github.com/router-for-me/CLIProxyAPI/v6/sdk/auth"
-	coreauth "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
+	"github.com/zedmd/yoloapi/internal/config"
+	"github.com/zedmd/yoloapi/internal/watcher/diff"
+	"github.com/zedmd/yoloapi/internal/watcher/synthesizer"
+	sdkAuth "github.com/zedmd/yoloapi/sdk/auth"
+	coreauth "github.com/zedmd/yoloapi/sdk/cliproxy/auth"
 	"gopkg.in/yaml.v3"
 )
 

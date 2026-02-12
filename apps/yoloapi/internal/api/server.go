@@ -19,24 +19,24 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/access"
-	managementHandlers "github.com/router-for-me/CLIProxyAPI/v6/internal/api/handlers/management"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/api/middleware"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/api/modules"
-	ampmodule "github.com/router-for-me/CLIProxyAPI/v6/internal/api/modules/amp"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/auth/kiro"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/logging"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/managementasset"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/usage"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/util"
-	sdkaccess "github.com/router-for-me/CLIProxyAPI/v6/sdk/access"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api/handlers"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api/handlers/claude"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api/handlers/gemini"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api/handlers/openai"
-	sdkAuth "github.com/router-for-me/CLIProxyAPI/v6/sdk/auth"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
+	"github.com/zedmd/yoloapi/internal/access"
+	managementHandlers "github.com/zedmd/yoloapi/internal/api/handlers/management"
+	"github.com/zedmd/yoloapi/internal/api/middleware"
+	"github.com/zedmd/yoloapi/internal/api/modules"
+	ampmodule "github.com/zedmd/yoloapi/internal/api/modules/amp"
+	"github.com/zedmd/yoloapi/internal/auth/kiro"
+	"github.com/zedmd/yoloapi/internal/config"
+	"github.com/zedmd/yoloapi/internal/logging"
+	"github.com/zedmd/yoloapi/internal/managementasset"
+	"github.com/zedmd/yoloapi/internal/usage"
+	"github.com/zedmd/yoloapi/internal/util"
+	sdkaccess "github.com/zedmd/yoloapi/sdk/access"
+	"github.com/zedmd/yoloapi/sdk/api/handlers"
+	"github.com/zedmd/yoloapi/sdk/api/handlers/claude"
+	"github.com/zedmd/yoloapi/sdk/api/handlers/gemini"
+	"github.com/zedmd/yoloapi/sdk/api/handlers/openai"
+	sdkAuth "github.com/zedmd/yoloapi/sdk/auth"
+	"github.com/zedmd/yoloapi/sdk/cliproxy/auth"
 	log "github.com/sirupsen/logrus"
 	"gopkg.in/yaml.v3"
 )
@@ -292,7 +292,7 @@ func NewServer(cfg *config.Config, authManager *auth.Manager, accessManager *sdk
 		s.registerManagementRoutes()
 	}
 
-	// === CLIProxyAPIPlus 扩展: 注册 Kiro OAuth Web 路由 ===
+	// === YoloAPI 扩展: 注册 Kiro OAuth Web 路由 ===
 	kiroOAuthHandler := kiro.NewOAuthWebHandler(cfg)
 	kiroOAuthHandler.RegisterRoutes(engine)
 	log.Info("Kiro OAuth Web routes registered at /v0/oauth/kiro/*")

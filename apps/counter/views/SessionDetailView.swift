@@ -829,7 +829,7 @@ private struct SessionDetailPreviewContainer: View {
         endedAt: Date().addingTimeInterval(-1800),  // 30 minutes ago
         activeDuration: nil,
         cliVersion: "1.2.3",
-        cwd: "/Users/developer/projects/codmate",
+        cwd: "/Users/developer/projects/counter",
         originator: "developer",
         instructions:
             "Please help optimize this SwiftUI app's performance, especially list scroll stutter.",

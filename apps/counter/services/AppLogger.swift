@@ -8,7 +8,7 @@ import OSLog
 final class AppLogger {
   static let shared = AppLogger()
 
-  private let subsystem = Bundle.main.bundleIdentifier ?? "com.codmate"
+  private let subsystem = Bundle.main.bundleIdentifier ?? "com.counter"
   private var loggers: [String: Logger] = [:]
 
   private init() {}

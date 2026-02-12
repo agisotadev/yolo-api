@@ -121,7 +121,7 @@ actor SkillsSyncService {
     for entry in entries {
       let name = entry.lastPathComponent
       guard !ids.contains(name) else { continue }
-      if isCodMateManagedSkill(at: entry) {
+      if isCounterManagedSkill(at: entry) {
         try? fm.removeItem(at: entry)
       }
     }
@@ -141,9 +141,9 @@ actor SkillsSyncService {
         } else {
           try fm.removeItem(at: dest)
         }
-      } else if isCodMateManagedSkill(at: dest) {
+      } else if isCounterManagedSkill(at: dest) {
         // Check if it's already a copy pointing to the same source
-        let marker = dest.appendingPathComponent(".codmate.json", isDirectory: false)
+        let marker = dest.appendingPathComponent(".counter.json", isDirectory: false)
         if fm.fileExists(atPath: marker.path),
            let data = try? Data(contentsOf: marker),
            let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -152,7 +152,7 @@ actor SkillsSyncService {
         }
         try fm.removeItem(at: dest)
       } else {
-        throw NSError(domain: "CodMate", code: -1, userInfo: [NSLocalizedDescriptionKey: "Skill conflict at \(dest.path)"])
+        throw NSError(domain: "Counter", code: -1, userInfo: [NSLocalizedDescriptionKey: "Skill conflict at \(dest.path)"])
       }
     }
 
@@ -176,16 +176,16 @@ actor SkillsSyncService {
   }
 
   private func writeMarker(to dir: URL, id: String) throws {
-    let marker = dir.appendingPathComponent(".codmate.json", isDirectory: false)
+    let marker = dir.appendingPathComponent(".counter.json", isDirectory: false)
     let obj: [String: Any] = [
-      "managedByCodMate": true,
+      "managedByCounter": true,
       "id": id
     ]
     let data = try JSONSerialization.data(withJSONObject: obj, options: [.prettyPrinted])
     try data.write(to: marker, options: .atomic)
   }
 
-  private func isCodMateManagedSkill(at dir: URL) -> Bool {
+  private func isCounterManagedSkill(at dir: URL) -> Bool {
     if isSymbolicLink(dir) {
       if let target = try? fm.destinationOfSymbolicLink(atPath: dir.path) {
         let resolved = URL(fileURLWithPath: target).standardizedFileURL
@@ -193,11 +193,11 @@ actor SkillsSyncService {
       }
       return false
     }
-    let marker = dir.appendingPathComponent(".codmate.json", isDirectory: false)
+    let marker = dir.appendingPathComponent(".counter.json", isDirectory: false)
     guard fm.fileExists(atPath: marker.path),
           let data = try? Data(contentsOf: marker),
           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
     else { return false }
-    return (obj["managedByCodMate"] as? Bool) == true
+    return (obj["managedByCounter"] as? Bool) == true
   }
 }

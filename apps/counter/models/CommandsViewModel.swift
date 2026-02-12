@@ -72,7 +72,7 @@ class CommandsViewModel: ObservableObject {
     let scanned = await Task.detached(priority: .userInitiated) {
       CommandsImportService.scan(scope: .home)
     }.value
-    // CodMate store is the source of truth; provider directories can drift if edited by other tools.
+    // Counter store is the source of truth; provider directories can drift if edited by other tools.
     let candidates = scanned.filter { !existingIds.contains($0.id) }
 
     await MainActor.run {

@@ -1,6 +1,6 @@
 //
 //  GhosttyInputHandler.swift
-//  CodMate
+//  Counter
 //
 //  Handles keyboard, mouse, and scroll input forwarding to Ghostty terminal
 //
@@ -21,7 +21,7 @@ class GhosttyInputHandler {
     private weak var surface: Ghostty.Surface?
     private weak var imeHandler: GhosttyIMEHandler?
 
-    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "ai.umate.codmate", category: "GhosttyInput")
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "ai.umate.counter", category: "GhosttyInput")
 
     // MARK: - Initialization
 

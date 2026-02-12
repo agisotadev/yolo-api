@@ -1,0 +1,11 @@
+- name: Apply deterministic rebrand replacements
+  ansible.builtin.command: >-
+    {{ workspace_root }}/infra/ansible/scripts/rebrand_apply.sh
+    {{ workspace_root }}
+
+- name: Re-run branding scan after rewrite
+  ansible.builtin.command: >-
+    {{ workspace_root }}/infra/ansible/scripts/branding_scan.sh
+    {{ workspace_root }}
+    {{ reports_root }}/branding
+  changed_when: false

@@ -1,0 +1,6 @@
+- name: Run branding and link scan
+  ansible.builtin.command: >-
+    {{ workspace_root }}/infra/ansible/scripts/branding_scan.sh
+    {{ workspace_root }}
+    {{ reports_root }}/branding
+  changed_when: false

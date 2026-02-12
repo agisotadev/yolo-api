@@ -1,7 +1,7 @@
 import Foundation
 
 // ProjectsStore: manages project metadata and session memberships
-// Layout (under ~/.codmate/projects):
+// Layout (under ~/.counter/projects):
 //  - metadata/<projectId>.json  (one file per project)
 //  - memberships.json           (central mapping: { version, sessionToProject })
 
@@ -70,8 +70,8 @@ actor ProjectsStore {
 
         static func `default`(fileManager: FileManager = .default) -> Paths {
             let home = fileManager.homeDirectoryForCurrentUser
-            // New centralized CodMate data root
-            let root = home.appendingPathComponent(".codmate", isDirectory: true)
+            // New centralized Counter data root
+            let root = home.appendingPathComponent(".counter", isDirectory: true)
                 .appendingPathComponent("projects", isDirectory: true)
             return Paths(
                 root: root,
@@ -93,7 +93,7 @@ actor ProjectsStore {
         self.fm = fileManager
         self.paths = paths
         
-        // Before creating new directories, attempt legacy migration from ~/.codex/projects → ~/.codmate/projects
+        // Before creating new directories, attempt legacy migration from ~/.codex/projects → ~/.counter/projects
         Self.migrateLegacyIfNeeded(to: paths, fm: fileManager)
         try? fileManager.createDirectory(at: paths.metadataDir, withIntermediateDirectories: true)
         
@@ -230,7 +230,7 @@ actor ProjectsStore {
     }
 
     // MARK: - Legacy migration
-    /// Move or copy legacy data from `~/.codex/projects` into the new `~/.codmate/projects` location.
+    /// Move or copy legacy data from `~/.codex/projects` into the new `~/.counter/projects` location.
     /// - Behavior:
     ///   - If legacy root exists and new root is missing or empty, attempt a directory move.
     ///   - If new root exists with content, copy over missing files (non-destructive) and keep legacy as-is.

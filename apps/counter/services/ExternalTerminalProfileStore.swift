@@ -17,7 +17,7 @@ struct ExternalTerminalProfileStore {
             self.paths = paths
         } else {
             let home = SessionPreferencesStore.getRealUserHomeURL()
-            let dir = home.appendingPathComponent(".codmate", isDirectory: true)
+            let dir = home.appendingPathComponent(".counter", isDirectory: true)
             self.paths = Paths(home: dir, fileURL: dir.appendingPathComponent("terminals.json"))
         }
     }
@@ -131,7 +131,7 @@ struct ExternalTerminalProfileStore {
         guard !didNotifyParseFailure else { return }
         didNotifyParseFailure = true
         Task { await SystemNotifier.shared.notify(
-            title: "CodMate",
+            title: "Counter",
             body: "Terminals configuration failed to load. Rebuilt defaults."
         ) }
     }
@@ -144,7 +144,7 @@ struct ExternalTerminalProfileStore {
             urlTemplate: nil,
             supportsCommand: false,
             supportsDirectory: false,
-            managedByCodMate: true,
+            managedByCounter: true,
             commandStyle: .standard
         ),
         ExternalTerminalProfile(
@@ -154,7 +154,7 @@ struct ExternalTerminalProfileStore {
             urlTemplate: nil,
             supportsCommand: false,
             supportsDirectory: true,
-            managedByCodMate: true,
+            managedByCounter: true,
             commandStyle: .standard
         ),
     ]

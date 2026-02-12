@@ -9,10 +9,10 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/api/modules"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	sdkaccess "github.com/router-for-me/CLIProxyAPI/v6/sdk/access"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api/handlers"
+	"github.com/zedmd/yoloapi/internal/api/modules"
+	"github.com/zedmd/yoloapi/internal/config"
+	sdkaccess "github.com/zedmd/yoloapi/sdk/access"
+	"github.com/zedmd/yoloapi/sdk/api/handlers"
 )
 
 func TestAmpModule_Name(t *testing.T) {

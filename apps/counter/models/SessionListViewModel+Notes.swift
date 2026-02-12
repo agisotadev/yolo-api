@@ -5,7 +5,7 @@ import OSLog
 @MainActor
 extension SessionListViewModel {
 
-    private static let log = Logger(subsystem: "ai.umate.codmate", category: "SessionSummaryGen")
+    private static let log = Logger(subsystem: "ai.umate.counter", category: "SessionSummaryGen")
 
     // MARK: - Title and Comment Generation
 

@@ -31,7 +31,7 @@ actor SessionRipgrepStore {
         let snapshot: TokenUsageSnapshot?
     }
 
-    private let logger = Logger(subsystem: "io.umate.codmate", category: "RipgrepStore")
+    private let logger = Logger(subsystem: "io.umate.counter", category: "RipgrepStore")
     private let verboseLoggingEnabled = ProcessInfo.processInfo.environment["CODMATE_TRACE_RIPGREP"] == "1"
     private let decoder = FlexibleDecoders.iso8601Flexible()
     private let disk = RipgrepDiskCache()

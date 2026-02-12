@@ -135,7 +135,7 @@ struct ProvidersSettingsView: View {
                 }
             )
         }
-        .codmatePresentationSizingIfAvailable()
+        .counterPresentationSizingIfAvailable()
         .alert("OAuth Provider Authorization Risk Warning", isPresented: $showOAuthRiskWarning) {
             Button("I Understand and Accept the Risk", role: .destructive) {
                 confirmOAuthLogin()
@@ -146,7 +146,7 @@ struct ProvidersSettingsView: View {
         } message: {
             Text(
                 """
-                Adding OAuth providers requires separate authorization through CLIProxyAPI, which is isolated from CodMate's main CLI authorization.
+                Adding OAuth providers requires separate authorization through CLIProxyAPI, which is isolated from Counter's main CLI authorization.
 
                 ⚠️ **Potential Risks:**
                 • Account suspension or termination by the provider
@@ -155,7 +155,7 @@ struct ProvidersSettingsView: View {
 
                 By proceeding, you acknowledge that you understand these risks and will use this feature at your own discretion.
 
-                **Note:** The ability to add OAuth providers may be partially or fully removed in future versions of CodMate.
+                **Note:** The ability to add OAuth providers may be partially or fully removed in future versions of Counter.
                 """)
         }
         .task {
@@ -694,10 +694,10 @@ struct ProvidersSettingsView: View {
                             HStack(spacing: 6) {
                                 Link(
                                     destination: URL(
-                                        string: "https://github.com/router-for-me/CLIProxyAPI")!
+                                        string: "https://github.com/zedmd/CLIProxyAPI")!
                                 ) {
                                     HStack(spacing: 6) {
-                                        Text("https://github.com/router-for-me/CLIProxyAPI")
+                                        Text("https://github.com/zedmd/CLIProxyAPI")
                                             .font(.system(.caption, design: .monospaced))
                                             .foregroundColor(.secondary)
                                         Image(systemName: "arrow.up.right.square")
@@ -1058,18 +1058,18 @@ struct ProvidersSettingsView: View {
         let appSupport = FileManager.default.urls(
             for: .applicationSupportDirectory, in: .userDomainMask
         ).first!
-        let configPath = appSupport.appendingPathComponent("CodMate/config.yaml")
+        let configPath = appSupport.appendingPathComponent("Counter/config.yaml")
         return configPath.path
     }
 
     private var cliProxyAuthDirPath: String {
         let home = FileManager.default.homeDirectoryForCurrentUser
-        return home.appendingPathComponent(".codmate/auth").path
+        return home.appendingPathComponent(".counter/auth").path
     }
 
     private var cliProxyLogsPath: String {
         let home = FileManager.default.homeDirectoryForCurrentUser
-        return home.appendingPathComponent(".codmate/auth/logs").path
+        return home.appendingPathComponent(".counter/auth/logs").path
     }
 
     private var cliProxyBinarySourceDescription: String {
@@ -1078,8 +1078,8 @@ struct ProvidersSettingsView: View {
             return "No binary detected"
         case .homebrew:
             return "Homebrew installation (managed via brew services)"
-        case .codmate:
-            return "CodMate built-in installation"
+        case .counter:
+            return "Counter built-in installation"
         case .other:
             return "Other installation (potential conflicts)"
         }
@@ -1091,8 +1091,8 @@ struct ProvidersSettingsView: View {
             return "Not Detected"
         case .homebrew:
             return "Homebrew"
-        case .codmate:
-            return "CodMate"
+        case .counter:
+            return "Counter"
         case .other:
             return "Other"
         }
@@ -1104,7 +1104,7 @@ struct ProvidersSettingsView: View {
             return .secondary
         case .homebrew:
             return .green
-        case .codmate:
+        case .counter:
             return .blue
         case .other:
             return .orange
@@ -1117,7 +1117,7 @@ struct ProvidersSettingsView: View {
             return "Install"
         case .homebrew:
             return proxyService.isBinaryInstalled ? "Upgrade" : "Install"
-        case .codmate:
+        case .counter:
             return proxyService.isBinaryInstalled ? "Reinstall" : "Install"
         case .other:
             return proxyService.isBinaryInstalled ? "Reinstall" : "Install"
@@ -1130,7 +1130,7 @@ struct ProvidersSettingsView: View {
             return .blue
         case .homebrew:
             return .green
-        case .codmate:
+        case .counter:
             return proxyService.isBinaryInstalled ? .red : .blue
         case .other:
             return proxyService.isBinaryInstalled ? .red : .blue
@@ -1145,13 +1145,13 @@ struct ProvidersSettingsView: View {
 
     private func revealCLIProxyAuthDirInFinder() {
         let home = FileManager.default.homeDirectoryForCurrentUser
-        let authPath = home.appendingPathComponent(".codmate/auth")
+        let authPath = home.appendingPathComponent(".counter/auth")
         NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: authPath.path)
     }
 
     private func revealCLIProxyLogsInFinder() {
         let home = FileManager.default.homeDirectoryForCurrentUser
-        let logsPath = home.appendingPathComponent(".codmate/auth/logs")
+        let logsPath = home.appendingPathComponent(".counter/auth/logs")
         NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: logsPath.path)
     }
 
@@ -1258,7 +1258,7 @@ struct ProvidersSettingsView: View {
 
                 // Note: CLI Proxy API's Management API does not provide an endpoint to enable/disable auth files
                 // The enabled/disabled state is managed locally via oauthAccountsEnabled setting
-                // CLIProxyAPI will load all auth files, and CodMate filters which ones to use based on local settings
+                // CLIProxyAPI will load all auth files, and Counter filters which ones to use based on local settings
             }
         )
     }
@@ -1387,7 +1387,7 @@ private struct ProviderEditorSheet: View {
                 // Bundled providers (Anthropic, DeepSeek, GLM, K2, MiniMax, OpenAI, OpenRouter) use preset brand icons
                 if vm.isNewProvider
                     || (!vm.isEditingBundledProvider()
-                        && vm.editingProviderBinding()?.managedByCodMate == true)
+                        && vm.editingProviderBinding()?.managedByCounter == true)
                 {
                     GridRow {
                         VStack(alignment: .leading, spacing: 4) {
@@ -2711,7 +2711,7 @@ final class ProvidersVM: ObservableObject {
         let trimmedName = providerName.trimmingCharacters(in: .whitespacesAndNewlines)
         p.name = trimmedName.isEmpty ? nil : trimmedName
         // Save customIcon (only for user-created providers)
-        if p.managedByCodMate {
+        if p.managedByCounter {
             p.customIcon = customIcon
         }
         var conn =
@@ -2874,7 +2874,7 @@ final class ProvidersVM: ObservableObject {
             id: candidate,
             name: trimmedName.isEmpty ? nil : trimmedName,
             class: "openai-compatible",
-            managedByCodMate: true,
+            managedByCounter: true,
             envKey: trimmedEnv.isEmpty ? nil : trimmedEnv,
             connectors: connectors,
             catalog: catalog,

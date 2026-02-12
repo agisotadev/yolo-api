@@ -5,15 +5,15 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>CodMate</string>
+	<string>Counter</string>
 	<key>CFBundleExecutable</key>
-	<string>CodMate</string>
+	<string>Counter</string>
 	<key>CFBundleIdentifier</key>
-	<string>ai.umate.codmate</string>
+	<string>ai.umate.counter</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>CodMate</string>
+	<string>Counter</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -33,19 +33,19 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>Copyright © 2025 CodMate</string>
+	<string>Copyright © 2025 Counter</string>
 	<key>NSSupportsAutomaticGraphicsSwitching</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>CodMate may open Terminal or other apps on your request.</string>
+	<string>Counter may open Terminal or other apps on your request.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>ai.codmate.app</string>
+			<string>ai.counter.app</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>codmate</string>
+				<string>counter</string>
 			</array>
 		</dict>
 	</array>
@@ -65,11 +65,11 @@
 			</array>
 		</dict>
 	</array>
-	<key>CodMateGitTag</key>
+	<key>CounterGitTag</key>
 	<string></string>
-	<key>CodMateGitCommit</key>
+	<key>CounterGitCommit</key>
 	<string></string>
-	<key>CodMateGitDirty</key>
+	<key>CounterGitDirty</key>
 	<string></string>
 </dict>
 </plist>

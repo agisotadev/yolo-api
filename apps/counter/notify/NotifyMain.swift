@@ -1,12 +1,12 @@
 import Foundation
 
 @main
-struct CodMateNotifyCLI {
+struct CounterNotifyCLI {
     static func main() {
         do {
             try run()
         } catch {
-            fputs("codmate-notify: \(error.localizedDescription)\n", stderr)
+            fputs("counter-notify: \(error.localizedDescription)\n", stderr)
             exit(1)
         }
     }
@@ -34,7 +34,7 @@ struct CodMateNotifyCLI {
         } else if selfTest {
             request = NotificationRequest(
                 event: .test,
-                title: "CodMate",
+                title: "Counter",
                 body: "Codex notifications self-test",
                 threadId: "codex-test"
             )
@@ -63,7 +63,7 @@ struct CodMateNotifyCLI {
         }
     }
 
-    private static let bundleIdentifier = "ai.umate.codmate"
+    private static let bundleIdentifier = "ai.umate.counter"
 
     @discardableResult
     private static func runOpen(arguments: [String]) throws -> Bool {
@@ -85,7 +85,7 @@ private enum NotifyError: LocalizedError {
         case .urlEncodingFailed:
             return "Failed to encode notification URL."
         case .openFailed(let code):
-            return "Unable to dispatch codmate:// URL (open exited with \(code))."
+            return "Unable to dispatch counter:// URL (open exited with \(code))."
         }
     }
 }
@@ -130,7 +130,7 @@ private struct NotificationRequest {
 
     func makeURL() -> URL? {
         var components = URLComponents()
-        components.scheme = "codmate"
+        components.scheme = "counter"
         components.host = "notify"
         var query: [URLQueryItem] = [
             URLQueryItem(name: "source", value: "codex"),
@@ -206,4 +206,4 @@ private struct NotificationRequest {
         "completed"
     ]
 }
-private let bundleIdentifier = "ai.umate.codmate"
+private let bundleIdentifier = "ai.umate.counter"

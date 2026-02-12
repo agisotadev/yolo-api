@@ -198,7 +198,7 @@ extension ContentView {
                   .init(
                     id: "resume-embedded-\(focused.id)",
                     kind: .action(
-                      title: "CodMate",
+                      title: "Counter",
                       systemImage: "macwindow",
                       run: { startEmbedded(for: focused) }
                     )
@@ -363,7 +363,7 @@ private extension ContentView {
         if shouldCopy && shouldNotify {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate", body: "Command copied. Paste it in \(profile.displayTitle).")
+              title: "Counter", body: "Command copied. Paste it in \(profile.displayTitle).")
           }
         }
         return
@@ -378,7 +378,7 @@ private extension ContentView {
         if shouldCopy && shouldNotify {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate", body: "Command copied. Paste it in Terminal.")
+              title: "Counter", body: "Command copied. Paste it in Terminal.")
           }
         }
         return
@@ -395,7 +395,7 @@ private extension ContentView {
       if !profile.supportsCommandResolved, shouldCopy, shouldNotify {
         Task {
           await SystemNotifier.shared.notify(
-            title: "CodMate", body: "Command copied. Paste it in \(profile.displayTitle).")
+            title: "Counter", body: "Command copied. Paste it in \(profile.displayTitle).")
         }
       }
     }
@@ -420,7 +420,7 @@ private extension ContentView {
         if shouldCopy && shouldNotify {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate", body: "Command copied. Paste it in Terminal.")
+              title: "Counter", body: "Command copied. Paste it in Terminal.")
           }
         }
         return
@@ -437,7 +437,7 @@ private extension ContentView {
       if !profile.supportsCommandResolved, shouldCopy, shouldNotify {
         Task {
           await SystemNotifier.shared.notify(
-            title: "CodMate", body: "Command copied. Paste it in \(profile.displayTitle).")
+            title: "Counter", body: "Command copied. Paste it in \(profile.displayTitle).")
         }
       }
     }
@@ -461,7 +461,7 @@ private extension ContentView {
         if shouldCopy && shouldNotify {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate", body: "Command copied. Paste it in Terminal.")
+              title: "Counter", body: "Command copied. Paste it in Terminal.")
           }
         }
         return
@@ -478,7 +478,7 @@ private extension ContentView {
       if !profile.supportsCommandResolved, shouldCopy, shouldNotify {
         Task {
           await SystemNotifier.shared.notify(
-            title: "CodMate", body: "Command copied. Paste it in \(profile.displayTitle).")
+            title: "Counter", body: "Command copied. Paste it in \(profile.displayTitle).")
         }
       }
     }
@@ -542,7 +542,7 @@ private extension ContentView {
         if viewModel.preferences.commandCopyNotificationsEnabled {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+              title: "Counter", body: "Command copied. Paste it in the opened terminal.")
           }
         }
       }
@@ -576,7 +576,7 @@ private extension ContentView {
     {
       Task {
         await SystemNotifier.shared.notify(
-          title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+          title: "Counter", body: "Command copied. Paste it in the opened terminal.")
       }
     }
     // Hint + targeted refresh aligns with viewModel.newSession external path
@@ -608,7 +608,7 @@ private extension ContentView {
     Task { @MainActor in
       _ = await workspace.syncTaskContext(taskId: task.id)
       let taskIdString = task.id.uuidString
-      let pathHint = "~/.codmate/tasks/context-\(taskIdString).md"
+      let pathHint = "~/.counter/tasks/context-\(taskIdString).md"
       let promptLines: [String] = [
         "The shared context for the current Task has been updated and saved to a local file:",
         pathHint,
@@ -634,7 +634,7 @@ private extension ContentView {
       }
 
       await SystemNotifier.shared.notify(
-        title: "CodMate",
+        title: "Counter",
         body: "Task context synced. Prompt is ready for use.")
     }
   }
@@ -944,7 +944,7 @@ private struct PromptsPopover: View {
       copyToClipboard(value)
       Task {
         await SystemNotifier.shared.notify(
-          title: "CodMate",
+          title: "Counter",
           body: "Prompt copied. Paste it into your terminal.")
       }
     }

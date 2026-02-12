@@ -1,6 +1,6 @@
 ---
 name: commands-wizard
-description: Generate CodMate slash command drafts from requirements.
+description: Generate Counter slash command drafts from requirements.
 metadata:
   short-description: Generate command drafts in JSON.
 ---
@@ -9,7 +9,7 @@ metadata:
 
 ## Overview
 
-Generate a CodMate slash command draft based on user intent. Output only JSON that matches the schema.
+Generate a Counter slash command draft based on user intent. Output only JSON that matches the schema.
 
 ## Instructions
 

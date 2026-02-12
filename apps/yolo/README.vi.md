@@ -1,10 +1,10 @@
-# Quotio
+# Yolo
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="screenshots/menu_bar_dark.png" />
     <source media="(prefers-color-scheme: light)" srcset="screenshots/menu_bar.png" />
-    <img alt="Quotio Banner" src="screenshots/menu_bar.png" height="600" />
+    <img alt="Yolo Banner" src="screenshots/menu_bar.png" height="600" />
   </picture>
 </p>
 
@@ -12,7 +12,6 @@
   <img src="https://img.shields.io/badge/platform-macOS-lightgrey.svg?style=flat" alt="Platform macOS" />
   <img src="https://img.shields.io/badge/language-Swift-orange.svg?style=flat" alt="Language Swift" />
   <img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" alt="License MIT" />
-  <a href="https://discord.gg/dFzeZ7qS"><img src="https://img.shields.io/badge/Discord-Tham%20gia-5865F2.svg?style=flat&logo=discord&logoColor=white" alt="Discord" /></a>
   <a href="README.md"><img src="https://img.shields.io/badge/lang-English-blue.svg?style=flat" alt="English" /></a>
   <a href="README.zh.md"><img src="https://img.shields.io/badge/lang-zh--CN-green.svg?style=flat" alt="Chinese" /></a>
   <a href="README.fr.md"><img src="https://img.shields.io/badge/lang-Français-blue.svg?style=flat" alt="French" /></a>
@@ -22,7 +21,7 @@
   <strong>Trung tâm điều khiển cho các trợ lý lập trình AI trên macOS.</strong>
 </p>
 
-Quotio là ứng dụng macOS để quản lý **CLIProxyAPI** - máy chủ proxy cục bộ cung cấp sức mạnh cho các agent lập trình AI. Quotio giúp bạn quản lý nhiều tài khoản AI, theo dõi hạn mức sử dụng và cấu hình các công cụ CLI tại một nơi.
+Yolo là ứng dụng macOS để quản lý **CLIProxyAPI** - máy chủ proxy cục bộ cung cấp sức mạnh cho các agent lập trình AI. Yolo giúp bạn quản lý nhiều tài khoản AI, theo dõi hạn mức sử dụng và cấu hình các công cụ CLI tại một nơi.
 
 ## ✨ Tính năng
 
@@ -61,7 +60,7 @@ Quotio là ứng dụng macOS để quản lý **CLIProxyAPI** - máy chủ prox
 > **Lưu ý**: Các IDE này chỉ dùng để theo dõi quota. Không thể sử dụng làm provider cho proxy.
 
 ### Agent tương thích
-Quotio có thể tự động cấu hình các công cụ sau:
+Yolo có thể tự động cấu hình các công cụ sau:
 - Claude Code
 - Codex CLI
 - Gemini CLI
@@ -77,33 +76,33 @@ Quotio có thể tự động cấu hình các công cụ sau:
 
 ### Homebrew (Khuyến nghị)
 ```bash
-brew tap nguyenphutrong/tap
-brew install --cask quotio
+brew tap zedmd/tap
+brew install --cask yolo
 ```
 
 ### Tải xuống
-Tải file `.dmg` mới nhất từ trang [Releases](https://github.com/nguyenphutrong/quotio/releases).
+Tải file `.dmg` mới nhất từ trang [Releases](https://github.com/zedmd/yolo/releases).
 
 > ⚠️ **Lưu ý**: Ứng dụng chưa được ký bằng chứng chỉ Apple Developer. Nếu macOS chặn ứng dụng, chạy lệnh sau:
 > ```bash
-> xattr -cr /Applications/Quotio.app
+> xattr -cr /Applications/Yolo.app
 > ```
 
 ### Build từ source
 
 1. **Clone repo:**
    ```bash
-   git clone https://github.com/nguyenphutrong/quotio.git
-   cd Quotio
+   git clone https://github.com/zedmd/yolo.git
+   cd Yolo
    ```
 
 2. **Mở trong Xcode:**
    ```bash
-   open Quotio.xcodeproj
+   open Yolo.xcodeproj
    ```
 
 3. **Build và chạy:**
-   - Chọn scheme "Quotio"
+   - Chọn scheme "Yolo"
    - Nhấn `Cmd + R`
 
 > Ứng dụng sẽ tự động tải binary `CLIProxyAPI` trong lần chạy đầu tiên.
@@ -111,7 +110,7 @@ Tải file `.dmg` mới nhất từ trang [Releases](https://github.com/nguyenph
 ## 📖 Hướng dẫn sử dụng
 
 ### 1. Khởi động Server
-Mở Quotio và nhấn **Start** trên dashboard để khởi động proxy server.
+Mở Yolo và nhấn **Start** trên dashboard để khởi động proxy server.
 
 ### 2. Kết nối Tài khoản
 Vào tab **Providers** → Chọn provider → Xác thực qua OAuth hoặc import credentials.
@@ -208,7 +207,7 @@ Vào tab **Agents** → Chọn agent đã cài → Nhấn **Configure** → Ch�
 
 Tham gia cộng đồng Discord để được hỗ trợ, chia sẻ phản hồi và kết nối với người dùng khác:
 
-<a href="https://discord.gg/dFzeZ7qS">
+
   <img src="https://img.shields.io/badge/Discord-Tham%20gia%20cộng%20đồng-5865F2.svg?style=for-the-badge&logo=discord&logoColor=white" alt="Tham gia Discord" />
 </a>
 
@@ -218,18 +217,18 @@ Tham gia cộng đồng Discord để được hỗ trợ, chia sẻ phản hồ
   <source
     media="(prefers-color-scheme: dark)"
     srcset="
-      https://api.star-history.com/svg?repos=nguyenphutrong/quotio&type=Date&theme=dark
+      https://api.star-history.com/svg?repos=zedmd/yolo&type=Date&theme=dark
     "
   />
   <source
     media="(prefers-color-scheme: light)"
     srcset="
-      https://api.star-history.com/svg?repos=nguyenphutrong/quotio&type=Date
+      https://api.star-history.com/svg?repos=zedmd/yolo&type=Date
     "
   />
   <img
     alt="Star History Chart"
-    src="https://api.star-history.com/svg?repos=nguyenphutrong/quotio&type=Date"
+    src="https://api.star-history.com/svg?repos=zedmd/yolo&type=Date"
   />
 </picture>
 
@@ -241,8 +240,8 @@ Tham gia cộng đồng Discord để được hỗ trợ, chia sẻ phản hồ
 
 Chúng tôi không thể làm được điều này nếu thiếu các bạn. Cảm ơn! 🙏
 
-<a href="https://github.com/nguyenphutrong/quotio/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=nguyenphutrong/quotio" />
+<a href="https://github.com/zedmd/yolo/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=zedmd/yolo" />
 </a>
 
 ## 📄 Giấy phép

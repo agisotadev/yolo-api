@@ -3,15 +3,15 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-APP_NAME="CodMate"
+APP_NAME="Counter"
 BUILD_DIR="${BUILD_DIR:-$ROOT_DIR/build}"
-APP_DIR="${APP_DIR:-$BUILD_DIR/CodMate.app}"
+APP_DIR="${APP_DIR:-$BUILD_DIR/Counter.app}"
 BIN_DIR="$BUILD_DIR/bin"
 
 ARCH_MATRIX=( ${ARCH_MATRIX:-arm64 x86_64} )
 SWIFT_CONFIG="${SWIFT_CONFIG:-release}"
 
-BUNDLE_ID="${BUNDLE_ID:-ai.umate.codmate}"
+BUNDLE_ID="${BUNDLE_ID:-ai.umate.counter}"
 MIN_MACOS="${MIN_MACOS:-13.5}"
 VER="${VER:-}"
 BUILD_NUMBER_STRATEGY="${BUILD_NUMBER_STRATEGY:-date}"
@@ -101,11 +101,11 @@ for arch in "${ARCH_MATRIX[@]}"; do
   swift build -c "$SWIFT_CONFIG" --arch "$arch" "${SWIFT_FLAGS[@]}"
   BIN_PATH="$(swift build -c "$SWIFT_CONFIG" --arch "$arch" --show-bin-path)"
 
-  CODMATE_BIN="$BIN_PATH/CodMate"
+  CODMATE_BIN="$BIN_PATH/Counter"
   NOTIFY_BIN="$BIN_PATH/notify"
 
   if [[ ! -f "$CODMATE_BIN" ]]; then
-    echo "[error] CodMate binary missing at $CODMATE_BIN" >&2
+    echo "[error] Counter binary missing at $CODMATE_BIN" >&2
     exit 1
   fi
   if [[ ! -f "$NOTIFY_BIN" ]]; then
@@ -144,27 +144,27 @@ for arch in "${ARCH_MATRIX[@]}"; do
   CODMATE_BINS+=("$CODMATE_BIN")
   NOTIFY_BINS+=("$NOTIFY_BIN")
   echo "[ok] Built for $arch"
-  echo "      CodMate: $CODMATE_BIN"
+  echo "      Counter: $CODMATE_BIN"
   echo "      notify:  $NOTIFY_BIN"
   echo ""
 done
 
 if [[ ${#ARCH_MATRIX[@]} -eq 1 ]]; then
-  cp -f "${CODMATE_BINS[0]}" "$BIN_DIR/CodMate"
+  cp -f "${CODMATE_BINS[0]}" "$BIN_DIR/Counter"
   cp -f "${NOTIFY_BINS[0]}" "$BIN_DIR/notify"
   ARCH_SUFFIX="${ARCH_MATRIX[0]}"
 else
   ARCH_SUFFIX="universal"
-  lipo -create "${CODMATE_BINS[@]}" -output "$BIN_DIR/CodMate"
+  lipo -create "${CODMATE_BINS[@]}" -output "$BIN_DIR/Counter"
   lipo -create "${NOTIFY_BINS[@]}" -output "$BIN_DIR/notify"
 fi
 
-chmod +x "$BIN_DIR/CodMate" "$BIN_DIR/notify"
+chmod +x "$BIN_DIR/Counter" "$BIN_DIR/notify"
 
 if [[ "$STRIP" == "1" ]]; then
   if command -v strip >/dev/null 2>&1; then
     echo "[strip] Stripping binaries ($STRIP_FLAGS)"
-    strip $STRIP_FLAGS "$BIN_DIR/CodMate" "$BIN_DIR/notify" || true
+    strip $STRIP_FLAGS "$BIN_DIR/Counter" "$BIN_DIR/notify" || true
   else
     echo "[warn] strip not found; skipping binary strip"
   fi
@@ -174,9 +174,9 @@ echo "[bundle] Building $APP_NAME.app ($DISPLAY_VERSION, $ARCH_SUFFIX)"
 rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources/bin"
 
-cp -f "$BIN_DIR/CodMate" "$APP_DIR/Contents/MacOS/CodMate"
-cp -f "$BIN_DIR/notify" "$APP_DIR/Contents/Resources/bin/codmate-notify"
-chmod +x "$APP_DIR/Contents/MacOS/CodMate" "$APP_DIR/Contents/Resources/bin/codmate-notify"
+cp -f "$BIN_DIR/Counter" "$APP_DIR/Contents/MacOS/Counter"
+cp -f "$BIN_DIR/notify" "$APP_DIR/Contents/Resources/bin/counter-notify"
+chmod +x "$APP_DIR/Contents/MacOS/Counter" "$APP_DIR/Contents/Resources/bin/counter-notify"
 
 echo -n "APPL????" > "$APP_DIR/Contents/PkgInfo"
 
@@ -203,9 +203,9 @@ if [[ -z "$GIT_DIRTY" ]]; then
     GIT_DIRTY="1"
   fi
 fi
-plutil -replace CodMateGitTag -string "$GIT_TAG" "$INFO_DST"
-plutil -replace CodMateGitCommit -string "$GIT_COMMIT" "$INFO_DST"
-plutil -replace CodMateGitDirty -string "$GIT_DIRTY" "$INFO_DST"
+plutil -replace CounterGitTag -string "$GIT_TAG" "$INFO_DST"
+plutil -replace CounterGitCommit -string "$GIT_COMMIT" "$INFO_DST"
+plutil -replace CounterGitDirty -string "$GIT_DIRTY" "$INFO_DST"
 
 RESOURCES_DIR="$APP_DIR/Contents/Resources"
 
@@ -264,16 +264,16 @@ fi
 
 if [[ "${SIGN_ADHOC:-}" == "1" ]]; then
   echo "[sign] Ad-hoc signing for local run (Notify Entitlements)"
-  ENTITLEMENTS="$ROOT_DIR/assets/CodMate-Notify.entitlements"
+  ENTITLEMENTS="$ROOT_DIR/assets/Counter-Notify.entitlements"
   
   # Sign inner binaries first
-  if [[ -f "$APP_DIR/Contents/Resources/bin/codmate-notify" ]]; then
+  if [[ -f "$APP_DIR/Contents/Resources/bin/counter-notify" ]]; then
     codesign --force --sign - --entitlements "$ENTITLEMENTS" --timestamp=none \
-      "$APP_DIR/Contents/Resources/bin/codmate-notify"
+      "$APP_DIR/Contents/Resources/bin/counter-notify"
   fi
   
   codesign --force --sign - --entitlements "$ENTITLEMENTS" --timestamp=none \
-    "$APP_DIR/Contents/MacOS/CodMate"
+    "$APP_DIR/Contents/MacOS/Counter"
     
   # Sign the bundle
   codesign --force --sign - --entitlements "$ENTITLEMENTS" --timestamp=none \

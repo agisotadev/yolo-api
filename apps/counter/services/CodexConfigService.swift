@@ -14,7 +14,7 @@ public struct CodexProvider: Identifiable, Equatable, Sendable {
     public var requestMaxRetries: Int?
     public var streamMaxRetries: Int?
     public var streamIdleTimeoutMs: Int?
-    public var managedByCodMate: Bool    // true when block contains our marker
+    public var managedByCounter: Bool    // true when block contains our marker
 }
 
 // MARK: - Service
@@ -126,7 +126,7 @@ actor CodexConfigService {
                 requestMaxRetries: connector.requestMaxRetries,
                 streamMaxRetries: connector.streamMaxRetries,
                 streamIdleTimeoutMs: connector.streamIdleTimeoutMs,
-                managedByCodMate: provider.managedByCodMate
+                managedByCounter: provider.managedByCounter
             )
             try replaceProviders(with: [codexProvider])
             try setActiveProvider(provider.id)
@@ -137,7 +137,7 @@ actor CodexConfigService {
     }
 
     func applyLocalProxyProvider(
-        providerId: String = "codmate-proxy",
+        providerId: String = "counter-proxy",
         port: Int,
         apiKey: String?,
         modelId: String?
@@ -160,7 +160,7 @@ actor CodexConfigService {
             requestMaxRetries: nil,
             streamMaxRetries: nil,
             streamIdleTimeoutMs: nil,
-            managedByCodMate: true
+            managedByCounter: true
         )
         try replaceProviders(with: [provider])
         try setActiveProvider(providerId)
@@ -228,10 +228,10 @@ actor CodexConfigService {
         try writeConfig(text)
     }
 
-    // MARK: - Hooks (CodMate-managed)
+    // MARK: - Hooks (Counter-managed)
     // Codex currently exposes a legacy `notify = ["cmd", "args..."]` mechanism that runs after a turn completes.
     // We treat a single `Stop` hook (single command) as a mapping target for this legacy interface.
-    func applyHooksFromCodMate(_ rules: [HookRule]) throws -> [HookSyncWarning] {
+    func applyHooksFromCounter(_ rules: [HookRule]) throws -> [HookSyncWarning] {
         var warnings: [HookSyncWarning] = []
         let targeted = rules.filter { $0.isEnabled(for: .codex) }
         var eligible: [HookRule] = []
@@ -267,7 +267,7 @@ actor CodexConfigService {
         guard eligible.count == 1 else {
             warnings.append(HookSyncWarning(
                 provider: .codex,
-                message: "Codex currently supports only one Stop hook via `notify`. Multiple CodMate rules target Codex; skipping apply."
+                message: "Codex currently supports only one Stop hook via `notify`. Multiple Counter rules target Codex; skipping apply."
             ))
             return warnings
         }
@@ -295,10 +295,10 @@ actor CodexConfigService {
         }
 
         let previous = getNotifyArray()
-        if let existing = previous.first, existing.contains("codmate-notify") {
+        if let existing = previous.first, existing.contains("counter-notify") {
             warnings.append(HookSyncWarning(
                 provider: .codex,
-                message: "Applying this hook will overwrite CodMate's notify bridge and may disable CodMate system notifications for Codex."
+                message: "Applying this hook will overwrite Counter's notify bridge and may disable Counter system notifications for Codex."
             ))
         }
 
@@ -338,15 +338,15 @@ actor CodexConfigService {
         let bin = paths.home.deletingLastPathComponent()
             .appendingPathComponent("Library", isDirectory: true)
             .appendingPathComponent("Application Support", isDirectory: true)
-            .appendingPathComponent("CodMate", isDirectory: true)
+            .appendingPathComponent("Counter", isDirectory: true)
             .appendingPathComponent("bin", isDirectory: true)
         try fm.createDirectory(at: bin, withIntermediateDirectories: true)
-        let target = bin.appendingPathComponent("codmate-notify")
+        let target = bin.appendingPathComponent("counter-notify")
         guard let bundled = Self.bundledNotifyBinaryURL() else {
             if fm.fileExists(atPath: target.path) {
                 return target
             }
-            throw NSError(domain: "CodMate", code: -1, userInfo: [NSLocalizedDescriptionKey: "Bundled codmate-notify helper not found"])
+            throw NSError(domain: "Counter", code: -1, userInfo: [NSLocalizedDescriptionKey: "Bundled counter-notify helper not found"])
         }
         if fm.fileExists(atPath: target.path) {
             try? fm.removeItem(at: target)
@@ -358,10 +358,10 @@ actor CodexConfigService {
 
     private static func bundledNotifyBinaryURL() -> URL? {
         #if os(macOS)
-            if let url = Bundle.main.url(forResource: "codmate-notify", withExtension: nil, subdirectory: "bin") {
+            if let url = Bundle.main.url(forResource: "counter-notify", withExtension: nil, subdirectory: "bin") {
                 return url
             }
-            return Bundle.main.url(forResource: "codmate-notify", withExtension: nil)
+            return Bundle.main.url(forResource: "counter-notify", withExtension: nil)
         #else
             return nil
         #endif
@@ -410,8 +410,8 @@ actor CodexConfigService {
     }
 
     // MARK: - MCP Servers (managed region)
-    private let mcpBeginMarker = "# codmate-mcp begin"
-    private let mcpEndMarker = "# codmate-mcp end"
+    private let mcpBeginMarker = "# counter-mcp begin"
+    private let mcpEndMarker = "# counter-mcp end"
 
     func applyMCPServers(_ servers: [MCPServer]) throws {
         if !SessionPreferencesStore.isCLIEnabled(.codex) { return }
@@ -483,7 +483,7 @@ actor CodexConfigService {
     }
 
     func setShellEnvironmentPolicy(_ p: ShellEnvironmentPolicy) throws {
-        var body: [String] = ["# managed-by=codmate"]
+        var body: [String] = ["# managed-by=counter"]
         if let v = p.inherit { body.append("inherit = \"\(v)\"") }
         if let v = p.ignoreDefaultExcludes { body.append("ignore_default_excludes = \(v ? "true" : "false")") }
         if let v = p.includeOnly { body.append("include_only = \(renderArrayLiteral(v))") }
@@ -537,7 +537,7 @@ actor CodexConfigService {
     }
 
     func setOtelConfig(_ oc: OtelConfig) throws {
-        var lines: [String] = ["# managed-by=codmate"]
+        var lines: [String] = ["# managed-by=counter"]
         if let env = oc.environment, !env.isEmpty { lines.append("environment = \"\(env)\"") }
         switch oc.exporterKind {
         case .none:
@@ -613,10 +613,10 @@ actor CodexConfigService {
         var p = CodexProvider(id: id, name: nil, baseURL: nil, envKey: nil, wireAPI: nil,
                               queryParamsRaw: nil, httpHeadersRaw: nil, envHttpHeadersRaw: nil,
                               requestMaxRetries: nil, streamMaxRetries: nil, streamIdleTimeoutMs: nil,
-                              managedByCodMate: false)
+                              managedByCounter: false)
         for raw in body {
             let line = raw.trimmingCharacters(in: .whitespaces)
-            if line.contains("managed-by=codmate") { p.managedByCodMate = true }
+            if line.contains("managed-by=counter") { p.managedByCounter = true }
             guard !line.hasPrefix("#"), let eq = line.firstIndex(of: "=") else { continue }
             let key = line[..<eq].trimmingCharacters(in: .whitespaces)
             let value = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
@@ -821,7 +821,7 @@ actor CodexConfigService {
 
     private func renderProviderBody(_ p: CodexProvider) -> String {
         var out: [String] = []
-        out.append("# managed-by=codmate")
+        out.append("# managed-by=counter")
         if let name = p.name { out.append("name = \"\(name)\"") }
         if let baseURL = p.baseURL, !baseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             out.append("base_url = \"\(baseURL)\"")
@@ -877,14 +877,14 @@ actor CodexConfigService {
         try writeConfig(updated)
     }
 
-    // Deprecated: CodMate no longer writes projects to config.toml.
+    // Deprecated: Counter no longer writes projects to config.toml.
     // Kept for API compatibility; acts as a no-op.
     func upsertProject(_ project: Project) throws {
         _ = project
         return
     }
 
-    // Deprecated: CodMate no longer writes projects to config.toml.
+    // Deprecated: Counter no longer writes projects to config.toml.
     // Kept for API compatibility; acts as a no-op.
     func deleteProject(id: String) throws { _ = id }
 
@@ -915,7 +915,7 @@ actor CodexConfigService {
         if !stripped.hasSuffix("\n") { stripped += "\n" }
         if !stripped.hasSuffix("\n\n") { stripped += "\n" }
         stripped += "[features]\n"
-        stripped += "# managed-by=codmate\n"
+        stripped += "# managed-by=counter\n"
         stripped += entries.joined(separator: "\n") + "\n\n"
         return stripped
     }
@@ -961,9 +961,9 @@ actor CodexConfigService {
                 continue
             }
             // Remove stray managed provider bodies without header (best-effort):
-            // A sequence starting with '# managed-by=codmate' followed by lines whose keys
+            // A sequence starting with '# managed-by=counter' followed by lines whose keys
             // are all within providerKeys constitutes such a body.
-            if t.contains("managed-by=codmate") {
+            if t.contains("managed-by=counter") {
                 _ = i
                 var j = i + 1
                 var looksLikeProvider = false
@@ -1064,7 +1064,7 @@ actor CodexConfigService {
 
     private func renderProjectBody(_ p: Project) -> String {
         var out: [String] = []
-        out.append("# managed-by=codmate")
+        out.append("# managed-by=counter")
         if !p.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { out.append("name = \"\(p.name)\"") }
         if let dir = p.directory, !dir.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             out.append("directory = \"\(dir)\"")
@@ -1121,7 +1121,7 @@ actor CodexConfigService {
         ]
         while i < lines.count {
             let t = lines[i].trimmingCharacters(in: .whitespaces)
-            if t.contains("managed-by=codmate") {
+            if t.contains("managed-by=counter") {
                 var j = i + 1
                 var looksLikeProvider = false
                 while j < lines.count {
@@ -1233,7 +1233,7 @@ actor CodexConfigService {
             if !replaced { lines.insert("\(key) = \(valueText)", at: e) }
             return lines.joined(separator: "\n")
         } else {
-            let block = [table, "# managed-by=codmate", "\(key) = \(valueText)", ""]
+            let block = [table, "# managed-by=counter", "\(key) = \(valueText)", ""]
             if !lines.isEmpty { lines.append("") }
             lines.append(contentsOf: block)
             return lines.joined(separator: "\n")

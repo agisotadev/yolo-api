@@ -57,14 +57,14 @@ final class SessionPreferencesStore: ObservableObject {
   private struct Keys {
     static let sessionsRootPath = "codex.sessions.rootPath"
     static let notesRootPath = "codex.notes.rootPath"
-    static let projectsRootPath = "codmate.projects.rootPath"
-    static let codexCommandPath = "codmate.command.codex"
-    static let claudeCommandPath = "codmate.command.claude"
-    static let geminiCommandPath = "codmate.command.gemini"
-    static let cliCodexEnabled = "codmate.cli.codex.enabled"
-    static let cliClaudeEnabled = "codmate.cli.claude.enabled"
-    static let cliGeminiEnabled = "codmate.cli.gemini.enabled"
-    static let wizardPreferredProvider = "codmate.wizard.preferredProvider"
+    static let projectsRootPath = "counter.projects.rootPath"
+    static let codexCommandPath = "counter.command.codex"
+    static let claudeCommandPath = "counter.command.claude"
+    static let geminiCommandPath = "counter.command.gemini"
+    static let cliCodexEnabled = "counter.cli.codex.enabled"
+    static let cliClaudeEnabled = "counter.cli.claude.enabled"
+    static let cliGeminiEnabled = "counter.cli.gemini.enabled"
+    static let wizardPreferredProvider = "counter.wizard.preferredProvider"
     static let resumeUseEmbedded = "codex.resume.useEmbedded"
     static let resumeCopyClipboard = "codex.resume.copyClipboard"
     static let resumeExternalApp = "codex.resume.externalApp"
@@ -76,14 +76,14 @@ final class SessionPreferencesStore: ObservableObject {
     static let timelineVisibleKinds = "codex.timeline.visibleKinds"
     static let markdownVisibleKinds = "codex.markdown.visibleKinds"
     static let enabledRemoteHosts = "codex.remote.enabledHosts"
-    static let searchPanelStyle = "codmate.search.panelStyle"
-    static let systemMenuVisibility = "codmate.systemMenu.visibility"
-    static let statusBarVisibility = "codmate.statusbar.visibility"
-    static let confirmBeforeQuit = "codmate.app.confirmBeforeQuit"
-    static let launchAtLogin = "codmate.app.launchAtLogin"
-    static let notifyCommitMessage = "codmate.notifications.commitMessage"
-    static let notifyTitleComment = "codmate.notifications.titleComment"
-    static let notifyCommandCopy = "codmate.notifications.commandCopy"
+    static let searchPanelStyle = "counter.search.panelStyle"
+    static let systemMenuVisibility = "counter.systemMenu.visibility"
+    static let statusBarVisibility = "counter.statusbar.visibility"
+    static let confirmBeforeQuit = "counter.app.confirmBeforeQuit"
+    static let launchAtLogin = "counter.app.launchAtLogin"
+    static let notifyCommitMessage = "counter.notifications.commitMessage"
+    static let notifyTitleComment = "counter.notifications.titleComment"
+    static let notifyCommandCopy = "counter.notifications.commandCopy"
     // Claude advanced
     static let claudeDebug = "claude.debug"
     static let claudeDebugFilter = "claude.debug.filter"
@@ -99,7 +99,7 @@ final class SessionPreferencesStore: ObservableObject {
     static let claudeAllowSkipPermissions = "claude.allowSkipPermissions"
     static let claudeAllowUnsandboxedCommands = "claude.allowUnsandboxedCommands"
     // Default editor for quick file opens
-    static let defaultFileEditor = "codmate.editor.default"
+    static let defaultFileEditor = "counter.editor.default"
     // Git Review
     static let gitShowLineNumbers = "git.review.showLineNumbers"
     static let gitWrapText = "git.review.wrapText"
@@ -107,13 +107,13 @@ final class SessionPreferencesStore: ObservableObject {
     static let commitProviderId = "git.review.commitProviderId"  // provider id or nil for auto
     static let commitModelId = "git.review.commitModelId"  // optional model id tied to provider
     // Unified provider selections (CLIProxy-backed pickers)
-    static let codexProxyProviderId = "codmate.codex.proxyProviderId"
-    static let codexProxyModelId = "codmate.codex.proxyModelId"
-    static let claudeProxyProviderId = "codmate.claude.proxyProviderId"
-    static let claudeProxyModelId = "codmate.claude.proxyModelId"
-    static let geminiProxyProviderId = "codmate.gemini.proxyProviderId"
-    static let geminiProxyModelId = "codmate.gemini.proxyModelId"
-    static let claudeProxyModelAliases = "codmate.claude.proxyModelAliases"
+    static let codexProxyProviderId = "counter.codex.proxyProviderId"
+    static let codexProxyModelId = "counter.codex.proxyModelId"
+    static let claudeProxyProviderId = "counter.claude.proxyProviderId"
+    static let claudeProxyModelId = "counter.claude.proxyModelId"
+    static let geminiProxyProviderId = "counter.gemini.proxyProviderId"
+    static let geminiProxyModelId = "counter.gemini.proxyModelId"
+    static let claudeProxyModelAliases = "counter.claude.proxyModelAliases"
     // Terminal mode (DEV): use CLI console instead of shell
     static let terminalUseCLIConsole = "terminal.useCliConsole"
     static let terminalFontName = "terminal.fontName"
@@ -122,21 +122,21 @@ final class SessionPreferencesStore: ObservableObject {
     static let terminalThemeName = "terminalThemeName"
     static let terminalThemeNameLight = "terminalThemeNameLight"
     static let terminalUsePerAppearanceTheme = "terminalUsePerAppearanceTheme"
-    static let warpPromptEnabled = "codmate.warp.promptTitle"
+    static let warpPromptEnabled = "counter.warp.promptTitle"
     // Local AI Server (formerly CLI Proxy)
-    static let localServerEnabled = "codmate.localserver.enabled"         // Public server switch
-    static let localServerReroute = "codmate.localserver.reroute"         // ReRoute built-ins
-    static let localServerReroute3P = "codmate.localserver.reroute3p"     // ReRoute 3P providers
-    static let localServerAutoStart = "codmate.localserver.autostart"     // On-demand/Auto logic
-    static let localServerPort = "codmate.localserver.port"
-    static let oauthProvidersEnabled = "codmate.providers.oauth.enabled"
-    static let oauthAccountsEnabled = "codmate.providers.oauth.accounts.enabled"
-    static let apiKeyProvidersEnabled = "codmate.providers.apikey.enabled"
+    static let localServerEnabled = "counter.localserver.enabled"         // Public server switch
+    static let localServerReroute = "counter.localserver.reroute"         // ReRoute built-ins
+    static let localServerReroute3P = "counter.localserver.reroute3p"     // ReRoute 3P providers
+    static let localServerAutoStart = "counter.localserver.autostart"     // On-demand/Auto logic
+    static let localServerPort = "counter.localserver.port"
+    static let oauthProvidersEnabled = "counter.providers.oauth.enabled"
+    static let oauthAccountsEnabled = "counter.providers.oauth.accounts.enabled"
+    static let apiKeyProvidersEnabled = "counter.providers.apikey.enabled"
     // Legacy keys for migration
-    static let legacyUseCLIProxy = "codmate.cliproxy.useForInternal"
-    static let legacyCLIProxyPort = "codmate.cliproxy.port"
+    static let legacyUseCLIProxy = "counter.cliproxy.useForInternal"
+    static let legacyCLIProxyPort = "counter.cliproxy.port"
     // Session path configurations
-    static let sessionPathConfigs = "codmate.sessions.pathConfigs"
+    static let sessionPathConfigs = "counter.sessions.pathConfigs"
   }
 
   init(
@@ -161,7 +161,7 @@ final class SessionPreferencesStore: ObservableObject {
       return SessionPreferencesStore.defaultSessionsRoot(for: homeURL)
     }()
 
-    // Resolve notes root (prefer stored path; else centralized ~/.codmate/notes)
+    // Resolve notes root (prefer stored path; else centralized ~/.counter/notes)
     let resolvedNotesRoot: URL = {
       if let storedNotes = defaults.string(forKey: Keys.notesRootPath) {
         let url = URL(fileURLWithPath: storedNotes, isDirectory: true)
@@ -174,7 +174,7 @@ final class SessionPreferencesStore: ObservableObject {
       return SessionPreferencesStore.defaultNotesRoot(for: resolvedSessionsRoot)
     }()
 
-    // Resolve projects root (prefer stored path; else ~/.codmate/projects)
+    // Resolve projects root (prefer stored path; else ~/.counter/projects)
     let resolvedProjectsRoot: URL = {
       if let stored = defaults.string(forKey: Keys.projectsRootPath) {
         let url = URL(fileURLWithPath: stored, isDirectory: true)
@@ -320,7 +320,7 @@ final class SessionPreferencesStore: ObservableObject {
       return .onRequest
     }()
 
-    // Prefer Codex config.toml defaults when present (keeps CodMate in sync with Codex settings)
+    // Prefer Codex config.toml defaults when present (keeps Counter in sync with Codex settings)
     let codexSandbox = SessionPreferencesStore.readCodexTopLevelConfigString("sandbox_mode")
       .flatMap { SandboxMode(rawValue: $0) }
     let codexApproval = SessionPreferencesStore.readCodexTopLevelConfigString("approval_policy")
@@ -532,13 +532,13 @@ final class SessionPreferencesStore: ObservableObject {
   static func defaultNotesRoot(for sessionsRoot: URL) -> URL {
     // Use real home directory, not sandbox container
     let home = getRealUserHomeURL()
-    return home.appendingPathComponent(".codmate", isDirectory: true)
+    return home.appendingPathComponent(".counter", isDirectory: true)
       .appendingPathComponent("notes", isDirectory: true)
   }
 
   static func defaultProjectsRoot(for homeDirectory: URL) -> URL {
     homeDirectory
-      .appendingPathComponent(".codmate", isDirectory: true)
+      .appendingPathComponent(".counter", isDirectory: true)
       .appendingPathComponent("projects", isDirectory: true)
   }
 

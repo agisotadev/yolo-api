@@ -1,9 +1,9 @@
 .PHONY: help build release test app dmg zip clean run debug debug-logs debug-app debug-file notices
 
-APP_NAME := CodMate
+APP_NAME := Counter
 VER ?= 0.1.0
 BUILD_NUMBER_STRATEGY ?= date
-APP_DIR ?= build/CodMate.app
+APP_DIR ?= build/Counter.app
 OUTPUT_DIR ?= artifacts/release
 
 # Default arch for local builds
@@ -11,7 +11,7 @@ ARCH_NATIVE := $(shell uname -m)
 ARCH ?= $(ARCH_NATIVE)
 
 help: ## Show this help message
-	@echo "CodMate - macOS SwiftPM App"
+	@echo "Counter - macOS SwiftPM App"
 	@echo ""
 	@echo "Available targets:"
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
@@ -28,13 +28,13 @@ test: ## Run SwiftPM tests (if any)
 notices: ## Update THIRD-PARTY-NOTICES.md
 	@python3 scripts/gen-third-party-notices.py
 
-app: ## Build CodMate.app (ARCH=arm64|x86_64|"arm64 x86_64")
+app: ## Build Counter.app (ARCH=arm64|x86_64|"arm64 x86_64")
 	@if [ -z "$(VER)" ]; then echo "error: VER is required (e.g., VER=1.2.3)"; exit 1; fi
 	@VER=$(VER) BUILD_NUMBER_STRATEGY=$(BUILD_NUMBER_STRATEGY) \
 	ARCH_MATRIX="$(ARCH)" APP_DIR=$(APP_DIR) \
 	./scripts/create-app-bundle.sh
 
-run: ## Build and launch CodMate.app (native arch, inferred version)
+run: ## Build and launch Counter.app (native arch, inferred version)
 	@VER_RUN=$${VER:-$$(git describe --tags --abbrev=0 2>/dev/null || echo 0.0.0)}; \
 	ARCH_NATIVE=$$(uname -m); \
 	VER="$$VER_RUN" BUILD_NUMBER_STRATEGY=$(BUILD_NUMBER_STRATEGY) \
@@ -44,7 +44,7 @@ run: ## Build and launch CodMate.app (native arch, inferred version)
 	open "$(APP_DIR)"
 
 debug: ## Build and run with terminal output (prints to stdout/stderr)
-	@echo "Building CodMate.app for debug..."
+	@echo "Building Counter.app for debug..."
 	@VER_RUN=$${VER:-$$(git describe --tags --abbrev=0 2>/dev/null || echo 0.0.0)}; \
 	ARCH_NATIVE=$$(uname -m); \
 	VER="$$VER_RUN" BUILD_NUMBER_STRATEGY=$(BUILD_NUMBER_STRATEGY) \
@@ -52,13 +52,13 @@ debug: ## Build and run with terminal output (prints to stdout/stderr)
 	SIGN_ADHOC=1 \
 	./scripts/create-app-bundle.sh
 	@echo ""
-	@echo "Starting CodMate with terminal output..."
+	@echo "Starting Counter with terminal output..."
 	@echo "Press Ctrl+C to stop"
 	@echo "========================================"
-	@"$(APP_DIR)/Contents/MacOS/CodMate"
+	@"$(APP_DIR)/Contents/MacOS/Counter"
 
 debug-app: ## Build, launch app in background, and stream logs in foreground
-	@echo "Building and launching CodMate.app..."
+	@echo "Building and launching Counter.app..."
 	@VER_RUN=$${VER:-$$(git describe --tags --abbrev=0 2>/dev/null || echo 0.0.0)}; \
 	ARCH_NATIVE=$$(uname -m); \
 	VER="$$VER_RUN" BUILD_NUMBER_STRATEGY=$(BUILD_NUMBER_STRATEGY) \
@@ -68,17 +68,17 @@ debug-app: ## Build, launch app in background, and stream logs in foreground
 	@open "$(APP_DIR)"
 	@sleep 1
 	@echo ""
-	@echo "Streaming logs from CodMate (Ctrl+C to stop)..."
+	@echo "Streaming logs from Counter (Ctrl+C to stop)..."
 	@echo "========================================"
-	@log stream --predicate 'processImagePath CONTAINS "CodMate"' --style compact
+	@log stream --predicate 'processImagePath CONTAINS "Counter"' --style compact
 
-debug-logs: ## Stream live logs from running CodMate app (use with 'make run' in another terminal)
-	@echo "Streaming logs from CodMate (Ctrl+C to stop)..."
+debug-logs: ## Stream live logs from running Counter app (use with 'make run' in another terminal)
+	@echo "Streaming logs from Counter (Ctrl+C to stop)..."
 	@echo "========================================"
-	@log stream --predicate 'processImagePath CONTAINS "CodMate"' --style compact
+	@log stream --predicate 'processImagePath CONTAINS "Counter"' --style compact
 
 debug-file: ## Build and run with output to both terminal and logs/debug.log
-	@echo "Building CodMate.app for debug..."
+	@echo "Building Counter.app for debug..."
 	@VER_RUN=$${VER:-$$(git describe --tags --abbrev=0 2>/dev/null || echo 0.0.0)}; \
 	ARCH_NATIVE=$$(uname -m); \
 	VER="$$VER_RUN" BUILD_NUMBER_STRATEGY=$(BUILD_NUMBER_STRATEGY) \
@@ -87,11 +87,11 @@ debug-file: ## Build and run with output to both terminal and logs/debug.log
 	./scripts/create-app-bundle.sh
 	@mkdir -p logs
 	@echo ""
-	@echo "Starting CodMate with output to terminal and file..."
+	@echo "Starting Counter with output to terminal and file..."
 	@echo "Log file: logs/debug.log"
 	@echo "Press Ctrl+C to stop"
 	@echo "========================================"
-	@"$(APP_DIR)/Contents/MacOS/CodMate" 2>&1 | tee logs/debug.log
+	@"$(APP_DIR)/Contents/MacOS/Counter" 2>&1 | tee logs/debug.log
 
 dmg: ## Build Developer ID DMG (ARCH=arm64|x86_64|"arm64 x86_64")
 	@if [ -z "$(VER)" ]; then echo "error: VER is required (e.g., VER=1.2.3)"; exit 1; fi
@@ -102,7 +102,7 @@ dmg: ## Build Developer ID DMG (ARCH=arm64|x86_64|"arm64 x86_64")
 zip: ## Create zip archives from DMG files (one zip per arch, requires dmg first, VER=1.2.3)
 	@if [ -z "$(VER)" ]; then echo "error: VER is required (e.g., VER=1.2.3)"; exit 1; fi
 	@if [ ! -d "$(OUTPUT_DIR)" ]; then echo "error: OUTPUT_DIR $(OUTPUT_DIR) does not exist. Run 'make dmg' first."; exit 1; fi
-	@DMG_FILES=$$(find "$(OUTPUT_DIR)" -name "codmate-*.dmg" 2>/dev/null | sort); \
+	@DMG_FILES=$$(find "$(OUTPUT_DIR)" -name "counter-*.dmg" 2>/dev/null | sort); \
 	if [ -z "$$DMG_FILES" ]; then \
 		echo "error: No DMG files found in $(OUTPUT_DIR). Run 'make dmg' first."; \
 		exit 1; \

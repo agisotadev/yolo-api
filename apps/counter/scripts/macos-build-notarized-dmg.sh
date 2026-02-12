@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-# CodMate macOS notarized DMG builder (SwiftPM)
+# Counter macOS notarized DMG builder (SwiftPM)
 # - Builds app bundle via scripts/create-app-bundle.sh
 # - Signs app (Developer ID)
 # - Creates DMG
@@ -23,12 +23,12 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="${BUILD_DIR:-$ROOT_DIR/build}"
 OUTPUT_DIR="${OUTPUT_DIR:-$ROOT_DIR/artifacts}"
-APP_NAME="CodMate"
-APP_DIR="${APP_DIR:-$BUILD_DIR/CodMate.app}"
-ENTITLEMENTS_PATH="${ENTITLEMENTS_PATH:-$ROOT_DIR/assets/CodMate.entitlements}"
+APP_NAME="Counter"
+APP_DIR="${APP_DIR:-$BUILD_DIR/Counter.app}"
+ENTITLEMENTS_PATH="${ENTITLEMENTS_PATH:-$ROOT_DIR/assets/Counter.entitlements}"
 ARCH_MATRIX=( ${ARCH_MATRIX:-arm64 x86_64} )
 MIN_MACOS="${MIN_MACOS:-13.5}"
-BUNDLE_ID="${BUNDLE_ID:-ai.umate.codmate}"
+BUNDLE_ID="${BUNDLE_ID:-ai.umate.counter}"
 
 mkdir -p "$BUILD_DIR" "$OUTPUT_DIR"
 
@@ -124,7 +124,7 @@ if [[ "$NOTARY_MODE" != "none" && -z "$CODESIGN_IDENTITY" ]]; then
 fi
 
 echo "=========================================="
-echo "  CodMate - Developer ID DMG (SwiftPM)"
+echo "  Counter - Developer ID DMG (SwiftPM)"
 echo "=========================================="
 echo "Version: $DISPLAY_VERSION"
 echo "Architectures: ${ARCH_MATRIX[*]}"
@@ -136,13 +136,13 @@ build_dmg_for_arch() {
   local arch="$1"
   local arch_app_dir="$APP_DIR"
   local arch_suffix="$arch"
-  local dmg_name="codmate-${arch_suffix}.dmg"
+  local dmg_name="counter-${arch_suffix}.dmg"
   local dmg_path="$OUTPUT_DIR/$dmg_name"
   local stage_dir="$BUILD_DIR/.stage-dmg-${arch_suffix}"
-  local bundle_name="CodMate.app"
+  local bundle_name="Counter.app"
 
   if [[ ${#ARCH_MATRIX[@]} -gt 1 ]]; then
-    arch_app_dir="$BUILD_DIR/CodMate-${arch_suffix}.app"
+    arch_app_dir="$BUILD_DIR/Counter-${arch_suffix}.app"
   fi
 
   echo "[build] Building app bundle for $arch_suffix"
@@ -164,15 +164,15 @@ build_dmg_for_arch() {
     echo "[sign] Signing with: $CODESIGN_IDENTITY"
     xattr -cr "$arch_app_dir"
 
-    if [[ -f "$arch_app_dir/Contents/Resources/bin/codmate-notify" ]]; then
+    if [[ -f "$arch_app_dir/Contents/Resources/bin/counter-notify" ]]; then
       codesign --force --sign "$CODESIGN_IDENTITY" --options runtime --timestamp \
         ${ENTITLEMENTS_ARG[@]+"${ENTITLEMENTS_ARG[@]}"} \
-        "$arch_app_dir/Contents/Resources/bin/codmate-notify"
+        "$arch_app_dir/Contents/Resources/bin/counter-notify"
     fi
 
     codesign --force --sign "$CODESIGN_IDENTITY" --options runtime --timestamp \
       ${ENTITLEMENTS_ARG[@]+"${ENTITLEMENTS_ARG[@]}"} \
-      "$arch_app_dir/Contents/MacOS/CodMate"
+      "$arch_app_dir/Contents/MacOS/Counter"
 
     codesign --force --sign "$CODESIGN_IDENTITY" --options runtime --timestamp \
       ${ENTITLEMENTS_ARG[@]+"${ENTITLEMENTS_ARG[@]}"} \

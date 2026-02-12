@@ -82,7 +82,7 @@ actor CommandsSyncService {
     // Write content
     try content.write(to: fileURL, atomically: true, encoding: .utf8)
 
-    // Write marker file for CodMate management
+    // Write marker file for Counter management
     try writeMarker(to: directory, id: command.id, target: target)
   }
 
@@ -136,10 +136,10 @@ actor CommandsSyncService {
 
   // MARK: - Marker Management
   private func writeMarker(to directory: URL, id: String, target: CommandTarget) throws {
-    let markerFile = directory.appendingPathComponent(".\(id).codmate", isDirectory: false)
+    let markerFile = directory.appendingPathComponent(".\(id).counter", isDirectory: false)
 
     let marker: [String: Any] = [
-      "managedByCodMate": true,
+      "managedByCounter": true,
       "id": id,
       "syncedAt": ISO8601DateFormatter().string(from: Date())
     ]
@@ -161,7 +161,7 @@ actor CommandsSyncService {
       guard !ids.contains(basename) else { continue }
 
       // Check if there's a marker file
-      let markerFile = directory.appendingPathComponent(".\(basename).codmate", isDirectory: false)
+      let markerFile = directory.appendingPathComponent(".\(basename).counter", isDirectory: false)
       if fm.fileExists(atPath: markerFile.path) {
         // Remove both the command file and marker
         try? fm.removeItem(at: entry)

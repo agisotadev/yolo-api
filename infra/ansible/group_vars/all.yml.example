@@ -1,0 +1,42 @@
+# Copy to infra/ansible/group_vars/all.yml and fill secrets via ansible-vault or env vars.
+
+workspace_root: "{{ playbook_dir }}/../../.."
+apps_root: "{{ workspace_root }}/apps"
+reports_root: "{{ workspace_root }}/infra/reports"
+
+rebrand_map:
+  - { from: "CodMate", to: "Counter" }
+  - { from: "codmate", to: "counter" }
+  - { from: "Quotio", to: "Yolo" }
+  - { from: "quotio", to: "yolo" }
+  - { from: "CLIProxyAPI Plus", to: "YoloAPI" }
+  - { from: "CLIProxyAPIPlus", to: "YoloAPI" }
+  - { from: "cli-proxy-api-plus", to: "yoloapi" }
+  - { from: "CLI Proxy API Management Center", to: "Control" }
+  - { from: "Cli-Proxy-API-Management-Center", to: "control" }
+
+legacy_domains:
+  - "github.com/loocor/codmate"
+  - "github.com/nguyenphutrong/quotio"
+  - "github.com/router-for-me/CLIProxyAPIPlus"
+  - "github.com/router-for-me/Cli-Proxy-API-Management-Center"
+
+source_domains:
+  counter: "counter.zed.md"
+  yolo: "yolo.zed.md"
+
+runtime_domains:
+  api: "api.zed.md"
+  control: "control.zed.md"
+
+gitlab_namespace: ""
+gitlab_repo: ""
+
+cloudflare_zone: "zed.md"
+cloudflare_api_token: "{{ lookup('env', 'CLOUDFLARE_API_TOKEN') }}"
+
+headscale_interface: "tailscale0"
+headscale_cidr: "100.64.0.0/10"
+yoloapi_bind_ip: "100.100.100.100"
+yoloapi_port: 8317
+control_port: 5173

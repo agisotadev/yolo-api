@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/auth/iflow"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
+	"github.com/zedmd/yoloapi/internal/auth/iflow"
+	"github.com/zedmd/yoloapi/internal/config"
 )
 
 // DoIFlowCookieAuth performs the iFlow cookie-based authentication.

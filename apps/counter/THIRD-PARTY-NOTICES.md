@@ -1,8 +1,8 @@
 Third-Party Notices
 
-This document lists third-party components included in CodMate distributions, along with their licenses and attributions. The original license texts are reproduced or referenced below.
+This document lists third-party components included in Counter distributions, along with their licenses and attributions. The original license texts are reproduced or referenced below.
 
-If you distribute CodMate binaries, keep this file together with `LICENSE`.
+If you distribute Counter binaries, keep this file together with `LICENSE`.
 
 ---
 
@@ -10,7 +10,7 @@ Aizen (Ghostty embedding implementation reference)
 Repository: https://github.com/vivy-company/aizen
 License: GNU General Public License v3.0
 
-The GhosttyKit integration code in CodMate was adapted from Aizen's Ghostty embedding implementation. While the code has been significantly modified and adapted for CodMate's use case, we acknowledge Aizen as the original source of the Ghostty integration approach.
+The GhosttyKit integration code in Counter was adapted from Aizen's Ghostty embedding implementation. While the code has been significantly modified and adapted for Counter's use case, we acknowledge Aizen as the original source of the Ghostty integration approach.
 
 Copyright (C) 2025 Vivy Technologies Co., Limited
 
@@ -50,7 +50,7 @@ Ghostty
 Repository: https://github.com/ghostty-org/ghostty
 License: MIT License
 
-CodMate uses libghostty, the embeddable terminal library from Ghostty, to provide fast, feature-rich terminal emulation with GPU acceleration. While the integration approach was adapted from Aizen, the core terminal functionality and performance benefits come from Ghostty itself.
+Counter uses libghostty, the embeddable terminal library from Ghostty, to provide fast, feature-rich terminal emulation with GPU acceleration. While the integration approach was adapted from Aizen, the core terminal functionality and performance benefits come from Ghostty itself.
 
 Copyright (c) 2022-2025 Ghostty contributors
 

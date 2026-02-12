@@ -55,7 +55,7 @@ actor InternalSkillRunner {
     )
 
     let tempRoot = FileManager.default.temporaryDirectory
-      .appendingPathComponent("codmate-skill-\(UUID().uuidString)", isDirectory: true)
+      .appendingPathComponent("counter-skill-\(UUID().uuidString)", isDirectory: true)
     try FileManager.default.createDirectory(at: tempRoot, withIntermediateDirectories: true)
 
     let skillDir = tempRoot.appendingPathComponent("skill", isDirectory: true)
@@ -209,7 +209,7 @@ actor InternalSkillRunner {
   private func buildPromptText(payloadData: Data) -> String {
     let payload = String(data: payloadData, encoding: .utf8) ?? "{}"
     return """
-    You are a CodMate internal wizard skill.
+    You are a Counter internal wizard skill.
     Follow the instructions in the JSON payload field "prompt".
     All user-facing text must use the language specified by payload.appLanguage (BCP-47 code)
     and payload.appLanguageName (English name of the language).

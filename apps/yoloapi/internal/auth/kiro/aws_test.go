@@ -3,6 +3,7 @@ package kiro
 import (
 	"encoding/base64"
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -235,7 +236,7 @@ func TestGenerateTokenFileName(t *testing.T) {
 				Email:      "",
 				StartURL:   "https://d-1234567890.awsapps.com/start",
 			},
-			expected: "kiro-idc-d-1234567890.json",
+			expected: "kiro-idc-d-1234567890-",
 		},
 		{
 			name: "IDC with company name in startUrl",
@@ -244,7 +245,7 @@ func TestGenerateTokenFileName(t *testing.T) {
 				Email:      "",
 				StartURL:   "https://my-company.awsapps.com/start",
 			},
-			expected: "kiro-idc-my-company.json",
+			expected: "kiro-idc-my-company-",
 		},
 		{
 			name: "IDC without email and without startUrl",
@@ -253,7 +254,7 @@ func TestGenerateTokenFileName(t *testing.T) {
 				Email:      "",
 				StartURL:   "",
 			},
-			expected: "kiro-idc.json",
+			expected: "kiro-idc-",
 		},
 		{
 			name: "Builder ID with email",
@@ -271,7 +272,7 @@ func TestGenerateTokenFileName(t *testing.T) {
 				Email:      "",
 				StartURL:   "https://view.awsapps.com/start",
 			},
-			expected: "kiro-builder-id.json",
+			expected: "kiro-builder-id-",
 		},
 		{
 			name: "Social auth with email",
@@ -287,7 +288,7 @@ func TestGenerateTokenFileName(t *testing.T) {
 				AuthMethod: "",
 				Email:      "",
 			},
-			expected: "kiro-unknown.json",
+			expected: "kiro-unknown-",
 		},
 		{
 			name: "Email with special characters",
@@ -303,7 +304,11 @@ func TestGenerateTokenFileName(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := GenerateTokenFileName(tt.tokenData)
-			if result != tt.expected {
+			// For cases with sequence numbers (no email), check prefix only
+			if tt.tokenData.Email == "" && !strings.HasPrefix(result, tt.expected) {
+				t.Errorf("GenerateTokenFileName() = %q, want prefix %q", result, tt.expected)
+			} else if tt.tokenData.Email != "" && result != tt.expected {
+				// For email cases, exact match expected
 				t.Errorf("GenerateTokenFileName() = %q, want %q", result, tt.expected)
 			}
 		})

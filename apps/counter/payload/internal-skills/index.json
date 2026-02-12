@@ -4,7 +4,7 @@
       "id": "hooks-wizard",
       "feature": "hooks",
       "title": "Hooks Wizard",
-      "description": "Generate CodMate hook drafts from requirements.",
+      "description": "Generate Counter hook drafts from requirements.",
       "version": "1.0",
       "invocations": [
         {
@@ -145,7 +145,7 @@
       "id": "skills-wizard",
       "feature": "skills",
       "title": "Skills Wizard",
-      "description": "Generate CodMate skill drafts from requirements.",
+      "description": "Generate Counter skill drafts from requirements.",
       "version": "1.0",
       "invocations": [
         {

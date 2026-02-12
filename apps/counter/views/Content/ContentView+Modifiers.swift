@@ -462,7 +462,7 @@ extension ContentView {
         }
       } message: { session in
         Text(
-          "CodMate will launch \(session.source.branding.displayName) inside the built-in terminal to resume “\(session.displayName)”."
+          "Counter will launch \(session.source.branding.displayName) inside the built-in terminal to resume “\(session.displayName)”."
         )
       }
       .alert(item: $alertState) { state in

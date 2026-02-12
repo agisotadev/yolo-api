@@ -252,7 +252,7 @@ struct ClaudeSessionParser {
             toolCount: summary.toolInvocationCount)
     }
 
-    /// Normalize counts to CodMate's definition: one user→assistant exchange equals one message.
+    /// Normalize counts to Counter's definition: one user→assistant exchange equals one message.
     private static func normalizeCounts(
         summary: SessionSummary,
         turnCount: Int,

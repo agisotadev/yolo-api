@@ -237,7 +237,7 @@ struct CodexSettingsView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Label("Sandbox", systemImage: "lock.shield")
                                     .font(.subheadline).fontWeight(.medium)
-                                Text("Default sandbox for sessions launched from CodMate only.")
+                                Text("Default sandbox for sessions launched from Counter only.")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -257,7 +257,7 @@ struct CodexSettingsView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Label("Approval Policy", systemImage: "hand.raised")
                                     .font(.subheadline).fontWeight(.medium)
-                                Text("Default approval prompts for sessions launched from CodMate only.")
+                                Text("Default approval prompts for sessions launched from Counter only.")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)

@@ -20,7 +20,7 @@ final class MainWindowCoordinator: NSObject, NSWindowDelegate {
     sender.orderOut(nil)
 
     // Check if settings window is still visible
-    let settingsWindowId = NSUserInterfaceItemIdentifier("CodMateSettingsWindow")
+    let settingsWindowId = NSUserInterfaceItemIdentifier("CounterSettingsWindow")
     let settingsWindowVisible = NSApplication.shared.windows.contains { window in
       window.identifier == settingsWindowId && window.isVisible
     }

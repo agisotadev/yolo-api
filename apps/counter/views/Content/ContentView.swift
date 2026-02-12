@@ -200,7 +200,7 @@ struct ContentView: View {
       ZStack {
         WindowConfigurator { window in
           MainWindowCoordinator.shared.attach(window)
-          window.identifier = NSUserInterfaceItemIdentifier("CodMateMainWindow")
+          window.identifier = NSUserInterfaceItemIdentifier("CounterMainWindow")
           MenuBarController.shared.reapplyVisibilityFromPreferences()
         }
         .frame(width: 0, height: 0)
@@ -513,16 +513,16 @@ struct ContentView: View {
   }
 
   /// Launches a new session using the given anchor and shared task context.
-  /// This regenerates ~/.codmate/tasks/context-<taskId>.md before launching.
+  /// This regenerates ~/.counter/tasks/context-<taskId>.md before launching.
   func newSessionWithTaskContext(
-    task: CodMateTask,
+    task: CounterTask,
     anchor: SessionSummary?,
     source: SessionSource,
     profile: ExternalTerminalProfile
   ) {
     if let anchor = anchor {
       // Only support local sessions as anchors for now; remote sessions
-      // cannot reliably access the local ~/.codmate/tasks directory.
+      // cannot reliably access the local ~/.counter/tasks directory.
       guard !anchor.isRemote else { return }
     }
 
@@ -536,7 +536,7 @@ struct ContentView: View {
           _ = await workspaceVM.syncTaskContext(taskId: task.id)
 
           let taskIdString = task.id.uuidString
-          let pathHint = "~/.codmate/tasks/context-\(taskIdString).md"
+          let pathHint = "~/.counter/tasks/context-\(taskIdString).md"
           let promptLines: [String] = [
             "The shared context for the current Task has been organized and saved to a local file:",
             pathHint,
@@ -597,7 +597,7 @@ struct ContentView: View {
           projectOverride: projectOverride
         )
       #else
-        if profile.id == "codmate.embedded" {
+        if profile.id == "counter.embedded" {
           // Run a new session in the embedded terminal and inject Task context as the initial prompt.
           startEmbeddedNewWithPrompt(anchor: effectiveAnchor, using: source, prompt: prompt, task: task, projectOverride: projectOverride)
         } else {
@@ -615,7 +615,7 @@ struct ContentView: View {
 
       if viewModel.preferences.commandCopyNotificationsEnabled {
         await SystemNotifier.shared.notify(
-          title: "CodMate",
+          title: "Counter",
           body: anchor != nil
             ? "Command copied. Session starts with shared Task context."
             : "Command copied. Session starts with Task prompt."
@@ -628,7 +628,7 @@ struct ContentView: View {
     anchor: SessionSummary,
     using source: SessionSource,
     prompt: String,
-    task: CodMateTask,
+    task: CounterTask,
     projectOverride: Project? = nil
   ) {
     selectedDetailTab = .terminal
@@ -950,7 +950,7 @@ struct ContentView: View {
         if viewModel.preferences.commandCopyNotificationsEnabled {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+              title: "Counter", body: "Command copied. Paste it in the opened terminal.")
           }
         }
       }
@@ -966,7 +966,7 @@ struct ContentView: View {
           if viewModel.preferences.commandCopyNotificationsEnabled {
             Task {
               await SystemNotifier.shared.notify(
-                title: "CodMate",
+                title: "Counter",
                 body: "Command copied. Paste it in the opened terminal.")
             }
             didNotify = true
@@ -985,7 +985,7 @@ struct ContentView: View {
     {
       Task {
         await SystemNotifier.shared.notify(
-          title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+          title: "Counter", body: "Command copied. Paste it in the opened terminal.")
       }
     }
   }
@@ -1011,7 +1011,7 @@ struct ContentView: View {
         if viewModel.preferences.commandCopyNotificationsEnabled {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+              title: "Counter", body: "Command copied. Paste it in the opened terminal.")
           }
         }
       }
@@ -1049,7 +1049,7 @@ struct ContentView: View {
     {
       Task {
         await SystemNotifier.shared.notify(
-          title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+          title: "Counter", body: "Command copied. Paste it in the opened terminal.")
       }
     }
   }
@@ -1094,7 +1094,7 @@ struct ContentView: View {
         if viewModel.preferences.commandCopyNotificationsEnabled {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+              title: "Counter", body: "Command copied. Paste it in the opened terminal.")
           }
         }
       }
@@ -1107,7 +1107,7 @@ struct ContentView: View {
         if viewModel.preferences.commandCopyNotificationsEnabled {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate",
+              title: "Counter",
               body: "Command copied. Paste it in the opened terminal.")
           }
         }
@@ -1123,7 +1123,7 @@ struct ContentView: View {
           if viewModel.preferences.commandCopyNotificationsEnabled {
             Task {
               await SystemNotifier.shared.notify(
-                title: "CodMate",
+                title: "Counter",
                 body: "Command copied. Paste it in the opened terminal.")
             }
           }
@@ -1144,7 +1144,7 @@ struct ContentView: View {
     {
       Task {
         await SystemNotifier.shared.notify(
-          title: "CodMate",
+          title: "Counter",
           body: "Command copied. Paste it in the opened terminal.")
       }
     }

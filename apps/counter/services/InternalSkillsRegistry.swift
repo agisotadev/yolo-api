@@ -94,7 +94,7 @@ actor InternalSkillsRegistry {
 
   private func overrideRootURL() -> URL? {
     let base = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-    return base?.appendingPathComponent("CodMate", isDirectory: true)
+    return base?.appendingPathComponent("Counter", isDirectory: true)
       .appendingPathComponent("internal-skills", isDirectory: true)
   }
 

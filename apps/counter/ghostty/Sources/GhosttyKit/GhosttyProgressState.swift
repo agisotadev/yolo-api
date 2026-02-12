@@ -1,6 +1,6 @@
 //
 //  GhosttyProgressState.swift
-//  CodMate
+//  Counter
 //
 //  This file is adapted from Aizen (https://github.com/vivy-company/aizen)
 //  which provided the initial Ghostty embedding implementation.

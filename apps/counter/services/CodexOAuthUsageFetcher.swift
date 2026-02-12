@@ -294,7 +294,7 @@ enum CodexOAuthUsageFetcher {
     request.httpMethod = "GET"
     request.timeoutInterval = 30
     request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
-    request.setValue("CodMate", forHTTPHeaderField: "User-Agent")
+    request.setValue("Counter", forHTTPHeaderField: "User-Agent")
     request.setValue("application/json", forHTTPHeaderField: "Accept")
 
     if let accountId, !accountId.isEmpty {

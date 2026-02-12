@@ -114,7 +114,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
   private func applyStaticIcon(to button: NSStatusBarButton?) {
     guard let button else { return }
     if let image = NSImage(
-      systemSymbolName: "fossil.shell.fill", accessibilityDescription: "CodMate")
+      systemSymbolName: "fossil.shell.fill", accessibilityDescription: "Counter")
     {
       image.isTemplate = true
       // Apply rotation and flip to make the shell spiral look correct
@@ -132,7 +132,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     let size = NSSize(width: 18, height: 18)
 
     // Try to use a system symbol as fallback
-    if let systemImage = NSImage(systemSymbolName: "circle.fill", accessibilityDescription: "CodMate") {
+    if let systemImage = NSImage(systemSymbolName: "circle.fill", accessibilityDescription: "Counter") {
       systemImage.isTemplate = true
       systemImage.size = size
       return systemImage
@@ -308,13 +308,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     statusMenu.removeAllItems()
     actionHandlers.removeAll(keepingCapacity: true)
     guard viewModel != nil else {
-      statusMenu.addItem(disabledItem(title: "CodMate starting..."))
+      statusMenu.addItem(disabledItem(title: "Counter starting..."))
       return
     }
 
     // 0) Show main window
     let showMainItem = actionItem(
-      title: "Show CodMate Window", action: #selector(handleOpenCodMate))
+      title: "Show Counter Window", action: #selector(handleOpenCounter))
     applySystemImage(showMainItem, name: "rectangle.stack")
     statusMenu.addItem(showMainItem)
 
@@ -385,7 +385,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     statusMenu.addItem(.separator())
 
     // 6) About / Updates / Quit
-    let aboutItem = actionItem(title: "About CodMate", action: #selector(handleOpenAbout))
+    let aboutItem = actionItem(title: "About Counter", action: #selector(handleOpenAbout))
     applySystemImage(aboutItem, name: "info.circle")
     statusMenu.addItem(aboutItem)
     let updates = actionItem(title: "Check for Updates...", action: #selector(handleCheckForUpdates))
@@ -1099,9 +1099,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
       guard let self else { return }
       if SecurityScopedBookmarks.shared.isSandboxed {
         let home = SessionPreferencesStore.getRealUserHomeURL()
-        let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+        let counter = home.appendingPathComponent(".counter", isDirectory: true)
         _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(
-          directory: codmate, purpose: .generalAccess)
+          directory: counter, purpose: .generalAccess)
       }
 
       async let bindings = providersRegistry.getBindings()
@@ -1223,7 +1223,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     NotificationCenter.default.post(name: .codMateFocusGlobalSearch, object: nil)
   }
 
-  @objc private func handleOpenCodMate() {
+  @objc private func handleOpenCounter() {
     activateApp(raiseWindows: true)
   }
 
@@ -1277,8 +1277,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     // Check if any app windows are visible (main or settings)
     let visibleWindows = NSApp.windows.filter { window in
       window.isVisible &&
-      (window.identifier == NSUserInterfaceItemIdentifier("CodMateMainWindow") ||
-       window.identifier == NSUserInterfaceItemIdentifier("CodMateSettingsWindow"))
+      (window.identifier == NSUserInterfaceItemIdentifier("CounterMainWindow") ||
+       window.identifier == NSUserInterfaceItemIdentifier("CounterSettingsWindow"))
     }
 
     // If windows are open, just close them instead of quitting
@@ -1296,8 +1296,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     // No windows open - proceed with quit confirmation
     if preferences.confirmBeforeQuit {
       let alert = NSAlert()
-      alert.messageText = "Are you sure you want to quit CodMate?"
-      alert.informativeText = "CodMate will hide in the menu bar. You can access it anytime."
+      alert.messageText = "Are you sure you want to quit Counter?"
+      alert.informativeText = "Counter will hide in the menu bar. You can access it anytime."
       alert.alertStyle = .warning
       alert.addButton(withTitle: "Quit")
       alert.addButton(withTitle: "Cancel")
@@ -1410,7 +1410,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         if viewModel.preferences.commandCopyNotificationsEnabled {
           Task {
             await SystemNotifier.shared.notify(
-              title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+              title: "Counter", body: "Command copied. Paste it in the opened terminal.")
           }
         }
       }
@@ -1427,7 +1427,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
           if viewModel.preferences.commandCopyNotificationsEnabled {
             Task {
               await SystemNotifier.shared.notify(
-                title: "CodMate",
+                title: "Counter",
                 body: "Command copied. Paste it in the opened terminal."
               )
             }
@@ -1449,7 +1449,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     {
       Task {
         await SystemNotifier.shared.notify(
-          title: "CodMate", body: "Command copied. Paste it in the opened terminal.")
+          title: "Counter", body: "Command copied. Paste it in the opened terminal.")
       }
     }
   }
@@ -1471,7 +1471,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         try await CodexConfigService().applyProviderFromRegistry(nil)
       }
     } catch {
-      await SystemNotifier.shared.notify(title: "CodMate", body: "Failed to switch provider.")
+      await SystemNotifier.shared.notify(title: "Counter", body: "Failed to switch provider.")
     }
   }
 
@@ -1479,7 +1479,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     do {
       try await providersRegistry.setActiveProvider(.claudeCode, providerId: providerId)
     } catch {
-      await SystemNotifier.shared.notify(title: "CodMate", body: "Failed to switch provider.")
+      await SystemNotifier.shared.notify(title: "Counter", body: "Failed to switch provider.")
       return
     }
 
@@ -1574,10 +1574,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     do {
       if SecurityScopedBookmarks.shared.isSandboxed {
         let home = SessionPreferencesStore.getRealUserHomeURL()
-        let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+        let counter = home.appendingPathComponent(".counter", isDirectory: true)
         let codex = home.appendingPathComponent(".codex", isDirectory: true)
         _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(
-          directory: codmate, purpose: .generalAccess)
+          directory: counter, purpose: .generalAccess)
         _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(
           directory: codex, purpose: .generalAccess)
         _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(
@@ -1598,7 +1598,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         rebuildMenu()
       }
     } catch {
-      await SystemNotifier.shared.notify(title: "CodMate", body: "Failed to update MCP server.")
+      await SystemNotifier.shared.notify(title: "Counter", body: "Failed to update MCP server.")
     }
   }
 
@@ -1627,7 +1627,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     )
     let warnings = await skillsSyncer.syncGlobal(skills: records)
     if warnings.first != nil {
-      await SystemNotifier.shared.notify(title: "CodMate", body: "Failed to sync skills.")
+      await SystemNotifier.shared.notify(title: "Counter", body: "Failed to sync skills.")
     }
 
     await MainActor.run {
@@ -1662,7 +1662,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     )
     let warnings = await commandsSyncer.syncGlobal(commands: records)
     if warnings.first != nil {
-      await SystemNotifier.shared.notify(title: "CodMate", body: "Failed to sync commands.")
+      await SystemNotifier.shared.notify(title: "Counter", body: "Failed to sync commands.")
     }
 
     await MainActor.run {
@@ -1682,7 +1682,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     guard raiseWindows else { return }
 
     // Prioritize main window to ensure Dock clicks and menu actions show the main window
-    let mainWindowId = NSUserInterfaceItemIdentifier("CodMateMainWindow")
+    let mainWindowId = NSUserInterfaceItemIdentifier("CounterMainWindow")
     if let mainWindow = NSApp.windows.first(where: { $0.identifier == mainWindowId }) {
       mainWindow.makeKeyAndOrderFront(nil)
       return

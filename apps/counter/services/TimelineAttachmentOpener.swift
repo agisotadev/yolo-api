@@ -20,7 +20,7 @@ private final class TimelineAttachmentResolver {
 
     init() {
         baseURL = fileManager.temporaryDirectory
-            .appendingPathComponent("CodMate-Attachments", isDirectory: true)
+            .appendingPathComponent("Counter-Attachments", isDirectory: true)
         try? fileManager.createDirectory(at: baseURL, withIntermediateDirectories: true)
     }
 

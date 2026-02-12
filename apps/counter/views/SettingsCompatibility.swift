@@ -2,7 +2,7 @@ import SwiftUI
 
 extension View {
     @ViewBuilder
-    func codmatePresentationSizingIfAvailable() -> some View {
+    func counterPresentationSizingIfAvailable() -> some View {
         if #available(macOS 15.0, *) {
             self.presentationSizing(.automatic)
         } else {
@@ -11,7 +11,7 @@ extension View {
     }
 
     @ViewBuilder
-    func codmateNavigationSplitViewBalancedIfAvailable() -> some View {
+    func counterNavigationSplitViewBalancedIfAvailable() -> some View {
         if #available(macOS 14.0, *) {
             self.navigationSplitViewStyle(.balanced)
         } else {
@@ -20,7 +20,7 @@ extension View {
     }
 
     @ViewBuilder
-    func codmateToolbarRemovingSidebarToggleIfAvailable() -> some View {
+    func counterToolbarRemovingSidebarToggleIfAvailable() -> some View {
         if #available(macOS 14.0, *) {
             self.toolbar(removing: .sidebarToggle)
         } else {
@@ -29,7 +29,7 @@ extension View {
     }
 
     @ViewBuilder
-    func codmatePlainTextEditorStyleIfAvailable() -> some View {
+    func counterPlainTextEditorStyleIfAvailable() -> some View {
         if #available(macOS 14.0, *) {
             self.textEditorStyle(.plain)
         } else {

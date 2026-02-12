@@ -36,7 +36,7 @@ enum SessionIndexSQLiteStoreError: Error {
     static let schemaVersion = 3
     static let instructionsPreviewLimit = 128
 
-    private let logger = Logger(subsystem: "io.umate.codmate", category: "SessionIndexSQLiteStore")
+    private let logger = Logger(subsystem: "io.umate.counter", category: "SessionIndexSQLiteStore")
     private let dbURL: URL
     private var db: OpaquePointer?
     private var missingDbLogged = false
@@ -46,7 +46,7 @@ enum SessionIndexSQLiteStoreError: Error {
     if let baseDirectory {
       directory = baseDirectory
     } else {
-      directory = fileManager.homeDirectoryForCurrentUser.appendingPathComponent(".codmate", isDirectory: true)
+      directory = fileManager.homeDirectoryForCurrentUser.appendingPathComponent(".counter", isDirectory: true)
     }
     let legacyURL = directory.appendingPathComponent("sessionIndex-v3.db")
     if fileManager.fileExists(atPath: legacyURL.path) {

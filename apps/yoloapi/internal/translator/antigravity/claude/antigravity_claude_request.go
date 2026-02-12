@@ -8,10 +8,10 @@ package claude
 import (
 	"strings"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/cache"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/thinking"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/translator/gemini/common"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/util"
+	"github.com/zedmd/yoloapi/internal/cache"
+	"github.com/zedmd/yoloapi/internal/thinking"
+	"github.com/zedmd/yoloapi/internal/translator/gemini/common"
+	"github.com/zedmd/yoloapi/internal/util"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )

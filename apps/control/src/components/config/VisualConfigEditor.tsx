@@ -912,7 +912,7 @@ export function VisualConfigEditor({ values, disabled = false, onChange }: Visua
             />
             <Input
               label={t('config_management.visual.sections.remote.panel_repo')}
-              placeholder="https://github.com/router-for-me/Cli-Proxy-API-Management-Center"
+              placeholder="https://github.com/zedmd/control"
               value={values.rmPanelRepo}
               onChange={(e) => onChange({ rmPanelRepo: e.target.value })}
               disabled={disabled}

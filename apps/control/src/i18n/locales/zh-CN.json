@@ -50,8 +50,8 @@
     "invalid_provider_index": "无效的提供商索引。"
   },
   "title": {
-    "main": "CLI Proxy API Management Center",
-    "login": "CLI Proxy API Management Center",
+    "main": "Control",
+    "login": "Control",
     "abbr": "CPAMC"
   },
   "auto_login": {
@@ -1034,7 +1034,7 @@
   },
   "system_info": {
     "title": "管理中心信息",
-    "about_title": "CLI Proxy API Management Center",
+    "about_title": "Control",
     "connection_status_title": "连接状态",
     "api_status_label": "API 状态:",
     "config_status_label": "配置状态:",

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Handles custom codmate:// URLs dispatched via NSWorkspace/open.
+/// Handles custom counter:// URLs dispatched via NSWorkspace/open.
 @MainActor
 enum ExternalURLRouter {
     static func handle(_ urls: [URL]) {
@@ -11,7 +11,7 @@ enum ExternalURLRouter {
 
     static func handle(_ url: URL) {
         print("🔗 [ExternalURLRouter] Handling URL: \(url.absoluteString)")
-        guard url.scheme?.lowercased() == "codmate" else {
+        guard url.scheme?.lowercased() == "counter" else {
             print("⚠️ [ExternalURLRouter] Invalid scheme: \(url.scheme ?? "nil")")
             return
         }
@@ -147,7 +147,7 @@ private struct NotificationDescriptor {
             case .complete:
                 return ("Claude", "Claude finished its current task.", "claude-complete")
             case .test:
-                return ("CodMate", "Claude notifications self-test", "claude-test")
+                return ("Counter", "Claude notifications self-test", "claude-test")
             }
         }
     }
@@ -161,7 +161,7 @@ private struct NotificationDescriptor {
             case .turncomplete:
                 return ("Codex", "Codex turn complete.", "codex-thread")
             case .test:
-                return ("CodMate", "Codex notifications self-test", "codex-test")
+                return ("Counter", "Codex notifications self-test", "codex-test")
             }
         }
     }
@@ -175,7 +175,7 @@ private struct NotificationDescriptor {
             case .permission:
                 return ("Gemini", "Gemini requires approval. Return to the Gemini window to respond.", "gemini-permission")
             case .test:
-                return ("CodMate", "Gemini notifications self-test", "gemini-test")
+                return ("Counter", "Gemini notifications self-test", "gemini-test")
             }
         }
     }

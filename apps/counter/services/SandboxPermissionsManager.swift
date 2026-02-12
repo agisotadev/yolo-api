@@ -16,7 +16,7 @@ private func getRealUserHome() -> String {
     return NSHomeDirectory()
 }
 
-/// Manages sandbox permissions for critical directories needed by CodMate
+/// Manages sandbox permissions for critical directories needed by Counter
 @MainActor
 final class SandboxPermissionsManager: ObservableObject {
     static let shared = SandboxPermissionsManager()
@@ -28,7 +28,7 @@ final class SandboxPermissionsManager: ObservableObject {
         case codexSessions = "~/.codex"
         case claudeSessions = "~/.claude"
         case geminiSessions = "~/.gemini"
-        case codmateData = "~/.codmate"
+        case counterData = "~/.counter"
         case sshConfig = "~/.ssh"
 
         var id: String { rawValue }
@@ -38,7 +38,7 @@ final class SandboxPermissionsManager: ObservableObject {
             case .codexSessions: return "Codex Directory"
             case .claudeSessions: return "Claude Code Directory"
             case .geminiSessions: return "Gemini Directory"
-            case .codmateData: return "CodMate Data Directory"
+            case .counterData: return "Counter Data Directory"
             case .sshConfig: return "SSH Configuration"
             }
         }
@@ -51,8 +51,8 @@ final class SandboxPermissionsManager: ObservableObject {
                 return "Access Claude Code projects and sessions"
             case .geminiSessions:
                 return "Access Gemini CLI session history"
-            case .codmateData:
-                return "Access CodMate configuration, notes, and cache"
+            case .counterData:
+                return "Access Counter configuration, notes, and cache"
             case .sshConfig:
                 return "Read your ~/.ssh/config file to discover remote hosts"
             }
@@ -71,7 +71,7 @@ final class SandboxPermissionsManager: ObservableObject {
             case .codexSessions: return "bookmark.codexSessions"
             case .claudeSessions: return "bookmark.claudeSessions"
             case .geminiSessions: return "bookmark.geminiSessions"
-            case .codmateData: return "bookmark.codmateData"
+            case .counterData: return "bookmark.counterData"
             case .sshConfig: return "bookmark.sshConfig"
             }
         }
@@ -118,7 +118,7 @@ final class SandboxPermissionsManager: ObservableObject {
         return await withCheckedContinuation { continuation in
             DispatchQueue.main.async {
                 let panel = NSOpenPanel()
-                panel.message = "CodMate needs access to \(directory.displayName)"
+                panel.message = "Counter needs access to \(directory.displayName)"
                 panel.prompt = "Grant Access"
                 panel.canChooseFiles = false
                 panel.canChooseDirectories = true
@@ -138,7 +138,7 @@ final class SandboxPermissionsManager: ObservableObject {
                 } else {
                     // Show parent directory (user home) if the target doesn't exist
                     panel.directoryURL = url.deletingLastPathComponent()
-                    panel.message = "CodMate needs access to \(directory.displayName)\n\nSelect or create the \(url.lastPathComponent) directory."
+                    panel.message = "Counter needs access to \(directory.displayName)\n\nSelect or create the \(url.lastPathComponent) directory."
                 }
 
                 panel.begin { response in

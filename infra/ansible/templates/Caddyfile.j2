@@ -1,0 +1,21 @@
+{{ runtime_domains.control }} {
+  reverse_proxy 127.0.0.1:{{ control_port }}
+}
+
+{{ runtime_domains.api }} {
+  @tailnet remote_ip {{ headscale_cidr }}
+  handle @tailnet {
+    reverse_proxy {{ yoloapi_bind_ip }}:{{ yoloapi_port }}
+  }
+  handle {
+    respond "forbidden" 403
+  }
+}
+
+{{ source_domains.counter }} {
+  redir https://gitlab.com/{{ gitlab_namespace }}/{{ gitlab_repo }}/-/tree/main/apps/counter 302
+}
+
+{{ source_domains.yolo }} {
+  redir https://gitlab.com/{{ gitlab_namespace }}/{{ gitlab_repo }}/-/tree/main/apps/yolo 302
+}

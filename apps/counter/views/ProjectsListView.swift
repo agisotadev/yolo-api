@@ -9,7 +9,7 @@ struct ProjectsListView: View {
   @State private var newParentProject: Project? = nil
   @State private var pendingDelete: Project? = nil
   @State private var showDeleteConfirm = false
-  @State private var draftTaskForNew: CodMateTask? = nil
+  @State private var draftTaskForNew: CounterTask? = nil
   @State private var showAutoAssignSheet = false
 
   var body: some View {
@@ -224,7 +224,7 @@ struct ProjectsListView: View {
       },
       onNewTask: { project in
         guard project.id != SessionListViewModel.otherProjectId else { return }
-        draftTaskForNew = CodMateTask(
+        draftTaskForNew = CounterTask(
           title: "",
           description: nil,
           projectId: project.id
@@ -1213,7 +1213,7 @@ struct ProjectEditorSheet: View {
     }
     .padding(16)
     .frame(minWidth: 720, minHeight: 520)
-    .codmatePresentationSizingIfAvailable()
+    .counterPresentationSizingIfAvailable()
     .onAppear(perform: load)
     .onChange(of: directory) { newDir in
       Task { await extensionsVM.load(projectId: modeSelfId(), projectDirectory: newDir, trustLevel: trustLevel) }
@@ -1230,7 +1230,7 @@ struct ProjectEditorSheet: View {
         isImporting: extensionsVM.isImportingMCP,
         statusMessage: extensionsVM.mcpImportStatusMessage,
         title: "Import MCP Servers",
-        subtitle: "Scan this project for existing MCP servers and import into CodMate.",
+        subtitle: "Scan this project for existing MCP servers and import into Counter.",
         onCancel: { extensionsVM.cancelProjectMCPImport() },
         onImport: { Task { await extensionsVM.importProjectMCPSelections() } }
       )
@@ -1242,7 +1242,7 @@ struct ProjectEditorSheet: View {
         isImporting: extensionsVM.isImportingSkills,
         statusMessage: extensionsVM.skillsImportStatusMessage,
         title: "Import Skills",
-        subtitle: "Scan this project for existing skills and import into CodMate.",
+        subtitle: "Scan this project for existing skills and import into Counter.",
         onCancel: { extensionsVM.cancelProjectSkillsImport() },
         onImport: { Task { await extensionsVM.importProjectSkillsSelections() } }
       )

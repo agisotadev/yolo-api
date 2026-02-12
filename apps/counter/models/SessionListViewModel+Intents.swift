@@ -66,7 +66,7 @@ extension SessionListViewModel {
         if dupCount > 1 {
             Task {
                 await SystemNotifier.shared.notify(
-                    title: "CodMate", body: "Assign to \(best.intent.projectId)?")
+                    title: "Counter", body: "Assign to \(best.intent.projectId)?")
             }
             return
         }
@@ -82,7 +82,7 @@ extension SessionListViewModel {
                 self.scheduleApplyFilters()
             }
             await SystemNotifier.shared.notify(
-                title: "CodMate", body: "Assigned to \(best.intent.projectId)")
+                title: "Counter", body: "Assigned to \(best.intent.projectId)")
         }
         pendingAssignIntents.removeAll { $0.id == best.intent.id }
     }

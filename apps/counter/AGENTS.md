@@ -1,7 +1,7 @@
-CodMate – AGENTS Guidelines
+Counter – AGENTS Guidelines
 
 Purpose
-- This document tells AI/code agents how to work inside the CodMate repository (macOS desktop GUI for Codex session management).
+- This document tells AI/code agents how to work inside the Counter repository (macOS desktop GUI for Codex session management).
 - Scope: applies to the entire repo. Prefer macOS SwiftUI/AppKit APIs; avoid iOS‑only placements or components.
 
 Architecture
@@ -20,13 +20,13 @@ UI Rules (macOS specific)
 - Providers has been separated from the Codex tab into a top-level Settings page: Settings › Providers manages API key providers, OAuth providers, and Codex/Claude bindings; Settings › Codex only retains Runtime/Privacy/Raw Config (notifications live in Settings › Notifications).
   - OAuth providers (Codex/Claude/Gemini/Antigravity/Qwen) are added from the Providers “Add” menu and appear under an OAuth list section with login status and info actions.
   - CLI Proxy API status, reroute, and public access live under Providers as shared capabilities; deep diagnostics and installation details live under Settings › Advanced › CLI Proxy API.
-  - Built-in providers are auto-loaded from an app-bundled `payload/providers.json` (managedByCodMate=true). This avoids hardcoding and lets users simply provide API keys; base URLs/models come pre-filled. The list merges bundled entries with `~/.codmate/providers.json` (user overrides win).
+  - Built-in providers are auto-loaded from an app-bundled `payload/providers.json` (managedByCounter=true). This avoids hardcoding and lets users simply provide API keys; base URLs/models come pre-filled. The list merges bundled entries with `~/.counter/providers.json` (user overrides win).
   - Schema note: use a single provider-level `envKey` (preferred) for both Codex and Claude Code connectors. Connector-level `envKey` remains tolerated for backward compatibility but is considered deprecated and will be ignored at save time to avoid duplication.
 - Extensions page (aligned with Providers style):
   - Settings › Extensions replaces the old MCP Server page (icon: puzzlepiece.extension).
-  - Tab 1: MCP Servers (existing list/editor/Uni‑Import UI kept as-is inside the tab); add an Import button to scan Home MCP configs into CodMate.
-  - Tab 2: Skills (left list + right details split; Add menu supports folder/zip/URL; auto‑sync on changes); add an Import button to scan Home skills into CodMate.
-  - Commands tab includes Add and Import buttons (Import scans Home command folders into CodMate).
+  - Tab 1: MCP Servers (existing list/editor/Uni‑Import UI kept as-is inside the tab); add an Import button to scan Home MCP configs into Counter.
+  - Tab 2: Skills (left list + right details split; Add menu supports folder/zip/URL; auto‑sync on changes); add an Import button to scan Home skills into Counter.
+  - Commands tab includes Add and Import buttons (Import scans Home command folders into Counter).
   - Import sheets show a vertical list; each row has a right‑aligned strategy control (Skip/Overwrite/Rename) and a context menu “Open in…” to review source files.
   - MCP Servers tab keeps: enable toggle on left, edit on right, fixed "Add" button, Uni‑Import preview and confirmation.
   - Advanced capabilities (MCPMate download and instructions) remain as a footer/section in MCP Servers tab.
@@ -64,14 +64,14 @@ UI Rules (macOS specific)
   - Turn Context is surfaced in the Environment Context card and is not exposed as a separate toggle or timeline item.
   - Context menu in list rows adds: “Generate Title & 100-char Summary” to run LLM on-demand for the selected session.
 - Embedded Terminal: One live shell per session when resumed in-app; switching sessions in the middle list switches the attached terminal. The shell keeps running when you navigate away. “Return to history” closes the running shell for the focused session.
-  - Prompt picker: When embedded terminal is running, a Prompts button opens a searchable list. Prompts are merged from per-project `.codmate/prompts.json` (if present) and `~/.codmate/prompts.json` (user), de-duplicated by command, then layered with a few built‑ins. Items accept either `{ "label": "…", "command": "…" }` or a plain string (used for both). Selection inserts into the terminal input without executing. The header wrench button opens the preferred file (project if exists, else user). Typing a new command shows “Add …” to create a prompt in the preferred file. Deleting a built‑in prompt records it in a hidden list (`prompts-hidden.json` at project if project prompts exist, else at user), which suppresses that built‑in in the UI.
+  - Prompt picker: When embedded terminal is running, a Prompts button opens a searchable list. Prompts are merged from per-project `.counter/prompts.json` (if present) and `~/.counter/prompts.json` (user), de-duplicated by command, then layered with a few built‑ins. Items accept either `{ "label": "…", "command": "…" }` or a plain string (used for both). Selection inserts into the terminal input without executing. The header wrench button opens the preferred file (project if exists, else user). Typing a new command shows “Add …” to create a prompt in the preferred file. Deleting a built‑in prompt records it in a hidden list (`prompts-hidden.json` at project if project prompts exist, else at user), which suppresses that built‑in in the UI.
   - Terminal shortcuts: (none for now). Clearing via shortcut is not implemented.
 
 Performance Contract
 - Fast path indexing: memory‑mapped reads; parse first ~400 lines + read tail ~64KB to correct `lastUpdatedAt`.
 - Background enrichment: full parse in a constrained task group; batch UI updates (≈10 items per flush).
 - Full‑text search: chunked stream scan (128 KB), case‑insensitive; avoid `lowercased()` on whole file.
-- Disk cache: `~/Library/Caches/CodMate/sessionIndex-v1.json` keyed by path+mtime; prefer cache hits before parsing.
+- Disk cache: `~/Library/Caches/Counter/sessionIndex-v1.json` keyed by path+mtime; prefer cache hits before parsing.
 - Sidebar statistics (calendar/tree) must be global and computed independently of the current list scope to keep navigation usable.
  - Embedded terminals: keep shells alive when not visible; only render the selected session’s terminal. Users explicitly close shells via “Return to history” to release resources.
 
@@ -107,7 +107,7 @@ Codex Settings
 - Providers page is independent: Settings › Providers (cross-application shared, for Codex and Claude Code selection/configuration, including OAuth).
 - Provider selection uses the unified provider picker (same list as Git Review), backed by CLI Proxy API when chosen; Auto keeps CLI defaults.
 - Provider tab includes a separate Model List setting under Active Provider with an editor to add/remove model IDs per provider (empty = default list).
-- Notifications: TUI notifications toggle; system notifications bridge via the bundled Swift `codmate-notify` helper (installed to `~/Library/Application Support/CodMate/bin/`).
+- Notifications: TUI notifications toggle; system notifications bridge via the bundled Swift `counter-notify` helper (installed to `~/Library/Application Support/Counter/bin/`).
 - Privacy: expose `shell_environment_policy`, reasoning visibility, OTEL exporter; do not surface history persistence in phase 1.
 - Projects auto‑create a same‑id Profile on creation; renaming a project synchronizes the profile name. Conflict prompts are required.
 
@@ -116,7 +116,7 @@ Claude Settings
 - Provider selection uses the unified provider picker (same list as Git Review), backed by CLI Proxy API when chosen; Auto keeps CLI defaults.
 - Provider tab includes a Model List setting with Default/Opus/Sonnet/Haiku mappings (edited via the mapping sheet); mappings write to Claude env keys in `~/.claude/settings.json`.
 - Notifications tab mirrors Codex UX: single toggle to install/remove macOS notification hooks, health indicator, and self-test button.
-- Hooks write to `~/.claude/settings.json` under `hooks.Notification` and `hooks.Stop`, pointing to `/usr/bin/open -g "codmate://notify?source=claude&event=…&title64=…&body64=…"`.
+- Hooks write to `~/.claude/settings.json` under `hooks.Notification` and `hooks.Stop`, pointing to `/usr/bin/open -g "counter://notify?source=claude&event=…&title64=…&body64=…"`.
 - Always request Home directory access through `AuthorizationHub` before mutating the hooks file when sandboxed.
 
 Gemini Settings
@@ -126,30 +126,30 @@ Gemini Settings
 Session Metadata (Rename/Comment)
 - Users can rename any session and attach a short comment.
 - Trigger: click the title at the top-left of the detail pane to open the editor.
-- Persistence: stored per file under `~/.codmate/notes/<sessionId-sanitized>.json`. A first-run migration copies entries from the legacy Application Support JSON and migrates from the legacy `~/.codex/notes` directory when present.
+- Persistence: stored per file under `~/.counter/notes/<sessionId-sanitized>.json`. A first-run migration copies entries from the legacy Application Support JSON and migrates from the legacy `~/.codex/notes` directory when present.
 - Display: the name replaces the ID in the detail header and list; the comment is used as the row snippet when present.
 
 About Surface
 - Settings › About shows app version, build timestamp (derived from the app executable’s modification date), and project URL.
 - Settings › About includes update checking/downloading for non-App Store builds and guides manual install.
-- “About CodMate” menu item should open Settings pre-selecting the About tab.
+- “About Counter” menu item should open Settings pre-selecting the About tab.
  - Include an “Open Source Licenses” entry that displays `THIRD-PARTY-NOTICES.md` (bundled if present; falls back to repository URL if missing).
 
 Diagnostics
-- Settings › General adds “Diagnose Data Directories” to probe Sessions (`~/.codex/sessions`, `.jsonl`), Notes (`~/.codmate/notes`, `.json`), and Projects (`~/.codmate/projects`, `.json`) — existence, counts, sample files, and enumerator errors.
+- Settings › General adds “Diagnose Data Directories” to probe Sessions (`~/.codex/sessions`, `.jsonl`), Notes (`~/.counter/notes`, `.json`), and Projects (`~/.counter/projects`, `.json`) — existence, counts, sample files, and enumerator errors.
   - Also probes Claude Code sessions (`~/.claude/projects`, `.jsonl`) for presence and counts.
 - When the current root has 0 sessions but the default has files, the UI suggests switching to the default path.
 - Users can “Save Report…” to export a JSON diagnostics file for troubleshooting.
 
 File/Folder Layout
 - assets/             – Assets + Info.plist
-- CodMateApp.swift    – App entry point
+- CounterApp.swift    – App entry point
 - models/             – data types
 - services/           – IO, indexing, cache, codex actions
 - utils/              – helpers
 - views/              – SwiftUI views only
 - payload/            – bundled presets (providers/terminals)
-- notify/             – Swift command-line helper (codmate-notify)
+- notify/             – Swift command-line helper (counter-notify)
 - SwiftTerm/          – embedded terminal dependency (local package)
 - .github/workflows/  – CI + release pipelines
 - scripts/            – build/packaging scripts

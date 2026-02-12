@@ -15,12 +15,12 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	internalconfig "github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/logging"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/registry"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/thinking"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/util"
-	cliproxyexecutor "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/executor"
+	internalconfig "github.com/zedmd/yoloapi/internal/config"
+	"github.com/zedmd/yoloapi/internal/logging"
+	"github.com/zedmd/yoloapi/internal/registry"
+	"github.com/zedmd/yoloapi/internal/thinking"
+	"github.com/zedmd/yoloapi/internal/util"
+	cliproxyexecutor "github.com/zedmd/yoloapi/sdk/cliproxy/executor"
 	log "github.com/sirupsen/logrus"
 )
 

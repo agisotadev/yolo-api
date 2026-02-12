@@ -9,10 +9,10 @@ import (
 	"testing"
 
 	gin "github.com/gin-gonic/gin"
-	proxyconfig "github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	sdkaccess "github.com/router-for-me/CLIProxyAPI/v6/sdk/access"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
-	sdkconfig "github.com/router-for-me/CLIProxyAPI/v6/sdk/config"
+	proxyconfig "github.com/zedmd/yoloapi/internal/config"
+	sdkaccess "github.com/zedmd/yoloapi/sdk/access"
+	"github.com/zedmd/yoloapi/sdk/cliproxy/auth"
+	sdkconfig "github.com/zedmd/yoloapi/sdk/config"
 )
 
 func newTestServer(t *testing.T) *Server {

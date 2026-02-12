@@ -50,7 +50,7 @@ final class SystemNotifier: NSObject {
     // Specialized helper: agent completed and awaits user follow-up.
     // Also posts an in-app notification to update list indicators.
     @MainActor func notifyAgentCompleted(sessionID: String, message: String) async {
-        await notify(title: "CodMate", body: message, threadId: "agent")
+        await notify(title: "Counter", body: message, threadId: "agent")
         NotificationCenter.default.post(
             name: .codMateAgentCompleted,
             object: nil,
@@ -89,27 +89,27 @@ nonisolated extension SystemNotifier: UNUserNotificationCenterDelegate {
 }
 
 extension Notification.Name {
-  static let codMateAgentCompleted = Notification.Name("CodMate.AgentCompleted")
-  static let codMateStartEmbeddedNewProject = Notification.Name("CodMate.StartEmbeddedNewProject")
-  static let codMateStartEmbeddedNewSession = Notification.Name("CodMate.StartEmbeddedNewSession")
-  static let codMateToggleSidebar = Notification.Name("CodMate.ToggleSidebar")
-  static let codMateToggleList = Notification.Name("CodMate.ToggleList")
-  static let codMateRepoAuthorizationChanged = Notification.Name("CodMate.RepoAuthorizationChanged")
-  static let codMateTerminalExited = Notification.Name("CodMate.TerminalExited")
-  static let codMateTerminalSessionsUpdated = Notification.Name("CodMate.TerminalSessionsUpdated")
-  static let codMateConversationFilter = Notification.Name("CodMate.ConversationFilter")
-  static let codMateFocusGlobalSearch = Notification.Name("CodMate.FocusGlobalSearch")
-  static let codMateExpandProjectTree = Notification.Name("CodMate.ExpandProjectTree")
-  static let codMateResignQuickSearch = Notification.Name("CodMate.ResignQuickSearch")
-  static let codMateQuickSearchFocusBlocked = Notification.Name("CodMate.QuickSearchFocusBlocked")
-  static let codMateActiveProviderChanged = Notification.Name("CodMate.ActiveProviderChanged")
-  static let codMateResumeSession = Notification.Name("CodMate.ResumeSession")
-  static let codMateGlobalRefresh = Notification.Name("CodMate.GlobalRefresh")
-  static let codMateOpenMainWindow = Notification.Name("CodMate.OpenMainWindow")
-  static let codMateCollapseAllTasks = Notification.Name("CodMate.CollapseAllTasks")
-  static let codMateExpandAllTasks = Notification.Name("CodMate.ExpandAllTasks")
-  static let codMateOpenSettings = Notification.Name("CodMate.OpenSettings")
-  static let codMateFocusSessionSummary = Notification.Name("CodMate.FocusSessionSummary")
-  static let codMateOpenNewProject = Notification.Name("CodMate.OpenNewProject")
-  static let codMateRefreshRequested = Notification.Name("CodMate.RefreshRequested")
+  static let codMateAgentCompleted = Notification.Name("Counter.AgentCompleted")
+  static let codMateStartEmbeddedNewProject = Notification.Name("Counter.StartEmbeddedNewProject")
+  static let codMateStartEmbeddedNewSession = Notification.Name("Counter.StartEmbeddedNewSession")
+  static let codMateToggleSidebar = Notification.Name("Counter.ToggleSidebar")
+  static let codMateToggleList = Notification.Name("Counter.ToggleList")
+  static let codMateRepoAuthorizationChanged = Notification.Name("Counter.RepoAuthorizationChanged")
+  static let codMateTerminalExited = Notification.Name("Counter.TerminalExited")
+  static let codMateTerminalSessionsUpdated = Notification.Name("Counter.TerminalSessionsUpdated")
+  static let codMateConversationFilter = Notification.Name("Counter.ConversationFilter")
+  static let codMateFocusGlobalSearch = Notification.Name("Counter.FocusGlobalSearch")
+  static let codMateExpandProjectTree = Notification.Name("Counter.ExpandProjectTree")
+  static let codMateResignQuickSearch = Notification.Name("Counter.ResignQuickSearch")
+  static let codMateQuickSearchFocusBlocked = Notification.Name("Counter.QuickSearchFocusBlocked")
+  static let codMateActiveProviderChanged = Notification.Name("Counter.ActiveProviderChanged")
+  static let codMateResumeSession = Notification.Name("Counter.ResumeSession")
+  static let codMateGlobalRefresh = Notification.Name("Counter.GlobalRefresh")
+  static let codMateOpenMainWindow = Notification.Name("Counter.OpenMainWindow")
+  static let codMateCollapseAllTasks = Notification.Name("Counter.CollapseAllTasks")
+  static let codMateExpandAllTasks = Notification.Name("Counter.ExpandAllTasks")
+  static let codMateOpenSettings = Notification.Name("Counter.OpenSettings")
+  static let codMateFocusSessionSummary = Notification.Name("Counter.FocusSessionSummary")
+  static let codMateOpenNewProject = Notification.Name("Counter.OpenNewProject")
+  static let codMateRefreshRequested = Notification.Name("Counter.RefreshRequested")
 }

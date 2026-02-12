@@ -1,6 +1,6 @@
 //
 //  Ghostty-header.h
-//  CodMate
+//  Counter
 //
 //  Bridging header to expose Ghostty C API to Swift
 //

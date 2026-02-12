@@ -1,6 +1,6 @@
 ---
 name: hooks-wizard
-description: Generate CodMate hook drafts from requirements.
+description: Generate Counter hook drafts from requirements.
 metadata:
   short-description: Generate hook configuration drafts in JSON.
 ---
@@ -9,7 +9,7 @@ metadata:
 
 ## Overview
 
-Generate a CodMate Hook draft based on the user's requirement and provided event/variable catalogs. Output only JSON that matches the schema.
+Generate a Counter Hook draft based on the user's requirement and provided event/variable catalogs. Output only JSON that matches the schema.
 
 ## Instructions
 

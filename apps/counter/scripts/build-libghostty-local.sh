@@ -41,8 +41,8 @@ perl -0pi -e 's/if \(!config\.target\.result\.os\.tag\.isDarwin\(\)\) \{/if (tru
 perl -0pi -e 's/lib\.linkFramework\("IOSurface"\);/lib.linkFramework("IOSurface");\n    lib.linkFramework("Metal");\n    lib.linkFramework("MetalKit");/g' "${WORKDIR}/ghostty/pkg/macos/build.zig"
 perl -0pi -e 's/module\.linkFramework\("IOSurface", \.\{\}\);/module.linkFramework("IOSurface", .{});\n        module.linkFramework("Metal", .{});\n        module.linkFramework("MetalKit", .{});/g' "${WORKDIR}/ghostty/pkg/macos/build.zig"
 
-# Patch bundle ID to use CodMate's
-sed -i '' 's/com\.mitchellh\.ghostty/ai.umate.codmate/g' "${WORKDIR}/ghostty/src/build_config.zig"
+# Patch bundle ID to use Counter's
+sed -i '' 's/com\.mitchellh\.ghostty/ai.umate.counter/g' "${WORKDIR}/ghostty/src/build_config.zig"
 
 ZIG_FLAGS=(
     -Dapp-runtime=none

@@ -144,7 +144,7 @@ final class GeminiVM: ObservableObject {
       )
     }
     do {
-      try await service.setCodMateNotificationHooks(enabled: notificationsEnabled)
+      try await service.setCounterNotificationHooks(enabled: notificationsEnabled)
       await loadNotificationSettings()
     } catch {
       await MainActor.run { self.lastError = "Failed to update Gemini notifications" }
@@ -154,9 +154,9 @@ final class GeminiVM: ObservableObject {
   func runNotificationSelfTest() async {
     notificationSelfTestResult = nil
     var comps = URLComponents()
-    comps.scheme = "codmate"
+    comps.scheme = "counter"
     comps.host = "notify"
-    let title = "CodMate"
+    let title = "Counter"
     let body = "Gemini notifications self-test"
     var items = [
       URLQueryItem(name: "source", value: "gemini"),
@@ -174,7 +174,7 @@ final class GeminiVM: ObservableObject {
       return
     }
     let success = NSWorkspace.shared.open(url)
-    notificationSelfTestResult = success ? "Sent (check Notification Center)" : "Failed to open codmate:// URL"
+    notificationSelfTestResult = success ? "Sent (check Notification Center)" : "Failed to open counter:// URL"
   }
 
   func scheduleApplyNotificationSettingsDebounced(delayMs: UInt64 = 250) {

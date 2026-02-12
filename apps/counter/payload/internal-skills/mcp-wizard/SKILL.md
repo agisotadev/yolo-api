@@ -9,7 +9,7 @@ metadata:
 
 ## Overview
 
-Generate a CodMate MCP server draft based on user intent. Output only JSON that matches the schema.
+Generate a Counter MCP server draft based on user intent. Output only JSON that matches the schema.
 
 ## Instructions
 

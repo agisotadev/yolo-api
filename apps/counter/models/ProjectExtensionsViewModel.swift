@@ -184,7 +184,7 @@ final class ProjectExtensionsViewModel: ObservableObject {
             MCPImportService.scan(scope: .project(directory: projectDirectory))
         }.value
 
-        // CodMate store is the source of truth; provider configs can drift if edited by other tools.
+        // Counter store is the source of truth; provider configs can drift if edited by other tools.
         let filtered = MCPImportService.filterManagedCandidates(scanned, managedSignatures: managedSignatures)
         let candidates = filtered.map { item -> MCPImportCandidate in
             var updated = item
@@ -229,7 +229,7 @@ final class ProjectExtensionsViewModel: ObservableObject {
         }.value
         let existing = await skillsStore.list()
         let managedIds = Set(existing.map(\.id))
-        // CodMate store is the source of truth; provider directories can drift if edited by other tools.
+        // Counter store is the source of truth; provider directories can drift if edited by other tools.
         let filtered = scanned.filter { !managedIds.contains($0.id) }
 
         var candidates: [SkillImportCandidate] = []
@@ -242,7 +242,7 @@ final class ProjectExtensionsViewModel: ObservableObject {
                 updated.renameId = conflict.suggestedId
                 updated.suggestedId = conflict.suggestedId
                 updated.conflictDetail = conflict.existingIsManaged
-                    ? "Existing CodMate-managed skill"
+                    ? "Existing Counter-managed skill"
                     : "Skill already exists"
             }
             candidates.append(updated)
@@ -292,9 +292,9 @@ final class ProjectExtensionsViewModel: ObservableObject {
 
         if SecurityScopedBookmarks.shared.isSandboxed {
             let home = SessionPreferencesStore.getRealUserHomeURL()
-            let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+            let counter = home.appendingPathComponent(".counter", isDirectory: true)
             let codex = home.appendingPathComponent(".codex", isDirectory: true)
-            _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codmate, purpose: .generalAccess, message: "Authorize ~/.codmate to save MCP servers")
+            _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: counter, purpose: .generalAccess, message: "Authorize ~/.counter to save MCP servers")
             _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: codex, purpose: .generalAccess, message: "Authorize ~/.codex to update Codex config")
             _ = AuthorizationHub.shared.ensureDirectoryAccessOrPromptSync(directory: home, purpose: .generalAccess, message: "Authorize your Home folder to update Claude config")
         }
@@ -358,11 +358,11 @@ final class ProjectExtensionsViewModel: ObservableObject {
 
         if SecurityScopedBookmarks.shared.isSandboxed {
             let home = SessionPreferencesStore.getRealUserHomeURL()
-            let codmate = home.appendingPathComponent(".codmate", isDirectory: true)
+            let counter = home.appendingPathComponent(".counter", isDirectory: true)
             AuthorizationHub.shared.ensureDirectoryAccessOrPrompt(
-                directory: codmate,
+                directory: counter,
                 purpose: .generalAccess,
-                message: "Authorize ~/.codmate to import skills"
+                message: "Authorize ~/.counter to import skills"
             )
         }
 

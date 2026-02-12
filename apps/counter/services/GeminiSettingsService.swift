@@ -30,8 +30,8 @@ actor GeminiSettingsService {
   }
 
   private typealias JSONObject = [String: Any]
-  private let codMateHookURLPrefix = "codmate://notify?source=gemini&event="
-  private let codMateManagedHookNamePrefix = "codmate-hook:"
+  private let codMateHookURLPrefix = "counter://notify?source=gemini&event="
+  private let codMateManagedHookNamePrefix = "counter-hook:"
 
   private enum HookEvent: String {
     case permission
@@ -101,11 +101,11 @@ actor GeminiSettingsService {
     guard let hooks = object["hooks"] as? JSONObject else {
       return NotificationHooksStatus(hookInstalled: false, hooksEnabled: hooksEnabled)
     }
-    let installed = containsCodMateHook(in: hooks)
+    let installed = containsCounterHook(in: hooks)
     return NotificationHooksStatus(hookInstalled: installed, hooksEnabled: hooksEnabled)
   }
 
-  func setCodMateNotificationHooks(enabled: Bool) throws {
+  func setCounterNotificationHooks(enabled: Bool) throws {
     var object = loadJSONObject()
     var hooks = object["hooks"] as? JSONObject ?? [:]
     hooks = updateNotificationHooksContainer(hooks, enabled: enabled)
@@ -121,13 +121,13 @@ actor GeminiSettingsService {
     try writeJSONObject(object)
   }
 
-  // MARK: - User hooks (CodMate Extensions)
-  func applyHooksFromCodMate(_ rules: [HookRule]) throws -> [HookSyncWarning] {
+  // MARK: - User hooks (Counter Extensions)
+  func applyHooksFromCounter(_ rules: [HookRule]) throws -> [HookSyncWarning] {
     var warnings: [HookSyncWarning] = []
     var object = loadJSONObject()
     var hooks = object["hooks"] as? JSONObject ?? [:]
 
-    hooks = pruneCodMateManagedHooks(hooks)
+    hooks = pruneCounterManagedHooks(hooks)
 
     let filtered = rules.filter { $0.isEnabled(for: .gemini) }
     for rule in filtered {
@@ -214,7 +214,7 @@ actor GeminiSettingsService {
     return warnings
   }
 
-  func importHooksAsCodMateRules() -> [HookRule] {
+  func importHooksAsCounterRules() -> [HookRule] {
     let object = loadJSONObject()
     guard let hooks = object["hooks"] as? JSONObject else { return [] }
     var rules: [HookRule] = []
@@ -230,7 +230,7 @@ actor GeminiSettingsService {
           guard (hook["type"] as? String) == "command" else { continue }
           guard let command = hook["command"] as? String else { continue }
           if command.contains(codMateHookURLPrefix) { continue } // managed by Notifications UI
-          if (hook["name"] as? String) == "codmate-notify" { continue }
+          if (hook["name"] as? String) == "counter-notify" { continue }
           let args = hook["args"] as? [String]
           let timeout = (hook["timeout"] as? Int) ?? (hook["timeout"] as? NSNumber)?.intValue
           commands.append(HookCommand(command: command, args: args, env: nil, timeoutMs: timeout))
@@ -385,7 +385,7 @@ actor GeminiSettingsService {
     return nil
   }
 
-  private func containsCodMateHook(in hooks: JSONObject) -> Bool {
+  private func containsCounterHook(in hooks: JSONObject) -> Bool {
     guard let entries = hooks["Notification"] as? [JSONObject] else { return false }
     let marker = "\(codMateHookURLPrefix)\(HookEvent.permission.rawValue)"
     for entry in entries {
@@ -397,7 +397,7 @@ actor GeminiSettingsService {
     return false
   }
 
-  private func pruneCodMateManagedHooks(_ hooks: JSONObject) -> JSONObject {
+  private func pruneCounterManagedHooks(_ hooks: JSONObject) -> JSONObject {
     var out: JSONObject = [:]
     for (event, value) in hooks {
       guard let entries = value as? [JSONObject] else {
@@ -439,7 +439,7 @@ actor GeminiSettingsService {
       entries.append([
         "matcher": "*",
         "hooks": [[
-          "name": "codmate-notify",
+          "name": "counter-notify",
           "type": "command",
           "command": command
         ]]
@@ -456,7 +456,7 @@ actor GeminiSettingsService {
   private func hookURL(for event: HookEvent) -> String? {
     let payload = hookPayload(for: event)
     var comps = URLComponents()
-    comps.scheme = "codmate"
+    comps.scheme = "counter"
     comps.host = "notify"
     var query: [URLQueryItem] = [
       URLQueryItem(name: "source", value: "gemini"),

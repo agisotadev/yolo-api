@@ -1,6 +1,6 @@
 ---
 name: skills-wizard
-description: Generate CodMate skill drafts from requirements.
+description: Generate Counter skill drafts from requirements.
 metadata:
   short-description: Generate skill drafts in JSON.
 ---
@@ -9,7 +9,7 @@ metadata:
 
 ## Overview
 
-Generate a CodMate skill draft based on user intent. Output only JSON that matches the schema.
+Generate a Counter skill draft based on user intent. Output only JSON that matches the schema.
 
 ## Instructions
 

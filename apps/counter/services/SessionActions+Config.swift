@@ -133,7 +133,7 @@ extension SessionActions {
         if p.isEmpty {
             // Auto/Built-in provider: only allow known builtin models (gpt-*), discard incompatible ones (e.g. gemini/claude)
             return isLikelyBuiltinCodexModel(model) ? model : nil
-        } else if p == "codmate-proxy" {
+        } else if p == "counter-proxy" {
             // Proxy provider: suppress builtin models to avoid conflicts, pass through others
             return isLikelyBuiltinCodexModel(model) ? nil : model
         }

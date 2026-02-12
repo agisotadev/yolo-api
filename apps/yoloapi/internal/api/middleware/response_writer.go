@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/interfaces"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/logging"
+	"github.com/zedmd/yoloapi/internal/interfaces"
+	"github.com/zedmd/yoloapi/internal/logging"
 )
 
 // RequestInfo holds essential details of an incoming HTTP request for logging purposes.

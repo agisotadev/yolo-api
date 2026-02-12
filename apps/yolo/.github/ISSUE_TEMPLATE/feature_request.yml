@@ -1,5 +1,5 @@
 name: "\u2728 Feature Request"
-description: Suggest a new feature or enhancement for Quotio
+description: Suggest a new feature or enhancement for Yolo
 labels: ["enhancement"]
 body:
   - type: markdown
@@ -46,7 +46,7 @@ body:
         - Dashboard / UI Improvement
         - Menu Bar Feature
         - Notification System
-        - Proxy Server (CLIProxyAPI)
+        - Proxy Server (YoloAPI)
         - Settings / Configuration
         - Localization (new language)
         - Performance Optimization

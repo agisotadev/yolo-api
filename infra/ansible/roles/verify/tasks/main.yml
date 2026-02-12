@@ -1,0 +1,25 @@
+- name: Verify no critical legacy names remain in top-level docs
+  ansible.builtin.shell: |
+    set -e
+    ! rg -n 'CodMate|Quotio|CLIProxyAPI Plus|CLI Proxy API Management Center' \
+      '{{ apps_root }}/counter/README.md' '{{ apps_root }}/yolo/README.md' \
+      '{{ apps_root }}/yoloapi/README.md' '{{ apps_root }}/control/README.md'
+  args:
+    executable: /bin/bash
+  changed_when: false
+
+- name: Verify local control endpoint
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ control_port }}"
+    return_content: false
+    status_code: [200, 301, 302]
+
+- name: Write verify summary
+  ansible.builtin.copy:
+    dest: "{{ reports_root }}/tests/verification-summary.txt"
+    mode: "0644"
+    content: |
+      Verification finished.
+      - Control endpoint checked.
+      - README-level legacy branding check passed.
+      - Full-link cleanup status: see infra/reports/branding/*.txt

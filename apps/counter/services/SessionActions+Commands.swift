@@ -195,7 +195,7 @@ extension SessionActions {
     /// - config.toml intentionally NOT included (must stay project-level for MCP configs)
     /// - skills/ directory NOT included (parent dir must exist for skills/.system, but user skills stay project-level)
     private static let globalSymlinkPaths: [String] = [
-        "sessions",          // Session rollout files - global for CodMate indexing
+        "sessions",          // Session rollout files - global for Counter indexing
         "log",               // Codex runtime logs - global for unified debugging
         "auth.json",         // API credentials - global (shared across projects)
         "history.jsonl",     // Command history - global (cross-project context)
@@ -365,9 +365,9 @@ extension SessionActions {
         }
 
         // Inject CLI Proxy endpoint if provider is configured
-        let providerId = UserDefaults.standard.string(forKey: "codmate.gemini.proxyProviderId")
+        let providerId = UserDefaults.standard.string(forKey: "counter.gemini.proxyProviderId")
         if let providerId, !providerId.isEmpty {
-            let portValue = UserDefaults.standard.integer(forKey: "codmate.localserver.port")
+            let portValue = UserDefaults.standard.integer(forKey: "counter.localserver.port")
             let port = portValue > 0 ? portValue : Int(CLIProxyService.defaultPort)
             env["CODE_ASSIST_ENDPOINT"] = "http://127.0.0.1:\(port)"
         }
@@ -688,7 +688,7 @@ extension SessionActions {
         // MAS sandbox: do not auto-execute external CLI inside the app. Only prepare directory and env.
         // The user can copy or insert the real command via UI prompts.
         let cliName = executableName(for: session.source.baseKind)
-        let notice = "echo \"[CodMate] App Store sandbox cannot directly run \(cliName) CLI. Please use the button on the right to copy the command and execute it in an external terminal.\""
+        let notice = "echo \"[Counter] App Store sandbox cannot directly run \(cliName) CLI. Please use the button on the right to copy the command and execute it in an external terminal.\""
         return cd + "\n" + exports + "\n" + notice + "\n"
         #else
         if session.isRemote, let host = session.remoteHost {
@@ -873,7 +873,7 @@ extension SessionActions {
             ? session.cwd : session.fileURL.deletingLastPathComponent().path
         let cd = "cd " + shellEscapedPath(cwd)
         // MAS: do not execute external CLI in embedded terminal; only show a notice.
-        let notice = "echo \"[CodMate] App Store sandbox cannot directly run \(session.source.baseKind.cliExecutableName) CLI. Please execute the copied command in an external terminal.\""
+        let notice = "echo \"[Counter] App Store sandbox cannot directly run \(session.source.baseKind.cliExecutableName) CLI. Please execute the copied command in an external terminal.\""
         return cd + "\n" + notice + "\n"
         #else
         if session.isRemote, let host = session.remoteHost {

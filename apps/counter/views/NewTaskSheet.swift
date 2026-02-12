@@ -107,7 +107,7 @@ struct NewTaskSheet: View {
 
     isCreating = true
 
-    let task = CodMateTask(
+    let task = CounterTask(
       title: trimmedTitle,
       description: description.trimmingCharacters(in: .whitespacesAndNewlines),
       taskType: selectedType,

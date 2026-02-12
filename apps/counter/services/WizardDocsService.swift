@@ -68,7 +68,7 @@ actor WizardDocsService {
   private static func defaultCacheURL(using fileManager: FileManager) -> URL {
     let caches = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first
     return (caches ?? fileManager.temporaryDirectory)
-      .appendingPathComponent("CodMate", isDirectory: true)
+      .appendingPathComponent("Counter", isDirectory: true)
       .appendingPathComponent("wizard-docs-cache.json", isDirectory: false)
   }
 

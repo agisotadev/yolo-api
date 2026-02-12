@@ -5,7 +5,7 @@ actor HooksStore {
 
   static func defaultPaths(fileManager: FileManager = .default) -> Paths {
     let home = SessionPreferencesStore.getRealUserHomeURL()
-      .appendingPathComponent(".codmate", isDirectory: true)
+      .appendingPathComponent(".counter", isDirectory: true)
     return Paths(home: home, fileURL: home.appendingPathComponent("hooks.json", isDirectory: false))
   }
 

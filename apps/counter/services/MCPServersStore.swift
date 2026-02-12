@@ -6,9 +6,9 @@ actor MCPServersStore {
     struct Paths { let home: URL; let fileURL: URL }
 
     static func defaultPaths(fileManager: FileManager = .default) -> Paths {
-        // Persist MCP servers under the real user home (~/.codmate), not sandbox container
+        // Persist MCP servers under the real user home (~/.counter), not sandbox container
         let home = SessionPreferencesStore.getRealUserHomeURL()
-            .appendingPathComponent(".codmate", isDirectory: true)
+            .appendingPathComponent(".counter", isDirectory: true)
         return Paths(home: home, fileURL: home.appendingPathComponent("mcp-servers.json"))
     }
 
@@ -87,8 +87,8 @@ actor MCPServersStore {
         // User settings file under ~/.claude/settings.json (preferred)
         let claudeDir = realHome.appendingPathComponent(".claude", isDirectory: true)
         let claudeSettingsPath = claudeDir.appendingPathComponent("settings.json")
-        let codmateDir = realHome.appendingPathComponent(".codmate", isDirectory: true)
-        let helperPath = codmateDir.appendingPathComponent("mcp-enabled-claude.json")
+        let counterDir = realHome.appendingPathComponent(".counter", isDirectory: true)
+        let helperPath = counterDir.appendingPathComponent("mcp-enabled-claude.json")
 
         // Step 1: Load existing settings or create empty object
         var existingConfig: [String: Any] = [:]

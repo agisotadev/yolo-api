@@ -1,0 +1,24 @@
+- name: Build control app for serving
+  ansible.builtin.command: bash -lc "cd '{{ apps_root }}/control' && npm run build"
+
+- name: Write caddy config
+  ansible.builtin.template:
+    src: Caddyfile.j2
+    dest: "{{ workspace_root }}/infra/ansible/files/Caddyfile.generated"
+    mode: "0644"
+
+- name: Start yoloapi in background (local)
+  ansible.builtin.shell: |
+    pgrep -f 'apps/yoloapi' >/dev/null || \
+    (cd '{{ apps_root }}/yoloapi' && nohup go run ./cmd/server >/tmp/yoloapi.log 2>&1 &)
+  args:
+    executable: /bin/bash
+  changed_when: true
+
+- name: Start control preview in background (local)
+  ansible.builtin.shell: |
+    pgrep -f 'apps/control' >/dev/null || \
+    (cd '{{ apps_root }}/control' && nohup npm run preview -- --host 127.0.0.1 --port {{ control_port }} >/tmp/control.log 2>&1 &)
+  args:
+    executable: /bin/bash
+  changed_when: true

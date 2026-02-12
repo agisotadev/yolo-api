@@ -1,0 +1,4 @@
+- name: Run full build and test matrix
+  ansible.builtin.command: >-
+    {{ workspace_root }}/infra/ansible/scripts/build_test.sh
+    {{ workspace_root }}

@@ -186,7 +186,7 @@ struct DiagnosticsSection: View {
             let df = DateFormatter()
             df.dateFormat = "yyyyMMdd-HHmmss"
             let ts = df.string(from: result.timestamp)
-            panel.nameFieldStringValue = "CodMate-Sessions-Diagnostics-\(ts).json"
+            panel.nameFieldStringValue = "Counter-Sessions-Diagnostics-\(ts).json"
             panel.begin { resp in
                 if resp == .OK, let url = panel.url {
                     do { try data.write(to: url, options: .atomic) } catch {

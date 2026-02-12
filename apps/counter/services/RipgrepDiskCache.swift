@@ -40,7 +40,7 @@ actor RipgrepDiskCache {
 
     init() {
         let base = fileManager.urls(for: .cachesDirectory, in: .userDomainMask).first!
-            .appendingPathComponent("CodMate", isDirectory: true)
+            .appendingPathComponent("Counter", isDirectory: true)
         try? fileManager.createDirectory(at: base, withIntermediateDirectories: true)
         self.cacheDirectory = base
         self.url = base.appendingPathComponent("rg-cache-v1.json")

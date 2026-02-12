@@ -268,7 +268,7 @@ final class SessionListViewModel: ObservableObject {
   // Index meta for diagnostics/UI state (full cache completion marker)
   @Published private(set) var indexMeta: SessionIndexMeta?
   @Published private(set) var cacheCoverage: SessionIndexCoverage?
-  private let diagLogger = Logger(subsystem: "io.umate.codmate", category: "SessionListVM")
+  private let diagLogger = Logger(subsystem: "io.umate.counter", category: "SessionListVM")
   private func ts() -> Double { Date().timeIntervalSince1970 }
 
   // Persist Review (Git Changes) panel UI state per session so toggling
@@ -552,7 +552,7 @@ final class SessionListViewModel: ObservableObject {
     self.indexer = indexer ?? SessionIndexer(sqliteStore: sqliteStore)
     self.actions = actions
     self.notesStore = SessionNotesStore(notesRoot: preferences.notesRoot)
-    // Initialize ProjectsStore using configurable projectsRoot (defaults to ~/.codmate/projects)
+    // Initialize ProjectsStore using configurable projectsRoot (defaults to ~/.counter/projects)
     let pr = preferences.projectsRoot
     let p = ProjectsStore.Paths(
       root: pr,
@@ -560,7 +560,7 @@ final class SessionListViewModel: ObservableObject {
       membershipsURL: pr.appendingPathComponent("memberships.json", isDirectory: false)
     )
     self.projectsStore = ProjectsStore(paths: p)
-    // Initialize TasksStore (defaults to ~/.codmate/tasks)
+    // Initialize TasksStore (defaults to ~/.counter/tasks)
     self.tasksStore = TasksStore()
     self.claudeProvider = ClaudeSessionProvider(cacheStore: sqliteStore)
     self.geminiProvider = GeminiSessionProvider(
@@ -4383,7 +4383,7 @@ extension SessionListViewModel {
       )
     case .keychainAccessRestricted:
       return ClaudeUsageErrorDescriptor(
-        message: "CodMate needs access to Claude login records in the keychain.",
+        message: "Counter needs access to Claude login records in the keychain.",
         requiresReauth: false,
         action: .authorizeKeychain
       )
@@ -4607,8 +4607,8 @@ extension SessionListViewModel {
     // Try to start access for Gemini directory if needed
     SandboxPermissionsManager.shared.startAccessingIfAuthorized(directory: .geminiSessions)
 
-    // Try to start access for CodMate directory if needed
-    SandboxPermissionsManager.shared.startAccessingIfAuthorized(directory: .codmateData)
+    // Try to start access for Counter directory if needed
+    SandboxPermissionsManager.shared.startAccessingIfAuthorized(directory: .counterData)
 
     // Ensure SSH config directory access so remote mirroring can read keys/config
     SandboxPermissionsManager.shared.startAccessingIfAuthorized(directory: .sshConfig)
@@ -4886,22 +4886,22 @@ extension SessionListViewModel {
   }
 
   /// Get all tasks
-  func getTasks() async -> [CodMateTask] {
+  func getTasks() async -> [CounterTask] {
     return await tasksStore.listTasks()
   }
 
   /// Get tasks for a specific project
-  func getTasks(for projectId: String) async -> [CodMateTask] {
+  func getTasks(for projectId: String) async -> [CounterTask] {
     return await tasksStore.listTasks(for: projectId)
   }
 
   /// Create a new task
-  func createTask(_ task: CodMateTask) async {
+  func createTask(_ task: CounterTask) async {
     await tasksStore.upsertTask(task)
   }
 
   /// Update an existing task
-  func updateTask(_ task: CodMateTask) async {
+  func updateTask(_ task: CounterTask) async {
     await tasksStore.upsertTask(task)
   }
 

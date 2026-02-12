@@ -1,6 +1,6 @@
 //
 //  Ghostty.Action.swift
-//  CodMate
+//  Counter
 //
 //  Action types for Ghostty terminal events
 //
@@ -50,11 +50,11 @@ extension Ghostty.Action {
 extension Notification.Name {
     /// Posted when the terminal scrollbar state changes.
     /// userInfo contains ScrollbarKey with Ghostty.Action.Scrollbar value.
-    static let ghosttyDidUpdateScrollbar = Notification.Name("ai.umate.codmate.ghostty.didUpdateScrollbar")
+    static let ghosttyDidUpdateScrollbar = Notification.Name("ai.umate.counter.ghostty.didUpdateScrollbar")
 
     /// Posted when Ghostty configuration is reloaded (e.g., font size changed).
     /// Terminal views should refresh their surface size to trigger reflow.
-    static let ghosttyConfigDidReload = Notification.Name("ai.umate.codmate.ghostty.configDidReload")
+    static let ghosttyConfigDidReload = Notification.Name("ai.umate.counter.ghostty.configDidReload")
 
     /// Key for scrollbar state in notification userInfo
     static let ScrollbarKey = ghosttyDidUpdateScrollbar.rawValue + ".scrollbar"

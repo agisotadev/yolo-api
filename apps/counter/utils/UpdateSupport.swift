@@ -43,8 +43,8 @@ enum CPUArch: String, Sendable {
 enum UpdateAssetSelector {
   static func assetName(for arch: CPUArch) -> String {
     switch arch {
-    case .arm64: return "codmate-arm64.dmg"
-    case .x86_64: return "codmate-x86_64.dmg"
+    case .arm64: return "counter-arm64.dmg"
+    case .x86_64: return "counter-x86_64.dmg"
     }
   }
 }

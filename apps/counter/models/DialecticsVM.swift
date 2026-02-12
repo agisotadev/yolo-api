@@ -184,7 +184,7 @@ final class DialecticsVM: ObservableObject {
         let df = DateFormatter()
         df.dateFormat = "yyyyMMdd-HHmmss"
         let now = Date()
-        panel.nameFieldStringValue = "CodMate-Diagnostics-\(df.string(from: now)).json"
+        panel.nameFieldStringValue = "Counter-Diagnostics-\(df.string(from: now)).json"
         panel.beginSheetModal(
             for: NSApplication.shared.keyWindow ?? NSApplication.shared.windows.first!
         ) { resp in

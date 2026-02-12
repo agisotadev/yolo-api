@@ -1,6 +1,6 @@
 //
 //  TerminalScrollView.swift
-//  CodMate
+//  Counter
 //
 //  NSScrollView wrapper for terminal with native macOS scrollbar support.
 //  Adapted from Ghostty's SurfaceScrollView.swift

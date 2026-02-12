@@ -5,7 +5,7 @@ import OSLog
 // Actor responsible for interacting with Git in a given working tree.
 // Uses `/usr/bin/env git` and a robust PATH as per CLI integration guidance.
 actor GitService {
-    private static let log = Logger(subsystem: "ai.codmate.app", category: "Git")
+    private static let log = Logger(subsystem: "ai.counter.app", category: "Git")
     struct Change: Identifiable, Sendable, Hashable {
         enum Kind: String, Sendable { case modified, added, deleted, untracked }
         let id = UUID()

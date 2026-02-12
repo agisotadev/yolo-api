@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 class ProjectWorkspaceViewModel: ObservableObject {
     @Published var selectedMode: ProjectWorkspaceMode = .tasks
-    @Published var tasks: [CodMateTask] = []
+    @Published var tasks: [CounterTask] = []
 
     // Task title/description generation state
     @Published var isGeneratingTitleDescription: Bool = false
@@ -33,7 +33,7 @@ class ProjectWorkspaceViewModel: ObservableObject {
     }
 
     func createTask(title: String, description: String?, projectId: String) async {
-        let task = CodMateTask(
+        let task = CounterTask(
             title: title,
             description: description,
             projectId: projectId
@@ -42,7 +42,7 @@ class ProjectWorkspaceViewModel: ObservableObject {
         await loadTasks(for: projectId)
     }
 
-    func updateTask(_ task: CodMateTask) async {
+    func updateTask(_ task: CounterTask) async {
         // Enforce 0/1 membership: a session can belong to at most one task
         var normalized = task
         // Deduplicate session IDs within this task
@@ -95,11 +95,11 @@ class ProjectWorkspaceViewModel: ObservableObject {
     // MARK: - Shared Task Context
 
     /// Regenerates the shared context file for the given task.
-    /// The file is written to ~/.codmate/tasks/context-<taskId>.md and contains a
+    /// The file is written to ~/.counter/tasks/context-<taskId>.md and contains a
     /// compact markdown snapshot of the most recent sessions under this task.
     func syncTaskContext(taskId: UUID, maxSessions: Int = 5) async -> URL? {
         // Prefer in-memory snapshot; fall back to store when needed
-        let task: CodMateTask
+        let task: CounterTask
         if let cached = tasks.first(where: { $0.id == taskId }) {
             task = cached
         } else if let loaded = await tasksStore.getTask(id: taskId) {

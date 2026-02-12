@@ -94,7 +94,7 @@ struct GlobalSearchHit: Identifiable, Hashable, Sendable {
   let fallbackTitle: String
   let note: SessionNote?
   let project: Project?
-  let task: CodMateTask?
+  let task: CounterTask?
   let metadataDate: Date?
   let score: Double
 
@@ -106,7 +106,7 @@ struct GlobalSearchHit: Identifiable, Hashable, Sendable {
     fallbackTitle: String,
     note: SessionNote? = nil,
     project: Project? = nil,
-    task: CodMateTask? = nil,
+    task: CounterTask? = nil,
     metadataDate: Date? = nil,
     score: Double = 0
   ) {
@@ -132,7 +132,7 @@ struct GlobalSearchResult: Identifiable, Hashable, Sendable {
   var sessionSummary: SessionSummary?
   var note: SessionNote?
   var project: Project?
-  var task: CodMateTask?
+  var task: CounterTask?
   var metadataDate: Date?
   var score: Double
 
@@ -159,7 +159,7 @@ struct GlobalSearchResult: Identifiable, Hashable, Sendable {
     sessionSummary: SessionSummary?,
     note: SessionNote?,
     project: Project?,
-    task: CodMateTask?,
+    task: CounterTask?,
     metadataDate: Date?,
     score: Double
   ) {

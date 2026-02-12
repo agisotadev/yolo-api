@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/auth/copilot"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/browser"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/config"
-	coreauth "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
+	"github.com/zedmd/yoloapi/internal/auth/copilot"
+	"github.com/zedmd/yoloapi/internal/browser"
+	"github.com/zedmd/yoloapi/internal/config"
+	coreauth "github.com/zedmd/yoloapi/sdk/cliproxy/auth"
 	log "github.com/sirupsen/logrus"
 )
 

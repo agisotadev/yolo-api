@@ -19,8 +19,8 @@ import (
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/runtime/geminicli"
-	coreauth "github.com/router-for-me/CLIProxyAPI/v6/sdk/cliproxy/auth"
+	"github.com/zedmd/yoloapi/internal/runtime/geminicli"
+	coreauth "github.com/zedmd/yoloapi/sdk/cliproxy/auth"
 )
 
 const defaultAPICallTimeout = 60 * time.Second
@@ -936,7 +936,7 @@ func (h *Handler) GetCopilotQuota(c *gin.Context) {
 	}
 
 	req.Header.Set("Authorization", "Bearer "+token)
-	req.Header.Set("User-Agent", "CLIProxyAPIPlus")
+	req.Header.Set("User-Agent", "YoloAPI")
 	req.Header.Set("Accept", "application/json")
 
 	httpClient := &http.Client{
@@ -1053,7 +1053,7 @@ func (h *Handler) enrichCopilotTokenResponse(ctx context.Context, response apiCa
 	}
 
 	req.Header.Set("Authorization", "Bearer "+token)
-	req.Header.Set("User-Agent", "CLIProxyAPIPlus")
+	req.Header.Set("User-Agent", "YoloAPI")
 	req.Header.Set("Accept", "application/json")
 
 	httpClient := &http.Client{

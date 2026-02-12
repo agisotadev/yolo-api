@@ -12,7 +12,7 @@ struct ExternalTerminalProfile: Identifiable, Codable, Equatable {
     var urlTemplate: String?
     var supportsCommand: Bool?
     var supportsDirectory: Bool?
-    var managedByCodMate: Bool?
+    var managedByCounter: Bool?
     var commandStyle: CommandStyle?
 
     var displayTitle: String {

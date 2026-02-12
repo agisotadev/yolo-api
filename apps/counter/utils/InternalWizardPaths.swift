@@ -7,7 +7,7 @@ enum InternalWizardPaths {
 
   static func internalRoot(home: URL = SessionPreferencesStore.getRealUserHomeURL()) -> URL {
     home
-      .appendingPathComponent(".codmate", isDirectory: true)
+      .appendingPathComponent(".counter", isDirectory: true)
       .appendingPathComponent(internalFolderName, isDirectory: true)
   }
 

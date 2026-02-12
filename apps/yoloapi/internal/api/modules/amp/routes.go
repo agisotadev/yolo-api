@@ -9,11 +9,11 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
-	"github.com/router-for-me/CLIProxyAPI/v6/internal/logging"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api/handlers"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api/handlers/claude"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api/handlers/gemini"
-	"github.com/router-for-me/CLIProxyAPI/v6/sdk/api/handlers/openai"
+	"github.com/zedmd/yoloapi/internal/logging"
+	"github.com/zedmd/yoloapi/sdk/api/handlers"
+	"github.com/zedmd/yoloapi/sdk/api/handlers/claude"
+	"github.com/zedmd/yoloapi/sdk/api/handlers/gemini"
+	"github.com/zedmd/yoloapi/sdk/api/handlers/openai"
 	log "github.com/sirupsen/logrus"
 )
 

@@ -67,7 +67,7 @@ extension GitChangesPanel {
                     ZStack(alignment: .topLeading) {
                         TextEditor(text: $vm.commitMessage)
                             .font(.system(.body))
-                            .codmatePlainTextEditorStyleIfAvailable()
+                            .counterPlainTextEditorStyleIfAvailable()
                             .frame(minHeight: 20)
                             .frame(height: min(200, max(20, commitInlineHeight)))
                             .padding(.leading, 6)

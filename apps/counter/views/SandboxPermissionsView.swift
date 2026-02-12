@@ -17,13 +17,13 @@ struct SandboxPermissionsView: View {
                         .foregroundStyle(.green)
                     Text("All permissions granted")
                         .font(.headline)
-                    Text("CodMate has access to all required directories.")
+                    Text("Counter has access to all required directories.")
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("CodMate needs access to the following directories:")
+                    Text("Counter needs access to the following directories:")
                         .font(.headline)
                     
                     Text("Due to App Sandbox security, you must explicitly grant access to these folders. Your data never leaves your Mac.")

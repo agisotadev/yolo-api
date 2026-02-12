@@ -6,7 +6,7 @@ actor SessionIndexer {
   private let decoder: JSONDecoder
   private let cache = NSCache<NSURL, CacheEntry>()
   private let sqliteStore: SessionIndexSQLiteStore
-  private let logger = Logger(subsystem: "io.umate.codmate", category: "SessionIndexer")
+  private let logger = Logger(subsystem: "io.umate.counter", category: "SessionIndexer")
   /// Prevent concurrent refresh loops (scope-level gate)
   private var isRefreshing = false
   /// Tracks files whose token total is confirmed zero for a given mtime to avoid repeated rescans.

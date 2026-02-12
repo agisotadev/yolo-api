@@ -242,7 +242,7 @@ struct ClaudeUsageAPIClient {
         request.timeoutInterval = 15
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("CodMate/\(Bundle.main.shortVersionString)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Counter/\(Bundle.main.shortVersionString)", forHTTPHeaderField: "User-Agent")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("oauth-2025-04-20", forHTTPHeaderField: "anthropic-beta")
         request.setValue("2023-06-01", forHTTPHeaderField: "anthropic-version")

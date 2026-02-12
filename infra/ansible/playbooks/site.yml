@@ -1,0 +1,24 @@
+- name: Unified rebrand/build/deploy
+  hosts: localhost
+  gather_facts: true
+  vars:
+    workspace_root: "{{ playbook_dir }}/../../.."
+    apps_root: "{{ workspace_root }}/apps"
+    reports_root: "{{ workspace_root }}/infra/reports"
+  pre_tasks:
+    - name: Ensure report directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ reports_root }}/branding"
+        - "{{ reports_root }}/tests"
+  roles:
+    - role: bootstrap
+    - role: branding_scan
+    - role: rebrand_apply
+    - role: build_test
+    - role: deploy_local
+    - role: dns_cloudflare
+    - role: verify

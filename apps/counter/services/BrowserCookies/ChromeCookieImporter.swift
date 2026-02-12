@@ -71,7 +71,7 @@ enum ChromeCookieImporter {
     let tempDir =
       FileManager.default.temporaryDirectory
       .appendingPathComponent(
-        "codmate-chrome-cookies-\(UUID().uuidString)", isDirectory: true)
+        "counter-chrome-cookies-\(UUID().uuidString)", isDirectory: true)
     try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
 
     let copiedDB = tempDir.appendingPathComponent("Cookies")

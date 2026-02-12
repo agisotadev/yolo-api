@@ -59,12 +59,12 @@ actor UpdateService {
   private let calendar: Calendar
 
   private struct Keys {
-    static let lastCheckDay = "codmate.update.lastCheckDay"
-    static let lastCheckTimestamp = "codmate.update.lastCheckTimestamp"
-    static let latestVersion = "codmate.update.latestVersion"
-    static let latestAssetURL = "codmate.update.latestAssetURL"
-    static let latestAssetName = "codmate.update.latestAssetName"
-    static let latestReleaseURL = "codmate.update.latestReleaseURL"
+    static let lastCheckDay = "counter.update.lastCheckDay"
+    static let lastCheckTimestamp = "counter.update.lastCheckTimestamp"
+    static let latestVersion = "counter.update.latestVersion"
+    static let latestAssetURL = "counter.update.latestAssetURL"
+    static let latestAssetName = "counter.update.latestAssetName"
+    static let latestReleaseURL = "counter.update.latestReleaseURL"
   }
 
   init(
@@ -121,8 +121,8 @@ actor UpdateService {
     recordCheckAttempt(now)
 
     do {
-      var request = URLRequest(url: URL(string: "https://api.github.com/repos/loocor/CodMate/releases/latest")!)
-      request.setValue("CodMate", forHTTPHeaderField: "User-Agent")
+      var request = URLRequest(url: URL(string: "https://api.github.com/repos/zedmd/counter/releases/latest")!)
+      request.setValue("Counter", forHTTPHeaderField: "User-Agent")
       let (data, response) = try await session.data(for: request)
       guard let http = response as? HTTPURLResponse else {
         return .error("Invalid response")

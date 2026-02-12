@@ -113,7 +113,7 @@ struct AutoAssignSheet: View {
                 isProcessing = false
             }
             // Small delay to let user see the message? Or rely on system notification
-             await SystemNotifier.shared.notify(title: "CodMate", body: "No unassigned sessions found.")
+             await SystemNotifier.shared.notify(title: "Counter", body: "No unassigned sessions found.")
              isPresented = false
             return
         }
@@ -148,7 +148,7 @@ struct AutoAssignSheet: View {
                 progressValue = 1.0
                 isProcessing = false
             }
-            await SystemNotifier.shared.notify(title: "CodMate", body: "No matching project paths found.")
+            await SystemNotifier.shared.notify(title: "Counter", body: "No matching project paths found.")
             isPresented = false
             return
         }
@@ -172,7 +172,7 @@ struct AutoAssignSheet: View {
         }
         
         await SystemNotifier.shared.notify(
-          title: "CodMate",
+          title: "Counter",
           body: "Auto-assigned \(assignedTotal) session(s)."
         )
     }
