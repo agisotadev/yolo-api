@@ -16,7 +16,7 @@
 cd infra/ansible
 ansible-galaxy collection install -r requirements.yml
 cp group_vars/all.yml.example group_vars/all.yml
-# Fill gitlab_namespace/gitlab_repo and secrets (vault/env)
+# Fill github_owner/github_repo and secrets (vault/env)
 ansible-playbook playbooks/site.yml
 ```
 

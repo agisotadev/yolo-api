@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  yoloapi:
+    name: yoloapi (go test/build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/yoloapi/go.mod
+          cache: true
+          cache-dependency-path: apps/yoloapi/go.sum
+
+      - name: go test
+        working-directory: apps/yoloapi
+        run: go test -mod=readonly ./...
+
+      - name: go build
+        working-directory: apps/yoloapi
+        run: go build ./...
+
+  control:
+    name: control (lint/typecheck/build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: apps/control/package-lock.json
+
+      - name: npm ci
+        working-directory: apps/control
+        run: npm ci
+
+      - name: lint
+        working-directory: apps/control
+        run: npm run lint
+
+      - name: type-check
+        working-directory: apps/control
+        run: npm run type-check
+
+      - name: build
+        working-directory: apps/control
+        run: npm run build
+
+  counter:
+    name: counter (swift build/test)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: swift build
+        working-directory: apps/counter
+        run: swift build
+
+      - name: swift test
+        working-directory: apps/counter
+        run: swift test
+
+  yolo:
+    name: yolo (xcodebuild)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: resolve packages
+        working-directory: apps/yolo
+        run: xcodebuild -project Yolo.xcodeproj -resolvePackageDependencies
+
+      - name: build
+        working-directory: apps/yolo
+        run: xcodebuild -project Yolo.xcodeproj -scheme Yolo -configuration Debug build CODE_SIGNING_ALLOWED=NO
+

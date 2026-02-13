@@ -13,9 +13,9 @@
 }
 
 {{ source_domains.counter }} {
-  redir https://gitlab.com/{{ gitlab_namespace }}/{{ gitlab_repo }}/-/tree/main/apps/counter 302
+  redir https://github.com/{{ github_owner }}/{{ github_repo }}/tree/main/apps/counter 302
 }
 
 {{ source_domains.yolo }} {
-  redir https://gitlab.com/{{ gitlab_namespace }}/{{ gitlab_repo }}/-/tree/main/apps/yolo 302
+  redir https://github.com/{{ github_owner }}/{{ github_repo }}/tree/main/apps/yolo 302
 }

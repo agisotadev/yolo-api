@@ -32,6 +32,9 @@ runtime_domains:
 gitlab_namespace: ""
 gitlab_repo: ""
 
+github_owner: "agisota"
+github_repo: "yolo-api"
+
 cloudflare_zone: "zed.md"
 cloudflare_api_token: "{{ lookup('env', 'CLOUDFLARE_API_TOKEN') }}"
 

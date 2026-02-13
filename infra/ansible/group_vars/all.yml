@@ -7,6 +7,10 @@ gitlab_namespace: "YOUR_NAMESPACE"  # e.g., zedmd
 gitlab_repo: "zed.md"
 gitlab_token: "{{ vault_gitlab_token }}"
 
+# GitHub Configuration (for source code routing redirects)
+github_owner: "agisota"
+github_repo: "yolo-api"
+
 # Domain Configuration
 root_domain: "zed.md"
 subdomains:
