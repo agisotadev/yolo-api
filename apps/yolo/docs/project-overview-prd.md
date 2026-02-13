@@ -286,7 +286,7 @@ Lightweight mode for quota monitoring without proxy overhead:
 ├─────────────────────────────────────────────────────────────┤
 │                    QuotaViewModel                           │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐  │
-│  │ CLIProxy    │  │ Management  │  │    StatusBar        │  │
+│  │ YoloAPI    │  │ Management  │  │    StatusBar        │  │
 │  │  Manager    │  │ APIClient   │  │     Manager         │  │
 │  └─────────────┘  └─────────────┘  └─────────────────────┘  │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐  │

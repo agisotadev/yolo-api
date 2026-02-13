@@ -50,7 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **proxy**: Prevent spurious proxy restart when navigating to Settings (#299)
-  - Add same-value guards to CLIProxyManager port and allowNetworkAccess setters
+  - Add same-value guards to YoloAPIManager port and allowNetworkAccess setters
   - Add `isLoadingConfig` flag to suppress `onChange` during initial `onAppear` load
 
 ## [0.10.0] - 2026-02-10
@@ -467,7 +467,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Swift 6 Concurrency**: Resolve build errors and concurrency warnings for Xcode 16.2
   - Add `localizedStatic()` nonisolated variant for enum computed properties
-  - Fix sendability issues in `AntigravityDatabaseService`, `AntigravityProcessManager`, `CLIExecutor`, `CLIProxyManager`
+  - Fix sendability issues in `AntigravityDatabaseService`, `AntigravityProcessManager`, `CLIExecutor`, `YoloAPIManager`
 - **CI Compatibility**: Update Xcode version to 16.2 for macos-14 runner compatibility
 - **Build Scripts**: Improve reliability and error handling
 - **Localization Crash**: Fix duplicate dictionary key causing compiler error and app launch crash
@@ -513,7 +513,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **ProgressView Crash**: Fixed Auto Layout constraint conflicts by replacing ProgressView with custom SmallProgressView component (#56)
-- **Version Parsing**: Fixed version check parsing in CLIProxyManager (#56)
+- **Version Parsing**: Fixed version check parsing in YoloAPIManager (#56)
 - **About Screen Icon**: Use observable for real-time icon updates when switching update channels (#56)
 - **Menu Bar Spacing**: Adjusted horizontal padding to match native macOS spacing (#50)
 

@@ -46,7 +46,7 @@ Yolo/
 │   │   └── MenuBarSettings.swift    # Menu bar settings
 │   │
 │   ├── Services/
-│   │   ├── CLIProxyManager.swift        # Proxy lifecycle management
+│   │   ├── YoloAPIManager.swift        # Proxy lifecycle management
 │   │   ├── ManagementAPIClient.swift    # HTTP client (actor)
 │   │   ├── StatusBarManager.swift       # Menu bar management
 │   │   ├── StatusBarMenuBuilder.swift   # Native NSMenu builder
@@ -150,7 +150,7 @@ Yolo follows the MVVM architectural pattern with SwiftUI:
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                       Service Layer                          │
-│  (CLIProxyManager, ManagementAPIClient, *Fetcher in Services/)│
+│  (YoloAPIManager, ManagementAPIClient, *Fetcher in Services/)│
 │  - Singleton pattern for managers                            │
 │  - Actor isolation for API clients                           │
 └─────────────────────────────┬───────────────────────────────┘
@@ -297,7 +297,7 @@ var body: some View {
 | **Constants** | camelCase | `managementKey`, `warningThreshold` |
 | **Enum Types** | PascalCase | `AIProvider`, `AppMode`, `NavigationPage` |
 | **Enum Cases** | camelCase | `case gemini`, `case claude`, `case quotaOnly` |
-| **File Names** | Match primary type | `QuotaViewModel.swift`, `CLIProxyManager.swift` |
+| **File Names** | Match primary type | `QuotaViewModel.swift`, `YoloAPIManager.swift` |
 
 ### Import Order
 
@@ -483,7 +483,7 @@ struct SettingsScreen: View {
 }
 
 // In Services - for direct access
-final class CLIProxyManager {
+final class YoloAPIManager {
     init() {
         let savedPort = UserDefaults.standard.integer(forKey: "proxyPort")
         if savedPort > 0 && savedPort < 65536 {

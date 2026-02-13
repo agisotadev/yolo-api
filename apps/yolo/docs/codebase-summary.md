@@ -90,7 +90,7 @@ Yolo/Models/
 
 ```
 Yolo/Services/
-├── CLIProxyManager.swift        # Proxy process lifecycle
+├── YoloAPIManager.swift        # Proxy process lifecycle
 ├── ManagementAPIClient.swift    # HTTP client for proxy API
 ├── StatusBarManager.swift       # NSStatusBar management
 ├── StatusBarMenuBuilder.swift   # Native NSMenu builder (menu bar content)
@@ -174,7 +174,7 @@ Yolo/Assets.xcassets/
 
 | File | Key Class/Actor | Purpose |
 |------|-----------------|---------|
-| **CLIProxyManager.swift** | `CLIProxyManager`, `ProxyError`, `AuthCommand` | Proxy binary lifecycle, download, CLI auth commands |
+| **YoloAPIManager.swift** | `YoloAPIManager`, `ProxyError`, `AuthCommand` | Proxy binary lifecycle, download, CLI auth commands |
 | **ManagementAPIClient.swift** | `ManagementAPIClient`, `APIError` | HTTP requests to proxy management API |
 | **StatusBarManager.swift** | `StatusBarManager` | NSStatusItem management, popover handling |
 | **NotificationManager.swift** | `NotificationManager` | User notification delivery and management |
@@ -211,7 +211,7 @@ Yolo/Assets.xcassets/
 1. YoloApp.init()
    │
    ├─▶ @State viewModel = QuotaViewModel()
-   │   └─▶ CLIProxyManager.shared initialized
+   │   └─▶ YoloAPIManager.shared initialized
    │
    ├─▶ Check onboarding status
    │   └─▶ Show ModePickerView if not completed
@@ -241,7 +241,7 @@ Yolo/Assets.xcassets/
          │
          ▼
 ┌──────────────────┐       ┌────────────────────┐
-│ CLIProxyManager  │──────▶│   YoloAPI      │
+│ YoloAPIManager  │──────▶│   YoloAPI      │
 │    .start()      │       │   (Binary)         │
 └────────┬─────────┘       └────────────────────┘
          │
