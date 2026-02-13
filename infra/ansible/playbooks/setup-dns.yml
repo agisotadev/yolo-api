@@ -4,8 +4,21 @@
   gather_facts: false
   vars_files:
     - ../group_vars/all.yml
-  
+  vars:
+    dns_records:
+      - { name: "{{ source_domains.counter }}", content: "{{ root_domain }}", comment: "Counter source code routing" }
+      - { name: "{{ source_domains.yolo }}", content: "{{ root_domain }}", comment: "Yolo release distribution" }
+      - { name: "{{ runtime_domains.api }}", content: "{{ root_domain }}", comment: "YoloAPI endpoint - headscale only" }
+      - { name: "{{ runtime_domains.control }}", content: "{{ root_domain }}", comment: "Control management UI" }
+
   tasks:
+    - name: Skip when Cloudflare credentials are missing
+      ansible.builtin.debug:
+        msg: "Cloudflare DNS setup skipped: set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ZONE_ID."
+      when: >
+        (cloudflare_api_token | default('')) | length == 0 or
+        (cloudflare_zone_id | default('')) | length == 0
+
     - name: Create DNS records for subdomains
       ansible.builtin.uri:
         url: "https://api.cloudflare.com/client/v4/zones/{{ cloudflare_zone_id }}/dns_records"
@@ -16,30 +29,33 @@
         body:
           type: CNAME
           name: "{{ item.name }}"
-          content: "{{ root_domain }}"
+          content: "{{ item.content }}"
           ttl: 1
           proxied: true
         body_format: json
         status_code: [200, 400]
-      loop:
-        - { name: "counter.{{ root_domain }}", comment: "Counter source code routing" }
-        - { name: "api.{{ root_domain }}", comment: "YoloAPI endpoint - headscale only" }
-        - { name: "control.{{ root_domain }}", comment: "Control management UI" }
+      loop: "{{ dns_records }}"
+      loop_control:
+        label: "{{ item.name }}"
+      when: >
+        (cloudflare_api_token | default('')) | length > 0 and
+        (cloudflare_zone_id | default('')) | length > 0
       register: dns_results
-      changed_when: >
-        dns_results.results is defined and
-        (dns_results.results | selectattr('status', 'equalto', 200) | list | length) > 0
     
     - name: Display DNS setup results
       ansible.builtin.debug:
         msg: |
           DNS Records configured:
-          - counter.{{ root_domain }} -> {{ root_domain }} (CNAME)
-          - api.{{ root_domain }} -> {{ root_domain }} (CNAME)
-          - control.{{ root_domain }} -> {{ root_domain }} (CNAME)
+          - {{ source_domains.counter }} -> {{ root_domain }} (CNAME)
+          - {{ source_domains.yolo }} -> {{ root_domain }} (CNAME)
+          - {{ runtime_domains.api }} -> {{ root_domain }} (CNAME)
+          - {{ runtime_domains.control }} -> {{ root_domain }} (CNAME)
           
           Next steps:
-          1. Configure split DNS in headscale/tailscale so yolo.{{ root_domain }} resolves to tailnet host.
-          2. Configure tailnet-only route for yolo.{{ root_domain }} (Sparkle appcast/artifacts).
-          3. Configure Cloudflare Access rules for api.{{ root_domain }} if exposing via Cloudflare.
-          4. Set up origin server rules for control.{{ root_domain }}.
+          1. Configure split DNS in headscale/tailscale so {{ source_domains.yolo }} resolves to tailnet host.
+          2. Configure tailnet-only route for {{ source_domains.yolo }} (Sparkle appcast/artifacts).
+          3. Configure Cloudflare Access rules for {{ runtime_domains.api }} if exposing via Cloudflare.
+          4. Set up origin server rules for {{ runtime_domains.control }}.
+      when: >
+        (cloudflare_api_token | default('')) | length > 0 and
+        (cloudflare_zone_id | default('')) | length > 0
