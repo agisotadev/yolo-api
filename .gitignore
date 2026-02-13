@@ -18,3 +18,5 @@ infra/reports/
 apps/yoloapi/yoloapi
 apps/yoloapi/YoloAPI
 
+# Ansible local configuration (may contain secrets; do not commit)
+infra/ansible/group_vars/all.yml

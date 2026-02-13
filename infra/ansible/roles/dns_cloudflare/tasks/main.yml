@@ -6,8 +6,8 @@
       # Cloudflare DNS Plan
       Zone: {{ cloudflare_zone }}
 
-      - {{ source_domains.counter }} -> redirect via reverse proxy to GitLab apps/counter
-      - {{ source_domains.yolo }} -> redirect via reverse proxy to GitLab apps/yolo
+      - {{ source_domains.counter }} -> redirect via reverse proxy to GitHub apps/counter
+      - {{ source_domains.yolo }} -> redirect via reverse proxy to GitHub apps/yolo
       - {{ runtime_domains.control }} -> proxied to local control service
       - {{ runtime_domains.api }} -> proxied to yoloapi, restricted to {{ headscale_cidr }}
 
