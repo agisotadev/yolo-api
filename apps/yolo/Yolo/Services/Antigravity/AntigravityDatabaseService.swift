@@ -376,15 +376,20 @@ actor AntigravityDatabaseService {
                 
             case .unknown:
                 // Dual fallback: try both formats
-                let newFormatResult = Result {
+                var newErr: Error?
+                do {
                     try injectNewFormat(
                         accessToken: accessToken,
                         refreshToken: refreshToken,
                         expiry: expiry,
                         db: db
                     )
+                } catch {
+                    newErr = error
                 }
-                let oldFormatResult = Result {
+                
+                var oldErr: Error?
+                do {
                     try injectOldFormat(
                         accessToken: accessToken,
                         refreshToken: refreshToken,
@@ -392,9 +397,11 @@ actor AntigravityDatabaseService {
                         email: email,
                         db: db
                     )
+                } catch {
+                    oldErr = error
                 }
                 
-                if case .failure = newFormatResult, case .failure(let oldErr) = oldFormatResult {
+                if newErr != nil, let oldErr {
                     throw oldErr
                 }
             }

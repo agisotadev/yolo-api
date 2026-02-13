@@ -34,3 +34,4 @@ dist/
 
 # Local build artifacts
 libghostty.a
+!ghostty/Vendor/lib/libghostty.a
