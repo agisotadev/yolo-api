@@ -5,6 +5,11 @@
 
 import type { ScriptableContext } from 'chart.js';
 import { maskApiKey } from './format';
+import {
+  LEGACY_STORAGE_KEY_MODEL_PRICES,
+  STORAGE_KEY_MODEL_PRICES
+} from './constants';
+import { getLocalStorageItemWithLegacy } from './storageMigration';
 
 export interface KeyStatBucket {
   success: number;
@@ -64,7 +69,6 @@ export interface ApiStats {
 export type UsageTimeRange = '7h' | '24h' | '7d' | 'all';
 
 const TOKENS_PER_PRICE_UNIT = 1_000_000;
-const MODEL_PRICE_STORAGE_KEY = 'cli-proxy-model-prices-v2';
 const USAGE_TIME_RANGE_MS: Record<Exclude<UsageTimeRange, 'all'>, number> = {
   '7h': 7 * 60 * 60 * 1000,
   '24h': 24 * 60 * 60 * 1000,
@@ -640,7 +644,9 @@ export function loadModelPrices(): Record<string, ModelPrice> {
     if (typeof localStorage === 'undefined') {
       return {};
     }
-    const raw = localStorage.getItem(MODEL_PRICE_STORAGE_KEY);
+    const raw = getLocalStorageItemWithLegacy(STORAGE_KEY_MODEL_PRICES, [
+      LEGACY_STORAGE_KEY_MODEL_PRICES
+    ]);
     if (!raw) {
       return {};
     }
@@ -689,7 +695,7 @@ export function saveModelPrices(prices: Record<string, ModelPrice>): void {
     if (typeof localStorage === 'undefined') {
       return;
     }
-    localStorage.setItem(MODEL_PRICE_STORAGE_KEY, JSON.stringify(prices));
+    localStorage.setItem(STORAGE_KEY_MODEL_PRICES, JSON.stringify(prices));
   } catch {
     console.warn('保存模型价格失败');
   }

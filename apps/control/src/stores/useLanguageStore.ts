@@ -6,15 +6,22 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Language } from '@/types';
-import { LANGUAGE_ORDER, STORAGE_KEY_LANGUAGE } from '@/utils/constants';
+import {
+  LANGUAGE_ORDER,
+  LEGACY_STORAGE_KEY_LANGUAGE,
+  STORAGE_KEY_LANGUAGE
+} from '@/utils/constants';
 import i18n from '@/i18n';
 import { getInitialLanguage, isSupportedLanguage } from '@/utils/language';
+import { migrateLegacyLocalStorageKey } from '@/utils/storageMigration';
 
 interface LanguageState {
   language: Language;
   setLanguage: (language: string) => void;
   toggleLanguage: () => void;
 }
+
+migrateLegacyLocalStorageKey(STORAGE_KEY_LANGUAGE, [LEGACY_STORAGE_KEY_LANGUAGE]);
 
 export const useLanguageStore = create<LanguageState>()(
   persist(

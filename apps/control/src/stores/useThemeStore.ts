@@ -6,7 +6,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Theme } from '@/types';
-import { STORAGE_KEY_THEME } from '@/utils/constants';
+import { LEGACY_STORAGE_KEY_THEME, STORAGE_KEY_THEME } from '@/utils/constants';
+import { migrateLegacyLocalStorageKey } from '@/utils/storageMigration';
 
 type ResolvedTheme = 'light' | 'dark';
 
@@ -32,6 +33,8 @@ const applyTheme = (resolved: ResolvedTheme) => {
     document.documentElement.removeAttribute('data-theme');
   }
 };
+
+migrateLegacyLocalStorageKey(STORAGE_KEY_THEME, [LEGACY_STORAGE_KEY_THEME]);
 
 export const useThemeStore = create<ThemeState>()(
   persist(

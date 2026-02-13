@@ -35,6 +35,13 @@ import {
   filterUsageByTimeRange,
   type UsageTimeRange
 } from '@/utils/usage';
+import {
+  LEGACY_STORAGE_KEY_USAGE_CHART_LINES,
+  LEGACY_STORAGE_KEY_USAGE_TIME_RANGE,
+  STORAGE_KEY_USAGE_CHART_LINES,
+  STORAGE_KEY_USAGE_TIME_RANGE
+} from '@/utils/constants';
+import { getLocalStorageItemWithLegacy } from '@/utils/storageMigration';
 import styles from './UsagePage.module.scss';
 
 // Register Chart.js components
@@ -49,8 +56,6 @@ ChartJS.register(
   Filler
 );
 
-const CHART_LINES_STORAGE_KEY = 'cli-proxy-usage-chart-lines-v1';
-const TIME_RANGE_STORAGE_KEY = 'cli-proxy-usage-time-range-v1';
 const DEFAULT_CHART_LINES = ['all'];
 const DEFAULT_TIME_RANGE: UsageTimeRange = '24h';
 const MAX_CHART_LINES = 9;
@@ -88,7 +93,9 @@ const loadChartLines = (): string[] => {
     if (typeof localStorage === 'undefined') {
       return DEFAULT_CHART_LINES;
     }
-    const raw = localStorage.getItem(CHART_LINES_STORAGE_KEY);
+    const raw = getLocalStorageItemWithLegacy(STORAGE_KEY_USAGE_CHART_LINES, [
+      LEGACY_STORAGE_KEY_USAGE_CHART_LINES
+    ]);
     if (!raw) {
       return DEFAULT_CHART_LINES;
     }
@@ -103,7 +110,9 @@ const loadTimeRange = (): UsageTimeRange => {
     if (typeof localStorage === 'undefined') {
       return DEFAULT_TIME_RANGE;
     }
-    const raw = localStorage.getItem(TIME_RANGE_STORAGE_KEY);
+    const raw = getLocalStorageItemWithLegacy(STORAGE_KEY_USAGE_TIME_RANGE, [
+      LEGACY_STORAGE_KEY_USAGE_TIME_RANGE
+    ]);
     return isUsageTimeRange(raw) ? raw : DEFAULT_TIME_RANGE;
   } catch {
     return DEFAULT_TIME_RANGE;
@@ -167,7 +176,7 @@ export function UsagePage() {
       if (typeof localStorage === 'undefined') {
         return;
       }
-      localStorage.setItem(CHART_LINES_STORAGE_KEY, JSON.stringify(chartLines));
+      localStorage.setItem(STORAGE_KEY_USAGE_CHART_LINES, JSON.stringify(chartLines));
     } catch {
       // Ignore storage errors.
     }
@@ -178,7 +187,7 @@ export function UsagePage() {
       if (typeof localStorage === 'undefined') {
         return;
       }
-      localStorage.setItem(TIME_RANGE_STORAGE_KEY, timeRange);
+      localStorage.setItem(STORAGE_KEY_USAGE_TIME_RANGE, timeRange);
     } catch {
       // Ignore storage errors.
     }

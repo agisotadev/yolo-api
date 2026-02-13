@@ -6,11 +6,17 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { AuthState, LoginCredentials, ConnectionStatus } from '@/types';
-import { DEFAULT_API_BASE_URL, DEFAULT_API_PORT, STORAGE_KEY_AUTH } from '@/utils/constants';
+import {
+  DEFAULT_API_BASE_URL,
+  DEFAULT_API_PORT,
+  LEGACY_STORAGE_KEY_AUTH,
+  STORAGE_KEY_AUTH
+} from '@/utils/constants';
 import { secureStorage } from '@/services/storage/secureStorage';
 import { apiClient } from '@/services/api/client';
 import { useConfigStore } from './useConfigStore';
 import { detectApiBaseFromLocation, normalizeApiBase } from '@/utils/connection';
+import { migrateLegacyLocalStorageKey } from '@/utils/storageMigration';
 
 interface AuthStoreState extends AuthState {
   connectionStatus: ConnectionStatus;
@@ -31,6 +37,8 @@ const LOCAL_API_FALLBACKS = [
   normalizeApiBase(`http://127.0.0.1:${DEFAULT_API_PORT}`),
   normalizeApiBase(`http://localhost:${DEFAULT_API_PORT}`)
 ];
+
+migrateLegacyLocalStorageKey(STORAGE_KEY_AUTH, [LEGACY_STORAGE_KEY_AUTH]);
 
 export const useAuthStore = create<AuthStoreState>()(
   persist(
@@ -213,7 +221,18 @@ export const useAuthStore = create<AuthStoreState>()(
       storage: createJSONStorage(() => ({
         getItem: (name) => {
           const data = secureStorage.getItem<AuthStoreState>(name);
-          return data ? JSON.stringify(data) : null;
+          if (data) return JSON.stringify(data);
+
+          if (name === STORAGE_KEY_AUTH) {
+            const legacy = secureStorage.getItem<AuthStoreState>(LEGACY_STORAGE_KEY_AUTH);
+            if (legacy) {
+              secureStorage.setItem(STORAGE_KEY_AUTH, legacy);
+              secureStorage.removeItem(LEGACY_STORAGE_KEY_AUTH);
+              return JSON.stringify(legacy);
+            }
+          }
+
+          return null;
         },
         setItem: (name, value) => {
           secureStorage.setItem(name, JSON.parse(value));

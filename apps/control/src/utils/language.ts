@@ -1,5 +1,10 @@
 import type { Language } from '@/types';
-import { STORAGE_KEY_LANGUAGE, SUPPORTED_LANGUAGES } from '@/utils/constants';
+import {
+  LEGACY_STORAGE_KEY_LANGUAGE,
+  STORAGE_KEY_LANGUAGE,
+  SUPPORTED_LANGUAGES
+} from '@/utils/constants';
+import { getLocalStorageItemWithLegacy } from '@/utils/storageMigration';
 
 export const isSupportedLanguage = (value: string): value is Language =>
   SUPPORTED_LANGUAGES.includes(value as Language);
@@ -24,7 +29,9 @@ const getStoredLanguage = (): Language | null => {
     return null;
   }
   try {
-    const stored = localStorage.getItem(STORAGE_KEY_LANGUAGE);
+    const stored = getLocalStorageItemWithLegacy(STORAGE_KEY_LANGUAGE, [
+      LEGACY_STORAGE_KEY_LANGUAGE
+    ]);
     if (!stored) {
       return null;
     }

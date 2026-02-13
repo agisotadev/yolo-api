@@ -34,11 +34,24 @@ export const MAX_AUTH_FILES_PAGE_SIZE = 100;
 export const MAX_AUTH_FILE_SIZE = 10 * 1024 * 1024;
 
 // 本地存储键名
-export const STORAGE_KEY_AUTH = 'cli-proxy-auth';
-export const STORAGE_KEY_THEME = 'cli-proxy-theme';
-export const STORAGE_KEY_LANGUAGE = 'cli-proxy-language';
-export const STORAGE_KEY_SIDEBAR = 'cli-proxy-sidebar-collapsed';
-export const STORAGE_KEY_AUTH_FILES_PAGE_SIZE = 'cli-proxy-auth-files-page-size';
+export const STORAGE_KEY_AUTH = 'yolo-auth';
+export const STORAGE_KEY_THEME = 'yolo-theme';
+export const STORAGE_KEY_LANGUAGE = 'yolo-language';
+export const STORAGE_KEY_SIDEBAR = 'yolo-sidebar-collapsed';
+export const STORAGE_KEY_AUTH_FILES_PAGE_SIZE = 'yolo-auth-files-page-size';
+export const STORAGE_KEY_USAGE_CHART_LINES = 'yolo-usage-chart-lines-v1';
+export const STORAGE_KEY_USAGE_TIME_RANGE = 'yolo-usage-time-range-v1';
+export const STORAGE_KEY_MODEL_PRICES = 'yolo-model-prices-v2';
+
+// 兼容旧键名（自动迁移）
+export const LEGACY_STORAGE_KEY_AUTH = 'cli-proxy-auth';
+export const LEGACY_STORAGE_KEY_THEME = 'cli-proxy-theme';
+export const LEGACY_STORAGE_KEY_LANGUAGE = 'cli-proxy-language';
+export const LEGACY_STORAGE_KEY_SIDEBAR = 'cli-proxy-sidebar-collapsed';
+export const LEGACY_STORAGE_KEY_AUTH_FILES_PAGE_SIZE = 'cli-proxy-auth-files-page-size';
+export const LEGACY_STORAGE_KEY_USAGE_CHART_LINES = 'cli-proxy-usage-chart-lines-v1';
+export const LEGACY_STORAGE_KEY_USAGE_TIME_RANGE = 'cli-proxy-usage-time-range-v1';
+export const LEGACY_STORAGE_KEY_MODEL_PRICES = 'cli-proxy-model-prices-v2';
 
 // 语言配置
 export const LANGUAGE_ORDER = defineLanguageOrder(['zh-CN', 'en', 'ru'] as const);
