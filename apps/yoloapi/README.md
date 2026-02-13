@@ -46,7 +46,7 @@ This provides a browser-based OAuth flow for Kiro (AWS CodeWhisperer) authentica
 
 ```bash
 # Create deployment directory
-mkdir -p ~/cli-proxy && cd ~/cli-proxy
+mkdir -p ~/yoloapi && cd ~/yoloapi
 
 # Create docker-compose.yml
 cat > docker-compose.yml << 'EOF'
@@ -85,7 +85,7 @@ server:
 ### Update to Latest Version
 
 ```bash
-cd ~/cli-proxy
+cd ~/yoloapi
 docker compose pull && docker compose up -d
 ```
 

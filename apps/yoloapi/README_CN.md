@@ -46,7 +46,7 @@ http://your-server:8080/v0/oauth/kiro
 
 ```bash
 # 创建部署目录
-mkdir -p ~/cli-proxy && cd ~/cli-proxy
+mkdir -p ~/yoloapi && cd ~/yoloapi
 
 # 创建 docker-compose.yml
 cat > docker-compose.yml << 'EOF'
@@ -85,7 +85,7 @@ server:
 ### 更新到最新版本
 
 ```bash
-cd ~/cli-proxy
+cd ~/yoloapi
 docker compose pull && docker compose up -d
 ```
 
