@@ -5,7 +5,7 @@
 ## 安装与导入
 
 ```bash
-go get github.com/zedmd/CLIProxyAPI/v6/sdk/cliproxy
+go get github.com/zedmd/YoloAPI/v6/sdk/cliproxy
 ```
 
 ```go
@@ -14,8 +14,8 @@ import (
     "errors"
     "time"
 
-    "github.com/zedmd/CLIProxyAPI/v6/internal/config"
-    "github.com/zedmd/CLIProxyAPI/v6/sdk/cliproxy"
+    "github.com/zedmd/YoloAPI/v6/internal/config"
+    "github.com/zedmd/YoloAPI/v6/sdk/cliproxy"
 )
 ```
 

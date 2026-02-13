@@ -169,7 +169,8 @@ actor AgentConfigurationService {
                 }
             } else if trimmed.hasPrefix("model =") {
                 model = extractTOMLValue(from: trimmed)
-            } else if trimmed.contains("model_provider") && trimmed.contains("cliproxyapi") {
+            } else if trimmed.contains("model_provider") &&
+                        (trimmed.contains("yoloapi") || trimmed.contains("cliproxyapi")) {
                 isProxy = true
             }
         }
@@ -498,22 +499,26 @@ actor AgentConfigurationService {
                 let backupPath = "\(configPath).backup.\(Int(Date().timeIntervalSince1970))"
                 try content.write(toFile: backupPath, atomically: true, encoding: .utf8)
                 
-                // Remove cliproxyapi provider section
+                // Remove YoloAPI provider section (and legacy cliproxyapi section)
                 let lines = content.components(separatedBy: .newlines)
                 var newLines: [String] = []
                 var skipSection = false
                 
                 for line in lines {
-                    if line.contains("[model_providers.cliproxyapi]") {
+                    if line.contains("[model_providers.yoloapi]") || line.contains("[model_providers.cliproxyapi]") {
                         skipSection = true
                         continue
                     }
-                    if skipSection && line.hasPrefix("[") && !line.contains("cliproxyapi") {
+                    if skipSection &&
+                        line.hasPrefix("[") &&
+                        !line.contains("yoloapi") &&
+                        !line.contains("cliproxyapi") {
                         skipSection = false
                     }
                     if !skipSection {
-                        // Also update model_provider if set to cliproxyapi
-                        if line.contains("model_provider") && line.contains("cliproxyapi") {
+                        // Also update model_provider if set to yoloapi/cliproxyapi
+                        if line.contains("model_provider") &&
+                            (line.contains("yoloapi") || line.contains("cliproxyapi")) {
                             newLines.append("model_provider = \"openai\"")
                         } else {
                             newLines.append(line)
@@ -531,7 +536,7 @@ actor AgentConfigurationService {
                     authPath: nil,
                     shellConfig: nil,
                     rawConfigs: [],
-                    instructions: "Removed CLIProxyAPI configuration. Codex CLI will now use OpenAI API directly.",
+                    instructions: "Removed YoloAPI configuration. Codex CLI will now use OpenAI API directly.",
                     modelsConfigured: 0
                 )
             } catch {
@@ -546,7 +551,7 @@ actor AgentConfigurationService {
             authPath: nil,
             shellConfig: nil,
             rawConfigs: [],
-            instructions: "Remove [model_providers.cliproxyapi] section from ~/.codex/config.toml",
+            instructions: "Remove [model_providers.yoloapi] section from ~/.codex/config.toml (legacy: [model_providers.cliproxyapi])",
             modelsConfigured: 0
         )
     }
@@ -758,7 +763,7 @@ actor AgentConfigurationService {
         ]
 
         let shellExports = """
-        # CLIProxyAPI Configuration for Claude Code
+        # YoloAPI Configuration for Claude Code
         export ANTHROPIC_BASE_URL="\(baseURL)"
         export ANTHROPIC_AUTH_TOKEN="\(config.apiKey)"
         export ANTHROPIC_DEFAULT_OPUS_MODEL="\(opusModel)"
@@ -868,13 +873,13 @@ actor AgentConfigurationService {
         let authPath = "\(codexDir)/auth.json"
         
         let configTOML = """
-        # CLIProxyAPI Configuration for Codex CLI
-        model_provider = "cliproxyapi"
+        # YoloAPI Configuration for Codex CLI
+        model_provider = "yoloapi"
         model = "\(config.modelSlots[.sonnet] ?? "gpt-5-codex")"
         model_reasoning_effort = "high"
 
-        [model_providers.cliproxyapi]
-        name = "cliproxyapi"
+        [model_providers.yoloapi]
+        name = "yoloapi"
         base_url = "\(config.proxyURL)"
         wire_api = "responses"
         """
@@ -922,7 +927,7 @@ actor AgentConfigurationService {
                 configPath: configPath,
                 authPath: authPath,
                 rawConfigs: rawConfigs,
-                instructions: "Configuration files created. Codex CLI is now configured to use CLIProxyAPI.",
+                    instructions: "Configuration files created. Codex CLI is now configured to use YoloAPI.",
                 modelsConfigured: 1,
                 backupPath: backupPath
             )
@@ -947,13 +952,13 @@ actor AgentConfigurationService {
         
         if config.useOAuth {
             exports = """
-            # CLIProxyAPI Configuration for Gemini CLI (OAuth Mode)
+            # YoloAPI Configuration for Gemini CLI (OAuth Mode)
             export CODE_ASSIST_ENDPOINT="\(baseURL)"
             """
             instructions = "Gemini CLI will use your existing OAuth authentication with the proxy endpoint."
         } else {
             exports = """
-            # CLIProxyAPI Configuration for Gemini CLI (API Key Mode)
+            # YoloAPI Configuration for Gemini CLI (API Key Mode)
             export GOOGLE_GEMINI_BASE_URL="\(baseURL)"
             export GEMINI_API_KEY="\(config.apiKey)"
             """
@@ -1048,7 +1053,7 @@ actor AgentConfigurationService {
                 authPath: secretsPath,
                 shellConfig: envExports,
                 rawConfigs: rawConfigs,
-                instructions: "Configuration files created. Amp CLI is now configured to use CLIProxyAPI.",
+                    instructions: "Configuration files created. Amp CLI is now configured to use YoloAPI.",
                 modelsConfigured: 1
             )
         } else {

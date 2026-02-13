@@ -1,4 +1,4 @@
-// Package api provides the HTTP API server implementation for the CLI Proxy API.
+// Package api provides the HTTP API server implementation for the Yolo API.
 // It includes the main server struct, routing setup, middleware for CORS and authentication,
 // and integration with various AI API handlers (OpenAI, Claude, Gemini).
 // The server supports hot-reloading of clients and configuration.
@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	log "github.com/sirupsen/logrus"
 	"github.com/zedmd/yoloapi/internal/access"
 	managementHandlers "github.com/zedmd/yoloapi/internal/api/handlers/management"
 	"github.com/zedmd/yoloapi/internal/api/middleware"
@@ -37,7 +38,6 @@ import (
 	"github.com/zedmd/yoloapi/sdk/api/handlers/openai"
 	sdkAuth "github.com/zedmd/yoloapi/sdk/auth"
 	"github.com/zedmd/yoloapi/sdk/cliproxy/auth"
-	log "github.com/sirupsen/logrus"
 	"gopkg.in/yaml.v3"
 )
 
@@ -345,7 +345,7 @@ func (s *Server) setupRoutes() {
 	// Root endpoint
 	s.engine.GET("/", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{
-			"message": "CLI Proxy API Server",
+			"message": "Yolo API Server",
 			"endpoints": []string{
 				"POST /v1/chat/completions",
 				"POST /v1/completions",

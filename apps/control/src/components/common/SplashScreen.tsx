@@ -24,9 +24,9 @@ export function SplashScreen({ onFinish, fadeOut = false }: SplashScreenProps) {
   return (
     <div className={`splash-screen ${fadeOut ? 'fade-out' : ''}`}>
       <div className="splash-content">
-        <img src={INLINE_LOGO_JPEG} alt="CPAMC" className="splash-logo" />
-        <h1 className="splash-title">CLI Proxy API</h1>
-        <p className="splash-subtitle">Management Center</p>
+        <img src={INLINE_LOGO_JPEG} alt="Control" className="splash-logo" />
+        <h1 className="splash-title">Control</h1>
+        <p className="splash-subtitle">Yolo API</p>
         <div className="splash-loader">
           <div className="splash-loader-bar" />
         </div>

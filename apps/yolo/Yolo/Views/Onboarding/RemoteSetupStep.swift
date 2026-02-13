@@ -1,6 +1,6 @@
 //
 //  RemoteSetupStep.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 
 import SwiftUI

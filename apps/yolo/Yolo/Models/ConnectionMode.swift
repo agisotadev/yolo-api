@@ -1,6 +1,6 @@
 //
 //  ConnectionMode.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Remote Management support: Local vs Remote connection modes
 //
@@ -10,10 +10,10 @@ import SwiftUI
 
 // MARK: - Connection Mode
 
-/// Represents how Yolo connects to CLIProxyAPI
+/// Represents how Yolo connects to YoloAPI
 enum ConnectionMode: String, Codable, CaseIterable, Identifiable, Sendable {
     case local = "local"    // Connect to localhost proxy (default)
-    case remote = "remote"  // Connect to remote CLIProxyAPI instance
+    case remote = "remote"  // Connect to remote YoloAPI instance
     
     var id: String { rawValue }
     
@@ -27,9 +27,9 @@ enum ConnectionMode: String, Codable, CaseIterable, Identifiable, Sendable {
     var description: String {
         switch self {
         case .local:
-            return "Connect to local CLIProxyAPI on this machine"
+            return "Connect to local YoloAPI on this machine"
         case .remote:
-            return "Connect to a remote CLIProxyAPI server"
+            return "Connect to a remote YoloAPI server"
         }
     }
     
@@ -53,7 +53,7 @@ enum ConnectionMode: String, Codable, CaseIterable, Identifiable, Sendable {
             ]
         case .remote:
             return [
-                "Connect to remote CLIProxyAPI",
+                "Connect to remote YoloAPI",
                 "View and manage accounts",
                 "Track quota usage",
                 "OAuth for web-based providers",
@@ -86,9 +86,9 @@ enum ConnectionMode: String, Codable, CaseIterable, Identifiable, Sendable {
 
 // MARK: - Remote Connection Config
 
-/// Configuration for connecting to a remote CLIProxyAPI instance
+/// Configuration for connecting to a remote YoloAPI instance
 struct RemoteConnectionConfig: Codable, Equatable, Sendable {
-    /// The base URL of the remote CLIProxyAPI management endpoint
+    /// The base URL of the remote YoloAPI management endpoint
     /// Example: "https://proxy.example.com:8317/v0/management"
     var endpointURL: String
     
@@ -231,7 +231,7 @@ enum RemoteURLValidator {
             return .missingHost
         }
         
-        // Note: localhost is now allowed for users running their own CLIProxyAPI
+        // Note: localhost is now allowed for users running their own YoloAPI
         // (e.g., installed via Homebrew) without using the bundled binary
         
         return .valid
@@ -249,7 +249,7 @@ enum RemoteURLValidator {
 
 // MARK: - Connection Status
 
-/// Status of the connection to CLIProxyAPI (local or remote)
+/// Status of the connection to YoloAPI (local or remote)
 enum ConnectionStatus: Equatable, Sendable {
     case disconnected
     case connecting

@@ -36,7 +36,7 @@ final class UnifiedProviderCatalogModel: ObservableObject {
     registryProviders = providers
     AppLogger.shared.info("Loaded \(providers.count) providers from registry", source: "ProviderCatalog")
 
-    // All providers now use Auto-Proxy mode through CLIProxyAPI
+    // All providers now use Auto-Proxy mode through YoloAPI
     // No separate rerouteBuiltIn/reroute3P switches - providers are enabled/disabled via the Providers list
     // OAuth is enabled at account level (oauthAccountsEnabled), not provider level
     let oauthAccountsEnabledSet = preferences.oauthAccountsEnabled
@@ -50,7 +50,7 @@ final class UnifiedProviderCatalogModel: ObservableObject {
     // This allows auto-proxy mode to show available models for selection
     if proxyRunning {
       localModels = await CLIProxyService.shared.fetchLocalModels(forceRefresh: forceRefresh)
-      AppLogger.shared.info("Fetched \(localModels.count) models from CLIProxyAPI", source: "ProviderCatalog")
+      AppLogger.shared.info("Fetched \(localModels.count) models from YoloAPI", source: "ProviderCatalog")
     } else {
       AppLogger.shared.warning("Skipping local model fetch: CLIProxy not running", source: "ProviderCatalog")
     }
@@ -156,8 +156,8 @@ final class UnifiedProviderCatalogModel: ObservableObject {
         let hint = availabilityHintForAPIKey(proxyRunning: proxyRunning)
         kinds[id] = .apiKey
         if proxyRunning && isEnabled {
-          // Try multiple label variations to match models from CLIProxyAPI
-          // CLIProxyAPI uses provider.name ?? provider.id as the name in config.yaml
+          // Try multiple label variations to match models from YoloAPI
+          // YoloAPI uses provider.name ?? provider.id as the name in config.yaml
           let providerName = provider.name ?? provider.id
           let displayName = UnifiedProviderID.providerDisplayName(provider)
 
@@ -189,8 +189,8 @@ final class UnifiedProviderCatalogModel: ObservableObject {
           }
           nextModels[id] = sortModels(Array(Set(models)))
         } else {
-          // Provider is enabled but CLIProxyAPI not running or no models returned
-          // Do not fallback to catalog - only show models actually available via CLIProxyAPI
+          // Provider is enabled but YoloAPI not running or no models returned
+          // Do not fallback to catalog - only show models actually available via YoloAPI
           nextModels[id] = []
         }
         if !available, let hint { availability[id] = hint }
@@ -208,7 +208,7 @@ final class UnifiedProviderCatalogModel: ObservableObject {
       )
     }
 
-    // Add auto-proxy models: all models from CLI Proxy API
+    // Add auto-proxy models: all models from Yolo API
     // For auto-proxy mode, show all available models regardless of reroute/enabled settings
     // This allows users to see and select models even if they haven't configured reroute yet
     if proxyRunning {
@@ -372,7 +372,7 @@ final class UnifiedProviderCatalogModel: ObservableObject {
       }
       return apiId
     case .autoProxy:
-      return "Auto-Proxy (CliProxyAPI)"
+      return "Auto-Proxy (YoloAPI)"
     default:
       return nil
     }
@@ -411,7 +411,7 @@ final class UnifiedProviderCatalogModel: ObservableObject {
       builtIn[UnifiedProviderID.oauth(provider)] = []
     }
 
-    AppLogger.shared.info("Mapping \(models.count) models from CLIProxyAPI", source: "ProviderCatalog")
+    AppLogger.shared.info("Mapping \(models.count) models from YoloAPI", source: "ProviderCatalog")
     var skippedModels: [(id: String, reason: String)] = []
 
     for model in models {
@@ -469,7 +469,7 @@ final class UnifiedProviderCatalogModel: ObservableObject {
         modelToProvider[model.id] = matchedId
       } else {
         // If provider not found in registry, create a virtual provider ID using the label
-        // This handles cases where users configure openai-compatibility providers directly in CLIProxyAPI
+        // This handles cases where users configure openai-compatibility providers directly in YoloAPI
         let virtualProviderId = UnifiedProviderID.api(label)
         modelToProvider[model.id] = virtualProviderId
       }
@@ -538,7 +538,7 @@ final class UnifiedProviderCatalogModel: ObservableObject {
     }
 
     // Priority 2: Fall back to metadata fields (provider > source > owned_by)
-    // CLIProxyAPI returns models with source field containing the provider name from config.yaml
+    // YoloAPI returns models with source field containing the provider name from config.yaml
     let hint = model.provider ?? model.source ?? model.owned_by
     let trimmed = hint?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     return trimmed.isEmpty ? nil : trimmed
@@ -559,7 +559,7 @@ final class UnifiedProviderCatalogModel: ObservableObject {
     providerName: String
   ) -> String? {
     if !proxyRunning {
-      return "CLI Proxy API isn't running. Start it in Providers → CLI Proxy API."
+      return "Yolo API isn't running. Start it in Providers → Yolo API."
     }
     if !oauthEnabled {
       return "Enable this provider in Providers to use this option."
@@ -572,7 +572,7 @@ final class UnifiedProviderCatalogModel: ObservableObject {
 
   private func availabilityHintForAPIKey(proxyRunning: Bool) -> String? {
     if !proxyRunning {
-      return "CLI Proxy API isn't running. Start it in Providers → CLI Proxy API."
+      return "Yolo API isn't running. Start it in Providers → Yolo API."
     }
     return nil
   }

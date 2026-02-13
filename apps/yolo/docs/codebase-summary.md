@@ -61,7 +61,7 @@
 
 | Binary | Source | Purpose |
 |--------|--------|---------|
-| **CLIProxyAPI** | GitHub (auto-downloaded) | Local proxy server |
+| **YoloAPI** | GitHub (auto-downloaded) | Local proxy server |
 
 ---
 
@@ -241,7 +241,7 @@ Yolo/Assets.xcassets/
          │
          ▼
 ┌──────────────────┐       ┌────────────────────┐
-│ CLIProxyManager  │──────▶│   CLIProxyAPI      │
+│ CLIProxyManager  │──────▶│   YoloAPI      │
 │    .start()      │       │   (Binary)         │
 └────────┬─────────┘       └────────────────────┘
          │
@@ -394,14 +394,14 @@ Yolo/Assets.xcassets/
 
 ```
 ~/Library/Application Support/Yolo/
-├── CLIProxyAPI          # Downloaded proxy binary
+├── YoloAPI          # Downloaded proxy binary
 └── config.yaml          # Proxy configuration
 ```
 
 ### Auth Files Directory
 
 ```
-~/.cli-proxy-api/
+~/.yoloapi/
 ├── gemini-cli-*.json    # Gemini auth files
 ├── claude-*.json        # Claude auth files
 ├── codex-*.json         # Codex auth files

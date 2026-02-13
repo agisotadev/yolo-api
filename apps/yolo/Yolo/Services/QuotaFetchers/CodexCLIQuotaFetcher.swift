@@ -1,6 +1,6 @@
 //
 //  CodexCLIQuotaFetcher.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Fetches quota from Codex CLI by reading ~/.codex/auth.json and calling ChatGPT usage API
 //  Used in Quota-Only mode for direct quota tracking without proxy

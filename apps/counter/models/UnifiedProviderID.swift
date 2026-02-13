@@ -5,7 +5,7 @@ enum UnifiedProviderID {
   static let apiPrefix = "api:"
   static let legacyReroutePrefix = "local-reroute:"
 
-  /// Special provider ID for "Auto (CLI Proxy API)" mode in simple picker
+  /// Special provider ID for "Auto (Yolo API)" mode in simple picker
   static let autoProxyId = "__auto_cli_proxy__"
 
   enum Parsed: Equatable {

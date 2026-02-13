@@ -166,7 +166,7 @@ func DoKiroAWSAuthCodeLogin(cfg *config.Config, options *LoginOptions) {
 
 // DoKiroImport imports Kiro token from Kiro IDE's token file.
 // This is useful for users who have already logged in via Kiro IDE
-// and want to use the same credentials in CLI Proxy API.
+// and want to use the same credentials in Yolo API.
 //
 // Parameters:
 //   - cfg: The application configuration

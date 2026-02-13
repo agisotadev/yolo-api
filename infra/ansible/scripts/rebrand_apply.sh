@@ -12,7 +12,7 @@ apply_replacements() {
     s/CLIProxyAPI Plus/YoloAPI/g;
     s/CLIProxyAPIPlus/YoloAPI/g;
     s/cli-proxy-api-plus/yoloapi/g;
-    s/CLI Proxy API Management Center/Control/g;
+    s/Yolo API Management Center/Control/g;
     s/Cli-Proxy-API-Management-Center/control/g;
     s/github\.com\/loocor\/codmate/counter.zed.md/g;
     s/github\.com\/nguyenphutrong\/quotio/yolo.zed.md/g;

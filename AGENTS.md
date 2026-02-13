@@ -6,9 +6,9 @@ This is the unified monorepo for the zed.md project, containing multiple applica
 ```
 .
 ├── apps/                   # Application source code
-│   ├── yoloapi/           # Go-based API proxy server (CLIProxyAPI Plus)
+│   ├── yoloapi/           # Go-based API proxy server (YoloAPI Plus)
 │   ├── control/           # React web UI for API management
-│   ├── yolo/              # macOS menu bar app for CLIProxyAPI
+│   ├── yolo/              # macOS menu bar app for YoloAPI
 │   └── counter/           # macOS desktop app for AI session management
 ├── infra/                 # Infrastructure and deployment
 │   ├── ansible/           # Ansible automation playbooks
@@ -26,7 +26,7 @@ A Go-based API proxy server that provides unified access to multiple AI provider
 
 **Technology Stack:**
 - **Language:** Go 1.24
-- **Module:** `github.com/router-for-me/CLIProxyAPI/v6`
+- **Module:** `github.com/router-for-me/YoloAPI/v6`
 - **Key Dependencies:**
   - `gin-gonic/gin` - HTTP web framework
   - `gorilla/websocket` - WebSocket support
@@ -50,7 +50,7 @@ docker compose up -d
 
 **Configuration:**
 - Main config: `config.yaml` (see `config.example.yaml` for reference)
-- Auth files: `~/.cli-proxy-api/`
+- Auth files: `~/.yoloapi/`
 - Supports multiple provider configurations (Gemini, Codex, Claude, Kiro, etc.)
 
 **Key Features:**
@@ -64,7 +64,7 @@ docker compose up -d
 
 ### 2. Control (`apps/control/`)
 
-A React + TypeScript single-page web UI for managing and troubleshooting the CLIProxyAPI via its Management API.
+A React + TypeScript single-page web UI for managing and troubleshooting the YoloAPI via its Management API.
 
 **Technology Stack:**
 - **Framework:** React 19.2, TypeScript 5.9
@@ -97,7 +97,7 @@ npm run type-check   # TypeScript check
 
 ### 3. Yolo (`apps/yolo/`)
 
-A native macOS menu bar application (SwiftUI) for managing CLIProxyAPI - provides multi-provider OAuth, quota tracking, and CLI tool configuration.
+A native macOS menu bar application (SwiftUI) for managing YoloAPI - provides multi-provider OAuth, quota tracking, and CLI tool configuration.
 
 **Technology Stack:**
 - **Language:** Swift 6
@@ -270,7 +270,7 @@ The Control web UI is bundled with YoloAPI and served at `/management.html`.
 ## Security Considerations
 
 1. **API Keys:** Store in environment variables or config files outside version control
-2. **OAuth Tokens:** Stored in `~/.cli-proxy-api/` or platform-specific keychains
+2. **OAuth Tokens:** Stored in `~/.yoloapi/` or platform-specific keychains
 3. **Management API:** Protected by secret key; enable remote access only when necessary
 4. **Docker:** Use non-root user in production containers
 5. **macOS Apps:** Sandboxing varies by build (Counter has sandboxed and non-sandboxed builds)
@@ -281,7 +281,7 @@ The Control web UI is bundled with YoloAPI and served at `/management.html`.
 
 ### YoloAPI
 - Config: `./config.yaml` (or mounted path in Docker)
-- Auth files: `~/.cli-proxy-api/` (or `/root/.cli-proxy-api` in Docker)
+- Auth files: `~/.yoloapi/` (or `/root/.yoloapi` in Docker)
 - Logs: `./logs/` (when `logging-to-file: true`)
 
 ### Counter

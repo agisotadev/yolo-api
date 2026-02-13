@@ -36,11 +36,6 @@ struct ProvidersSettingsView: View {
                                 proxyCapabilitiesSection
                             }
                         }
-                        Tab("Advanced", systemImage: "gearshape.2") {
-                            SettingsTabContent {
-                                cliProxyAdvancedSection
-                            }
-                        }
                     }
                 } else {
                     TabView {
@@ -52,10 +47,6 @@ struct ProvidersSettingsView: View {
                             proxyCapabilitiesSection
                         }
                         .tabItem { Label("ReRoute", systemImage: "arrow.triangle.2.circlepath") }
-                        SettingsTabContent {
-                            cliProxyAdvancedSection
-                        }
-                        .tabItem { Label("Advanced", systemImage: "gearshape.2") }
                     }
                 }
             }
@@ -146,7 +137,7 @@ struct ProvidersSettingsView: View {
         } message: {
             Text(
                 """
-                Adding OAuth providers requires separate authorization through CLIProxyAPI, which is isolated from Counter's main CLI authorization.
+                Adding OAuth providers requires separate authorization through YoloAPI, which is isolated from Counter's main CLI authorization.
 
                 ⚠️ **Potential Risks:**
                 • Account suspension or termination by the provider
@@ -505,9 +496,9 @@ struct ProvidersSettingsView: View {
 
     private var proxyCapabilitiesSection: some View {
         VStack(alignment: .leading, spacing: 20) {
-            // 1. CLI Proxy API Status
+            // 1. Yolo API Status
             VStack(alignment: .leading, spacing: 10) {
-                Text("CLI Proxy API").font(.headline).fontWeight(.semibold)
+                Text("Yolo API").font(.headline).fontWeight(.semibold)
                 settingsCard {
                     Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 12) {
                         GridRow {
@@ -519,7 +510,7 @@ struct ProvidersSettingsView: View {
                                         .font(.subheadline).fontWeight(.medium)
                                 }
                                 Text(
-                                    "All providers are routed through CLI Proxy API when enabled in the Providers list above."
+                                    "All providers are routed through Yolo API when enabled in the Providers list above."
                                 )
                                 .font(.caption).foregroundColor(.secondary)
                                 .padding(.leading, 22)
@@ -553,7 +544,7 @@ struct ProvidersSettingsView: View {
                                     Text("Port")
                                         .font(.subheadline).fontWeight(.medium)
                                 }
-                                Text("Server port number for CLI Proxy API")
+                                Text("Server port number for Yolo API")
                                     .font(.caption).foregroundColor(.secondary)
                                     .padding(.leading, 22)
                             }
@@ -687,17 +678,17 @@ struct ProvidersSettingsView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Label("GitHub Repository", systemImage: "square.stack.3d.up")
                                     .font(.subheadline).fontWeight(.medium)
-                                Text("CLIProxyAPI source code repository")
+                                Text("YoloAPI source code repository")
                                     .font(.caption).foregroundColor(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             HStack(spacing: 6) {
                                 Link(
                                     destination: URL(
-                                        string: "https://github.com/zedmd/CLIProxyAPI")!
+                                        string: "https://yolo.zed.md")!
                                 ) {
                                     HStack(spacing: 6) {
-                                        Text("https://github.com/zedmd/CLIProxyAPI")
+                                        Text("https://yolo.zed.md")
                                             .font(.system(.caption, design: .monospaced))
                                             .foregroundColor(.secondary)
                                         Image(systemName: "arrow.up.right.square")
@@ -716,14 +707,14 @@ struct ProvidersSettingsView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Label("Documentation", systemImage: "book")
                                     .font(.subheadline).fontWeight(.medium)
-                                Text("CLIProxyAPI official documentation")
+                                Text("YoloAPI official documentation")
                                     .font(.caption).foregroundColor(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             HStack(spacing: 6) {
-                                Link(destination: URL(string: "https://help.router-for.me/")!) {
+                                Link(destination: URL(string: "https://control.zed.md")!) {
                                     HStack(spacing: 6) {
-                                        Text("https://help.router-for.me/")
+                                        Text("https://control.zed.md")
                                             .font(.system(.caption, design: .monospaced))
                                             .foregroundColor(.secondary)
                                         Image(systemName: "arrow.up.right.square")
@@ -734,133 +725,6 @@ struct ProvidersSettingsView: View {
                                 }
                             }
                             .frame(maxWidth: .infinity, alignment: .trailing)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private var cliProxyAdvancedSection: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            // CLI Proxy API Installation & Diagnostics
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Advanced").font(.headline).fontWeight(.semibold)
-                settingsCard {
-                    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 12) {
-                        // Conflict warning (only show if there's a conflict)
-                        if let warning = proxyService.conflictWarning {
-                            GridRow {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "exclamationmark.triangle.fill")
-                                        .foregroundColor(.orange)
-                                    Text(warning)
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
-                                .gridCellColumns(3)
-                            }
-
-                            gridDivider
-                        }
-
-                        GridRow {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Label("Binary Location", systemImage: "app.badge")
-                                    .font(.subheadline).fontWeight(.medium)
-                                Text("CLIProxyAPI binary executable path")
-                                    .font(.caption).foregroundColor(.secondary)
-                            }
-                            Text(proxyService.binaryFilePath)
-                                .font(.system(.caption, design: .monospaced))
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                                .onTapGesture(count: 2) {
-                                    revealCLIProxyBinaryInFinder()
-                                }
-                                .help("Double-click to reveal in Finder")
-                            HStack(spacing: 8) {
-                                if proxyService.isInstalling {
-                                    ProgressView()
-                                        .scaleEffect(0.6)
-                                        .frame(width: 14, height: 14)
-                                    Text("Installing")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                } else {
-                                    Button(cliProxyActionButtonTitle) {
-                                        Task {
-                                            if proxyService.binarySource == .homebrew {
-                                                try? await proxyService.brewUpgrade()
-                                            } else {
-                                                try? await proxyService.install()
-                                            }
-                                        }
-                                    }
-                                    .buttonStyle(.borderedProminent)
-                                    .tint(cliProxyActionButtonColor)
-                                }
-                            }
-                            .frame(width: 90, alignment: .trailing)
-                            .disabled(proxyService.isInstalling)
-                        }
-
-                        gridDivider
-
-                        GridRow {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Label("Config File", systemImage: "doc.text")
-                                    .font(.subheadline).fontWeight(.medium)
-                                Text("CLIProxyAPI configuration file")
-                                    .font(.caption).foregroundColor(.secondary)
-                            }
-                            Text(cliProxyConfigFilePath)
-                                .font(.system(.caption, design: .monospaced))
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                            Button("Reveal") { revealCLIProxyConfigInFinder() }
-                                .buttonStyle(.bordered)
-                                .frame(width: 90, alignment: .trailing)
-                        }
-
-                        gridDivider
-
-                        GridRow {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Label("Auth Directory", systemImage: "folder")
-                                    .font(.subheadline).fontWeight(.medium)
-                                Text("OAuth credential storage")
-                                    .font(.caption).foregroundColor(.secondary)
-                            }
-                            Text(cliProxyAuthDirPath)
-                                .font(.system(.caption, design: .monospaced))
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                            Button("Reveal") { revealCLIProxyAuthDirInFinder() }
-                                .buttonStyle(.bordered)
-                                .frame(width: 90, alignment: .trailing)
-                        }
-
-                        gridDivider
-
-                        GridRow {
-                            VStack(alignment: .leading, spacing: 0) {
-                                Label("Logs", systemImage: "doc.plaintext")
-                                    .font(.subheadline).fontWeight(.medium)
-                                Text("CLIProxyAPI log files directory")
-                                    .font(.caption).foregroundColor(.secondary)
-                            }
-                            Text(cliProxyLogsPath)
-                                .font(.system(.caption, design: .monospaced))
-                                .lineLimit(1)
-                                .truncationMode(.middle)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                            Button("Reveal") { revealCLIProxyLogsInFinder() }
-                                .buttonStyle(.bordered)
-                                .frame(width: 90, alignment: .trailing)
                         }
                     }
                 }
@@ -1053,114 +917,6 @@ struct ProvidersSettingsView: View {
         pasteboard.setString(text, forType: .string)
     }
 
-    // MARK: - CLI Proxy API Path Helpers
-    private var cliProxyConfigFilePath: String {
-        let appSupport = FileManager.default.urls(
-            for: .applicationSupportDirectory, in: .userDomainMask
-        ).first!
-        let configPath = appSupport.appendingPathComponent("Counter/config.yaml")
-        return configPath.path
-    }
-
-    private var cliProxyAuthDirPath: String {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        return home.appendingPathComponent(".counter/auth").path
-    }
-
-    private var cliProxyLogsPath: String {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        return home.appendingPathComponent(".counter/auth/logs").path
-    }
-
-    private var cliProxyBinarySourceDescription: String {
-        switch proxyService.binarySource {
-        case .none:
-            return "No binary detected"
-        case .homebrew:
-            return "Homebrew installation (managed via brew services)"
-        case .counter:
-            return "Counter built-in installation"
-        case .other:
-            return "Other installation (potential conflicts)"
-        }
-    }
-
-    private var cliProxyBinarySourceLabel: String {
-        switch proxyService.binarySource {
-        case .none:
-            return "Not Detected"
-        case .homebrew:
-            return "Homebrew"
-        case .counter:
-            return "Counter"
-        case .other:
-            return "Other"
-        }
-    }
-
-    private var cliProxyBinarySourceColor: Color {
-        switch proxyService.binarySource {
-        case .none:
-            return .secondary
-        case .homebrew:
-            return .green
-        case .counter:
-            return .blue
-        case .other:
-            return .orange
-        }
-    }
-
-    private var cliProxyActionButtonTitle: String {
-        switch proxyService.binarySource {
-        case .none:
-            return "Install"
-        case .homebrew:
-            return proxyService.isBinaryInstalled ? "Upgrade" : "Install"
-        case .counter:
-            return proxyService.isBinaryInstalled ? "Reinstall" : "Install"
-        case .other:
-            return proxyService.isBinaryInstalled ? "Reinstall" : "Install"
-        }
-    }
-
-    private var cliProxyActionButtonColor: Color {
-        switch proxyService.binarySource {
-        case .none:
-            return .blue
-        case .homebrew:
-            return .green
-        case .counter:
-            return proxyService.isBinaryInstalled ? .red : .blue
-        case .other:
-            return proxyService.isBinaryInstalled ? .red : .blue
-        }
-    }
-
-    private func revealCLIProxyConfigInFinder() {
-        let url = URL(fileURLWithPath: cliProxyConfigFilePath)
-        NSWorkspace.shared.selectFile(
-            url.path, inFileViewerRootedAtPath: url.deletingLastPathComponent().path)
-    }
-
-    private func revealCLIProxyAuthDirInFinder() {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let authPath = home.appendingPathComponent(".counter/auth")
-        NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: authPath.path)
-    }
-
-    private func revealCLIProxyLogsInFinder() {
-        let home = FileManager.default.homeDirectoryForCurrentUser
-        let logsPath = home.appendingPathComponent(".counter/auth/logs")
-        NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: logsPath.path)
-    }
-
-    private func revealCLIProxyBinaryInFinder() {
-        let url = URL(fileURLWithPath: proxyService.binaryFilePath)
-        NSWorkspace.shared.selectFile(
-            url.path, inFileViewerRootedAtPath: url.deletingLastPathComponent().path)
-    }
-
     // MARK: - Helper Views
 
     @ViewBuilder
@@ -1256,9 +1012,9 @@ struct ProvidersSettingsView: View {
                 }
                 preferences.oauthAccountsEnabled = enabled
 
-                // Note: CLI Proxy API's Management API does not provide an endpoint to enable/disable auth files
+                // Note: Yolo API's Management API does not provide an endpoint to enable/disable auth files
                 // The enabled/disabled state is managed locally via oauthAccountsEnabled setting
-                // CLIProxyAPI will load all auth files, and Counter filters which ones to use based on local settings
+                // YoloAPI will load all auth files, and Counter filters which ones to use based on local settings
             }
         )
     }
@@ -1275,7 +1031,7 @@ struct ProvidersSettingsView: View {
                 }
                 preferences.apiKeyProvidersEnabled = enabled
 
-                // Sync third-party providers to CLIProxyAPI config
+                // Sync third-party providers to YoloAPI config
                 // Only enabled providers will be written to config.yaml
                 Task {
                     await CLIProxyService.shared.syncThirdPartyProviders(
@@ -1812,7 +1568,7 @@ private struct OAuthProviderInfoSheet: View {
 
                 // Models Section
                 if models.isEmpty {
-                    Text("No models detected yet. Make sure CLI Proxy API is running.")
+                    Text("No models detected yet. Make sure Yolo API is running.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
@@ -2018,7 +1774,7 @@ private struct OAuthProviderInfoSheet: View {
     }
 
     private func fetchPlanTypeFromAPI(account: CLIProxyService.OAuthAccount, email: String?) async {
-        // Use CLI Proxy API management endpoint to fetch account info
+        // Use Yolo API management endpoint to fetch account info
         guard let authFileInfo = await proxyService.fetchAuthFileInfo(for: account.filename) else {
             await MainActor.run {
                 accountInfo = AccountInfo(

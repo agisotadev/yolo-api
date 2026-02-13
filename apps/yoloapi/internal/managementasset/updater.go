@@ -17,18 +17,18 @@ import (
 	"sync/atomic"
 	"time"
 
+	log "github.com/sirupsen/logrus"
 	"github.com/zedmd/yoloapi/internal/config"
 	"github.com/zedmd/yoloapi/internal/util"
 	sdkconfig "github.com/zedmd/yoloapi/sdk/config"
-	log "github.com/sirupsen/logrus"
 	"golang.org/x/sync/singleflight"
 )
 
 const (
-	defaultManagementReleaseURL  = "https://api.github.com/repos/zedmd/control/releases/latest"
-	defaultManagementFallbackURL = "https://cpamc.router-for.me/"
+	defaultManagementReleaseURL  = "https://api.github.com/repos/yolorollo/yolo-api/releases/latest"
+	defaultManagementFallbackURL = "https://control.zed.md/"
 	managementAssetName          = "management.html"
-	httpUserAgent                = "CLIProxyAPI-management-updater"
+	httpUserAgent                = "YoloAPI-management-updater"
 	managementSyncMinInterval    = 30 * time.Second
 	updateCheckInterval          = 3 * time.Hour
 )

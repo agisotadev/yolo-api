@@ -1,6 +1,6 @@
 //
 //  CustomProviderModels.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Models for custom AI providers (OpenAI-compatible, Claude, Gemini, Codex compatibility modes)
 //
@@ -10,7 +10,7 @@ import SwiftUI
 
 // MARK: - Custom Provider Type
 
-/// Types of compatibility providers supported by CLIProxyAPI
+/// Types of compatibility providers supported by YoloAPI
 enum CustomProviderType: String, CaseIterable, Codable, Identifiable, Sendable {
     case openaiCompatibility = "openai-compatibility"
     case claudeCompatibility = "claude-api-key"

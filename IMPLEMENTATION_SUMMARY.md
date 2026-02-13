@@ -6,7 +6,7 @@
 - [x] Imported 4 upstream repos into unified monorepo
   - `apps/counter` (from loocor/codmate)
   - `apps/yolo` (from nguyenphutrong/quotio)
-  - `apps/yoloapi` (from router-for-me/CLIProxyAPIPlus)
+  - `apps/yoloapi` (from router-for-me/YoloAPI)
   - `apps/control` (from router-for-me/Cli-Proxy-API-Management-Center)
 - [x] Preserved git history via subtree imports
 - [x] Created `infra/ansible` automation structure
@@ -14,8 +14,8 @@
 ### 2. Complete Rebranding
 - [x] **CodMate → Counter**: All references updated
 - [x] **Quotio → Yolo**: All references updated
-- [x] **CLIProxyAPIPlus → YoloAPI**: All references updated
-- [x] **CLIProxyAPI → YoloAPI**: All references updated
+- [x] **YoloAPI → YoloAPI**: All references updated
+- [x] **YoloAPI → YoloAPI**: All references updated
 - [x] **Cli-Proxy-API-Management-Center → Control**: All references updated
 - [x] GitHub URLs replaced with zed.md domains
 - [x] Legacy branding hits: 2293 → 0

@@ -19,7 +19,7 @@ UI Rules (macOS specific)
 - Notifications is a top-level Settings page between Terminal and Providers; sections are Common, Codex, Claude Code, and Gemini CLI. Common toggles commit message, title/comment, and copy New/Resume command notifications.
 - Providers has been separated from the Codex tab into a top-level Settings page: Settings › Providers manages API key providers, OAuth providers, and Codex/Claude bindings; Settings › Codex only retains Runtime/Privacy/Raw Config (notifications live in Settings › Notifications).
   - OAuth providers (Codex/Claude/Gemini/Antigravity/Qwen) are added from the Providers “Add” menu and appear under an OAuth list section with login status and info actions.
-  - CLI Proxy API status, reroute, and public access live under Providers as shared capabilities; deep diagnostics and installation details live under Settings › Advanced › CLI Proxy API.
+  - Yolo API status, reroute, and public access live under Providers as shared capabilities; deep diagnostics and installation details live under Settings › Advanced › Yolo API.
   - Built-in providers are auto-loaded from an app-bundled `payload/providers.json` (managedByCounter=true). This avoids hardcoding and lets users simply provide API keys; base URLs/models come pre-filled. The list merges bundled entries with `~/.counter/providers.json` (user overrides win).
   - Schema note: use a single provider-level `envKey` (preferred) for both Codex and Claude Code connectors. Connector-level `envKey` remains tolerated for backward compatibility but is considered deprecated and will be ignored at save time to avoid duplication.
 - Extensions page (aligned with Providers style):
@@ -105,7 +105,7 @@ CLI Integration (codex)
 Codex Settings
 - Settings › Codex only manages Codex CLI runtime-related configuration (Model & Reasoning, Sandbox & Approvals, Notifications, Privacy, Raw Config).
 - Providers page is independent: Settings › Providers (cross-application shared, for Codex and Claude Code selection/configuration, including OAuth).
-- Provider selection uses the unified provider picker (same list as Git Review), backed by CLI Proxy API when chosen; Auto keeps CLI defaults.
+- Provider selection uses the unified provider picker (same list as Git Review), backed by Yolo API when chosen; Auto keeps CLI defaults.
 - Provider tab includes a separate Model List setting under Active Provider with an editor to add/remove model IDs per provider (empty = default list).
 - Notifications: TUI notifications toggle; system notifications bridge via the bundled Swift `counter-notify` helper (installed to `~/Library/Application Support/Counter/bin/`).
 - Privacy: expose `shell_environment_policy`, reasoning visibility, OTEL exporter; do not surface history persistence in phase 1.
@@ -113,7 +113,7 @@ Codex Settings
 
 Claude Settings
 - Settings › Claude splits into Provider, Runtime, Notifications, and Raw Config tabs.
-- Provider selection uses the unified provider picker (same list as Git Review), backed by CLI Proxy API when chosen; Auto keeps CLI defaults.
+- Provider selection uses the unified provider picker (same list as Git Review), backed by Yolo API when chosen; Auto keeps CLI defaults.
 - Provider tab includes a Model List setting with Default/Opus/Sonnet/Haiku mappings (edited via the mapping sheet); mappings write to Claude env keys in `~/.claude/settings.json`.
 - Notifications tab mirrors Codex UX: single toggle to install/remove macOS notification hooks, health indicator, and self-test button.
 - Hooks write to `~/.claude/settings.json` under `hooks.Notification` and `hooks.Stop`, pointing to `/usr/bin/open -g "counter://notify?source=claude&event=…&title64=…&body64=…"`.
@@ -156,11 +156,11 @@ File/Folder Layout
 - docs/               – design notes and investigation docs
 
 Advanced Page
-- Settings › Advanced (between MCP Server and About) uses a TabView with Path, CLI Proxy API, and Dialectics tabs.
+- Settings › Advanced (between MCP Server and About) uses a TabView with Path, Yolo API, and Dialectics tabs.
 - Path tab:
   - File paths (Projects/Notes) and CLI command path overrides (codex/claude/gemini)
   - CLI environment snapshot (auto-detected paths + PATH)
-- CLI Proxy API tab:
+- Yolo API tab:
   - Binary location + install/reinstall
   - Config/Auth/Logs paths (reveal in Finder)
 - Dialectics tab aggregates diagnostics:

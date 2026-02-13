@@ -73,6 +73,24 @@ func NewOAuthWebHandler(cfg *config.Config) *OAuthWebHandler {
 	}
 }
 
+func resolveDefaultAuthDir() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+
+	preferred := filepath.Join(home, ".yoloapi")
+	legacy := filepath.Join(home, ".cli-proxy-api")
+
+	if _, err := os.Stat(preferred); err == nil {
+		return preferred, nil
+	}
+	if _, err := os.Stat(legacy); err == nil {
+		return legacy, nil
+	}
+	return preferred, nil
+}
+
 func (h *OAuthWebHandler) SetTokenCallback(callback func(*KiroTokenData)) {
 	h.onTokenObtained = callback
 }
@@ -424,12 +442,12 @@ func (h *OAuthWebHandler) saveTokenToFile(tokenData *KiroTokenData) {
 
 	// Fall back to default location
 	if authDir == "" {
-		home, err := os.UserHomeDir()
+		resolved, err := resolveDefaultAuthDir()
 		if err != nil {
-			log.Errorf("OAuth Web: failed to get home directory: %v", err)
+			log.Errorf("OAuth Web: failed to resolve default auth directory: %v", err)
 			return
 		}
-		authDir = filepath.Join(home, ".cli-proxy-api")
+		authDir = resolved
 	}
 
 	// Create directory if not exists
@@ -829,15 +847,15 @@ func (h *OAuthWebHandler) handleManualRefresh(c *gin.Context) {
 	}
 
 	if authDir == "" {
-		home, err := os.UserHomeDir()
+		resolved, err := resolveDefaultAuthDir()
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{
 				"success": false,
-				"error":   "Failed to get home directory",
+				"error":   "Failed to resolve default auth directory",
 			})
 			return
 		}
-		authDir = filepath.Join(home, ".cli-proxy-api")
+		authDir = resolved
 	}
 
 	// Find all kiro token files in the auth directory

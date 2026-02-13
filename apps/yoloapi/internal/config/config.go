@@ -1,4 +1,4 @@
-// Package config provides configuration management for the CLI Proxy API server.
+// Package config provides configuration management for the Yolo API server.
 // It handles loading and parsing YAML configuration files, and provides structured
 // access to application settings including server port, authentication directory,
 // debug settings, proxy configuration, and API keys.
@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	DefaultPanelGitHubRepository = "https://github.com/zedmd/control"
+	DefaultPanelGitHubRepository = "https://github.com/yolorollo/yolo-api"
 	DefaultPprofAddr             = "127.0.0.1:8316"
 )
 

@@ -35,7 +35,7 @@ struct UnifiedProviderPickerView: View {
     showProviderPicker: Bool = true,
     showModelPicker: Bool = true,
     simpleMode: Bool = false,
-    autoProxyTitle: String = "Auto-Proxy (CliProxyAPI)",
+    autoProxyTitle: String = "Auto-Proxy (YoloAPI)",
     sanitizeModelNames: Bool = false,
     onEditModels: (() -> Void)? = nil,
     editModelsHelp: String? = nil,
@@ -113,7 +113,7 @@ struct UnifiedProviderPickerView: View {
               .padding(.vertical, 4)
           }
           .buttonStyle(SegmentButtonStyle(isSelected: providerId == UnifiedProviderID.autoProxyId))
-          .help("Route all requests through CLI Proxy API for unified provider management")
+          .help("Route all requests through Yolo API for unified provider management")
         }
         .fixedSize(horizontal: false, vertical: true)
       } else {

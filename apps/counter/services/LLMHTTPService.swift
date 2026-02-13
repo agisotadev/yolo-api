@@ -114,9 +114,9 @@ actor LLMHTTPService {
         preferred: PreferredEngine,
         providerId: String?
     ) -> (provider: ProvidersRegistryService.Provider, connector: ProvidersRegistryService.Connector, baseURL: String, headers: [String:String], consumerKey: String)? {
-        // All providers now use Auto-Proxy mode through CLIProxyAPI
-        // OAuth providers require separate authorization through CLIProxyAPI (isolated from main CLI auth)
-        // API key providers also route through CLIProxyAPI for unified model access
+        // All providers now use Auto-Proxy mode through YoloAPI
+        // OAuth providers require separate authorization through YoloAPI (isolated from main CLI auth)
+        // API key providers also route through YoloAPI for unified model access
 
         var parsedSelection = providerId.map { UnifiedProviderID.parse($0) }
         if case .unknown(let raw) = parsedSelection,
@@ -130,7 +130,7 @@ actor LLMHTTPService {
 
         switch parsedSelection {
         case .oauth(let auth, _):
-            // OAuth providers always route through CLIProxyAPI (requires separate authorization)
+            // OAuth providers always route through YoloAPI (requires separate authorization)
             builtinProvider = Self.builtinProvider(for: auth)
         case .api(let id):
             effectiveProviderId = id
@@ -139,7 +139,7 @@ actor LLMHTTPService {
         case .legacyReroute(let label):
             legacyRerouteLabel = label
         case .autoProxy:
-            // Auto proxy mode: use CLI Proxy API for routing
+            // Auto proxy mode: use Yolo API for routing
             break
         case .unknown(let value):
             effectiveProviderId = value
@@ -169,7 +169,7 @@ actor LLMHTTPService {
             return (vProvider, vConnector, base, headers, "internal")
         }
 
-        // Handle OAuth providers selection (oauth:*) - always route through CLIProxyAPI
+        // Handle OAuth providers selection (oauth:*) - always route through YoloAPI
         if let builtin = builtinProvider {
             let port = Self.localServerPort()
             let base = "http://127.0.0.1:\(port)/v1"
@@ -245,12 +245,12 @@ actor LLMHTTPService {
 
         guard let resolved = result else { return nil }
 
-        // All API key providers managed by Counter route through CLIProxyAPI
+        // All API key providers managed by Counter route through YoloAPI
         // This provides unified model access and matches the Auto-Proxy model list
         let (provider, _, _, _, _) = resolved
 
         if provider.managedByCounter == true {
-            // Route through CLIProxyAPI for unified access
+            // Route through YoloAPI for unified access
             let port = Self.localServerPort()
             let base = "http://127.0.0.1:\(port)/v1"
 
@@ -273,7 +273,7 @@ actor LLMHTTPService {
         return resolved
     }
 
-    /// Get the CLI Proxy API port from UserDefaults (single source of truth)
+    /// Get the Yolo API port from UserDefaults (single source of truth)
     /// Note: This is a static method that can be called from any context,
     /// so we read UserDefaults directly instead of using CLIProxyService.shared.port
     /// which is @MainActor isolated.
@@ -294,8 +294,17 @@ actor LLMHTTPService {
 
     private static func localServerConfigPath() -> String {
         let homeDir = FileManager.default.homeDirectoryForCurrentUser
-        let cliproxyapiDir = homeDir.appendingPathComponent(".counter/cliproxyapi", isDirectory: true)
-        return cliproxyapiDir.appendingPathComponent("config.yaml").path
+        let preferredPath = homeDir
+            .appendingPathComponent(".counter/yoloapi", isDirectory: true)
+            .appendingPathComponent("config.yaml")
+            .path
+        if FileManager.default.fileExists(atPath: preferredPath) {
+            return preferredPath
+        }
+        return homeDir
+            .appendingPathComponent(".counter/cliproxyapi", isDirectory: true)
+            .appendingPathComponent("config.yaml")
+            .path
     }
 
     private static func loadLocalServerAPIKey() -> String? {

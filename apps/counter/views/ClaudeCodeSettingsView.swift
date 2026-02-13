@@ -132,7 +132,7 @@ struct ClaudeCodeSettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Label("Active Provider", systemImage: "server.rack")
                         .font(.subheadline).fontWeight(.medium)
-                    Text("Use built-in provider or route through CLI Proxy API.")
+                    Text("Use built-in provider or route through Yolo API.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

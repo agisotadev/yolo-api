@@ -1,6 +1,6 @@
 //
 //  AppMode.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  DEPRECATED: Use OperatingMode.swift instead
 //  This file is kept for backward compatibility during migration

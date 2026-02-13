@@ -2,16 +2,16 @@
 
 English | [Chinese](README_CN.md)
 
-This is the Plus version of [CLIProxyAPI](https://github.com/zedmd/CLIProxyAPI), adding support for third-party providers on top of the mainline project.
+This is the Plus version of [YoloAPI](https://github.com/zedmd/YoloAPI), adding support for third-party providers on top of the mainline project.
 
-All third-party provider support is maintained by community contributors; CLIProxyAPI does not provide technical support. Please contact the corresponding community maintainer if you need assistance.
+All third-party provider support is maintained by community contributors; YoloAPI does not provide technical support. Please contact the corresponding community maintainer if you need assistance.
 
 The Plus release stays in lockstep with the mainline features.
 
 ## Differences from the Mainline
 
-- Added GitHub Copilot support (OAuth login), provided by [em4go](https://github.com/em4go/CLIProxyAPI/tree/feature/github-copilot-auth)
-- Added Kiro (AWS CodeWhisperer) support (OAuth login), provided by [fuko2935](https://github.com/fuko2935/CLIProxyAPI/tree/feature/kiro-integration), [Ravens2121](https://github.com/Ravens2121/YoloAPI/)
+- Added GitHub Copilot support (OAuth login), provided by [em4go](https://github.com/em4go/YoloAPI/tree/feature/github-copilot-auth)
+- Added Kiro (AWS CodeWhisperer) support (OAuth login), provided by [fuko2935](https://github.com/fuko2935/YoloAPI/tree/feature/kiro-integration), [Ravens2121](https://github.com/Ravens2121/YoloAPI/)
 
 ## New Features (Plus Enhanced)
 
@@ -51,15 +51,15 @@ mkdir -p ~/cli-proxy && cd ~/cli-proxy
 # Create docker-compose.yml
 cat > docker-compose.yml << 'EOF'
 services:
-  cli-proxy-api:
+  yoloapi:
     image: eceasy/yoloapi:latest
     container_name: yoloapi
     ports:
       - "8317:8317"
     volumes:
-      - ./config.yaml:/CLIProxyAPI/config.yaml
-      - ./auths:/root/.cli-proxy-api
-      - ./logs:/CLIProxyAPI/logs
+      - ./config.yaml:/YoloAPI/config.yaml
+      - ./auths:/root/.yoloapi
+      - ./logs:/YoloAPI/logs
     restart: unless-stopped
 EOF
 
@@ -93,7 +93,7 @@ docker compose pull && docker compose up -d
 
 This project only accepts pull requests that relate to third-party provider support. Any pull requests unrelated to third-party provider support will be rejected.
 
-If you need to submit any non-third-party provider changes, please open them against the [mainline](https://github.com/zedmd/CLIProxyAPI) repository.
+If you need to submit any non-third-party provider changes, please open them against the [mainline](https://github.com/zedmd/YoloAPI) repository.
 
 ## License
 

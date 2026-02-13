@@ -1,6 +1,6 @@
 //
 //  CLIProxyManager.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 
 import Foundation
@@ -13,12 +13,12 @@ final class CLIProxyManager {
     
     // MARK: - Two-Layer Proxy Architecture
     
-    /// The ProxyBridge sits between clients and CLIProxyAPI to handle connection management
+    /// The ProxyBridge sits between clients and YoloAPI to handle connection management
     /// This solves the stale connection issue by forcing "Connection: close" on all requests
     let proxyBridge = ProxyBridge()
     
     /// When enabled: clients connect to userPort, ProxyBridge forwards to internalPort
-    /// When disabled: clients connect directly to userPort where CLIProxyAPI runs
+    /// When disabled: clients connect directly to userPort where YoloAPI runs
     var useBridgeMode: Bool {
         get { UserDefaults.standard.bool(forKey: "useBridgeMode") }
         set { UserDefaults.standard.set(newValue, forKey: "useBridgeMode") }
@@ -41,7 +41,7 @@ final class CLIProxyManager {
         }
     }
     
-    /// Internal port where CLIProxyAPI runs (when bridge mode is enabled)
+    /// Internal port where YoloAPI runs (when bridge mode is enabled)
     var internalPort: UInt16 {
         ProxyBridge.internalPort(from: proxyStatus.port)
     }
@@ -157,6 +157,7 @@ final class CLIProxyManager {
     var storageManager: ProxyStorageManager { ProxyStorageManager.shared }
     
     let binaryPath: String
+    let legacyBinaryPath: String
     let configPath: String
     let authDir: String
     private(set) var managementKey: String
@@ -177,9 +178,9 @@ final class CLIProxyManager {
     private static var githubRepositoryPath: String { "\(githubOwner)/\(githubRepo)" }
     private static var githubRepositoryURL: String { "https://github.com/\(githubRepositoryPath)" }
     private static let yoloDomainReleaseManifestURL = "https://yolo.zed.md/yoloapi/latest.json"
-    private static let binaryName = "CLIProxyAPI"
+    private static let binaryName = "YoloAPI"
     
-    /// Base URL for the proxy API (always points to CLIProxyAPI directly)
+    /// Base URL for the proxy API (always points to YoloAPI directly)
     /// When bridge mode is enabled, this uses the internal port
     var baseURL: String {
         let port = useBridgeMode ? internalPort : proxyStatus.port
@@ -204,12 +205,21 @@ final class CLIProxyManager {
         
         try? FileManager.default.createDirectory(at: yoloDir, withIntermediateDirectories: true)
         
-        self.binaryPath = yoloDir.appendingPathComponent("CLIProxyAPI").path
+        self.binaryPath = yoloDir.appendingPathComponent("YoloAPI").path
+        self.legacyBinaryPath = yoloDir.appendingPathComponent("CLIProxyAPI").path
         self.configPath = yoloDir.appendingPathComponent("config.yaml").path
-        self.authDir = homeDir.appendingPathComponent(".cli-proxy-api").path
+        let preferredAuthDir = homeDir.appendingPathComponent(".yoloapi").path
+        let legacyAuthDir = homeDir.appendingPathComponent(".cli-proxy-api").path
+        if FileManager.default.fileExists(atPath: preferredAuthDir) {
+            self.authDir = preferredAuthDir
+        } else if FileManager.default.fileExists(atPath: legacyAuthDir) {
+            self.authDir = legacyAuthDir
+        } else {
+            self.authDir = preferredAuthDir
+        }
         
         // Always use key from Keychain, generate new if not exists
-        // Never read from config because CLIProxyAPI hashes the key on startup
+        // Never read from config because YoloAPI hashes the key on startup
         if let savedKey = KeychainHelper.getLocalManagementKey(), !savedKey.hasPrefix("$2a$") {
             self.managementKey = savedKey
         } else {
@@ -341,7 +351,7 @@ final class CLIProxyManager {
     }
     
     /// Update routing strategy in config file
-    /// Note: Changes take effect after proxy restart (CLIProxyAPI does not support live routing API)
+    /// Note: Changes take effect after proxy restart (YoloAPI does not support live routing API)
     func updateConfigRoutingStrategy(_ strategy: String) {
         updateConfigValue(pattern: #"strategy:\s*"[^"]*""#, replacement: "strategy: \"\(strategy)\"")
         NSLog("[CLIProxyManager] Routing strategy updated to: \(strategy) (restarting proxy)")
@@ -573,6 +583,9 @@ final class CLIProxyManager {
         if FileManager.default.fileExists(atPath: binaryPath) {
             return true
         }
+        if FileManager.default.fileExists(atPath: legacyBinaryPath) {
+            return true
+        }
         return discoverExternalBinaryPath() != nil
     }
 
@@ -582,6 +595,12 @@ final class CLIProxyManager {
             "/opt/homebrew/bin/yoloapi",
             "/usr/local/bin/yoloapi",
             "/usr/bin/yoloapi",
+            "/opt/homebrew/bin/YoloAPI",
+            "/usr/local/bin/YoloAPI",
+            "/usr/bin/YoloAPI",
+            "/opt/homebrew/bin/cliproxyapi",
+            "/usr/local/bin/cliproxyapi",
+            "/usr/bin/cliproxyapi",
             "/opt/homebrew/bin/CLIProxyAPI",
             "/usr/local/bin/CLIProxyAPI",
             "/usr/bin/CLIProxyAPI"
@@ -591,26 +610,29 @@ final class CLIProxyManager {
             return path
         }
 
-        let process = Process()
-        process.executableURL = URL(fileURLWithPath: "/usr/bin/which")
-        process.arguments = ["yoloapi"]
-        let outputPipe = Pipe()
-        process.standardOutput = outputPipe
-        process.standardError = FileHandle.nullDevice
+        for command in ["yoloapi", "cliproxyapi", "YoloAPI", "CLIProxyAPI"] {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/which")
+            process.arguments = [command]
+            let outputPipe = Pipe()
+            process.standardOutput = outputPipe
+            process.standardError = FileHandle.nullDevice
 
-        do {
-            try process.run()
-            process.waitUntilExit()
-            guard process.terminationStatus == 0 else { return nil }
-            let raw = String(data: outputPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let path = raw, !path.isEmpty, fileManager.isExecutableFile(atPath: path) else {
-                return nil
+            do {
+                try process.run()
+                process.waitUntilExit()
+                guard process.terminationStatus == 0 else { continue }
+                let raw = String(data: outputPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                guard let path = raw, !path.isEmpty, fileManager.isExecutableFile(atPath: path) else {
+                    continue
+                }
+                return path
+            } catch {
+                continue
             }
-            return path
-        } catch {
-            return nil
         }
+        return nil
     }
     
     func downloadAndInstallBinary() async throws {
@@ -886,7 +908,7 @@ final class CLIProxyManager {
     private func findBinaryInDirectory(_ directory: URL) throws -> URL? {
         let contents = try FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isExecutableKey, .isRegularFileKey])
         
-        let binaryNames = ["CLIProxyAPI", "cli-proxy-api", "yoloapi", "claude-code-proxy", "proxy"]
+        let binaryNames = ["YoloAPI", "CLIProxyAPI", "yoloapi", "cliproxyapi", "cli-proxy-api", "claude-code-proxy", "proxy"]
         
         for name in binaryNames {
             if let found = contents.first(where: { $0.lastPathComponent.lowercased() == name.lowercased() }) {
@@ -935,7 +957,7 @@ final class CLIProxyManager {
         syncProxyURLInConfig()
         syncCustomProvidersToConfig()
         
-        // Determine which port CLIProxyAPI should listen on
+        // Determine which port YoloAPI should listen on
         let cliProxyPort = useBridgeMode ? internalPort : proxyStatus.port
         
         // Update config to use the correct port
@@ -950,7 +972,7 @@ final class CLIProxyManager {
         process.currentDirectoryURL = URL(fileURLWithPath: activeBinaryPath).deletingLastPathComponent()
         
         // CRITICAL FIX: Drain stdout/stderr to prevent pipe buffer deadlock
-        // macOS pipe buffer is ~64KB. If CLIProxyAPI writes more without being read,
+        // macOS pipe buffer is ~64KB. If YoloAPI writes more without being read,
         // the process blocks on write and becomes unresponsive (port open but no response).
         // Solution: Use readabilityHandler to continuously drain the buffers.
         let outputPipe = Pipe()
@@ -962,7 +984,7 @@ final class CLIProxyManager {
         outputPipe.fileHandleForReading.readabilityHandler = { handle in
             let data = handle.availableData
             // Discard data to prevent memory accumulation
-            // If debug logging needed: NSLog("[CLIProxyAPI] \(String(data: data, encoding: .utf8) ?? "")")
+            // If debug logging needed: NSLog("[YoloAPI] \(String(data: data, encoding: .utf8) ?? "")")
             _ = data.count
         }
         
@@ -997,7 +1019,7 @@ final class CLIProxyManager {
                 self.proxyStatus.running = false
                 self.process = nil
                 
-                // Stop ProxyBridge if CLIProxyAPI crashes
+                // Stop ProxyBridge if YoloAPI crashes
                 if bridgeEnabled {
                     self.proxyBridge.stop()
                 }
@@ -1028,7 +1050,7 @@ final class CLIProxyManager {
                 try await Task.sleep(nanoseconds: 500_000_000)
                 
                 guard proxyBridge.isRunning else {
-                    // ProxyBridge failed to start, stop CLIProxyAPI
+                    // ProxyBridge failed to start, stop YoloAPI
                     process.terminate()
                     throw ProxyError.startupFailed
                 }
@@ -1503,6 +1525,9 @@ extension CLIProxyManager {
         if FileManager.default.fileExists(atPath: binaryPath) {
             return binaryPath
         }
+        if FileManager.default.fileExists(atPath: legacyBinaryPath) {
+            return legacyBinaryPath
+        }
         if let externalPath = discoverExternalBinaryPath() {
             return externalPath
         }
@@ -1768,7 +1793,7 @@ extension CLIProxyManager {
         downloadProgress = 0.7
         
         // Determine asset name for extraction
-        let assetName = URL(string: downloadURL)?.lastPathComponent ?? "CLIProxyAPI"
+        let assetName = URL(string: downloadURL)?.lastPathComponent ?? "YoloAPI"
         
         // Install to versioned storage
         let installed = try await storageManager.installVersion(
@@ -2092,9 +2117,18 @@ extension CLIProxyManager {
     func migrateToVersionedStorage() async throws {
         guard !isUsingVersionedStorage else { return }
         guard isBinaryInstalled else { return }
-        
-        // Read the existing binary
-        let legacyBinaryURL = URL(fileURLWithPath: binaryPath)
+
+        // Read whichever local binary exists (new name first, then legacy name)
+        let sourcePath: String
+        if FileManager.default.fileExists(atPath: binaryPath) {
+            sourcePath = binaryPath
+        } else if FileManager.default.fileExists(atPath: legacyBinaryPath) {
+            sourcePath = legacyBinaryPath
+        } else {
+            return
+        }
+
+        let legacyBinaryURL = URL(fileURLWithPath: sourcePath)
         let binaryData = try Data(contentsOf: legacyBinaryURL)
         
         // Determine version (use "legacy" if unknown)
@@ -2104,14 +2138,15 @@ extension CLIProxyManager {
         _ = try await storageManager.installVersion(
             version: version,
             binaryData: binaryData,
-            assetName: "CLIProxyAPI"
+            assetName: "YoloAPI"
         )
         
         // Set as current
         try storageManager.setCurrentVersion(version)
         activeVersion = version
         
-        // Optionally remove legacy binary
+        // Remove pre-versioned local binaries after successful migration
         try? FileManager.default.removeItem(atPath: binaryPath)
+        try? FileManager.default.removeItem(atPath: legacyBinaryPath)
     }
 }

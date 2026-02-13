@@ -21,7 +21,7 @@
   <strong>The ultimate command center for your AI coding assistants on macOS.</strong>
 </p>
 
-Yolo is a native macOS application for managing **CLIProxyAPI** - a local proxy server that powers your AI coding agents. It helps you manage multiple AI accounts, track quotas, and configure CLI tools in one place.
+Yolo is a native macOS application for managing **YoloAPI** - a local proxy server that powers your AI coding agents. It helps you manage multiple AI accounts, track quotas, and configure CLI tools in one place.
 
 ## ✨ Features
 
@@ -105,7 +105,7 @@ Download the latest `.dmg` from `https://yolo.zed.md` (tailnet-only release chan
    - Select the "Yolo" scheme
    - Press `Cmd + R` to build and run
 
-> The app will automatically download the `CLIProxyAPI` binary on first launch.
+> The app will automatically download the `YoloAPI` binary on first launch.
 
 ## 📖 Usage
 

@@ -1,8 +1,8 @@
 //
 //  ClaudeCodeQuotaFetcher.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
-//  Fetches quota from Claude auth files in ~/.cli-proxy-api/
+//  Fetches quota from Claude auth files in ~/.yoloapi/
 //  Calls Anthropic OAuth API for usage data
 //
 
@@ -54,8 +54,8 @@ nonisolated struct ClaudeCodeQuotaInfo: Sendable {
 /// Fetches quota from Claude auth files using OAuth API
 actor ClaudeCodeQuotaFetcher {
 
-    /// Auth directory for CLI Proxy API
-    private let authDir = "~/.cli-proxy-api"
+    /// Auth directory for Yolo API
+    private let authDir = "~/.yoloapi"
 
     /// Anthropic OAuth usage API endpoint
     private let usageURL = "https://api.anthropic.com/api/oauth/usage"
@@ -281,7 +281,7 @@ actor ClaudeCodeQuotaFetcher {
         }
     }
 
-    /// Fetch quota for all Claude accounts from auth files in ~/.cli-proxy-api/
+    /// Fetch quota for all Claude accounts from auth files in ~/.yoloapi/
     /// - Parameter forceRefresh: If true, bypass cache and fetch fresh data
     func fetchAsProviderQuota(forceRefresh: Bool = false) async -> [String: ProviderQuotaData] {
         let expandedPath = NSString(string: authDir).expandingTildeInPath

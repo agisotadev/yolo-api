@@ -26,10 +26,10 @@ remote-management:
   disable-control-panel: false
 
   # GitHub repository for the management control panel. Accepts a repository URL or releases API URL.
-  panel-github-repository: "https://github.com/zedmd/control"
+  panel-github-repository: "https://github.com/yolorollo/yolo-api/tree/main/apps/control"
 
 # Authentication directory (supports ~ for home directory)
-auth-dir: "~/.cli-proxy-api"
+auth-dir: "~/.yoloapi"
 
 # API keys for authentication
 api-keys:

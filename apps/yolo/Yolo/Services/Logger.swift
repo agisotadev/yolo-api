@@ -1,6 +1,6 @@
 //
 //  Logger.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Unified logging service with privacy-aware output.
 //  Only logs in DEBUG builds to prevent sensitive data leakage in production.

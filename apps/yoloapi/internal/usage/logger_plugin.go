@@ -1,4 +1,4 @@
-// Package usage provides usage tracking and logging functionality for the CLI Proxy API server.
+// Package usage provides usage tracking and logging functionality for the Yolo API server.
 // It includes plugins for monitoring API usage, token consumption, and other metrics
 // to help with observability and billing purposes.
 package usage

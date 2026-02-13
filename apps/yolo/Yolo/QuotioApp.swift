@@ -1,6 +1,6 @@
 //
 //  YoloApp.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 
 import AppKit
@@ -271,7 +271,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task { @MainActor in
             await AppBootstrap.shared.initializeIfNeeded()
 
-            // Start background polling for CLIProxyAPI updates (every 5 minutes)
+            // Start background polling for YoloAPI updates (every 5 minutes)
             // Uses Atom feed with ETag caching for efficiency
             AtomFeedUpdateService.shared.startPolling {
                 CLIProxyManager.shared.currentVersion ?? CLIProxyManager.shared.installedProxyVersion

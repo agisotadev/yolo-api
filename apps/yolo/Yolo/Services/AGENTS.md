@@ -32,7 +32,7 @@ Three concurrency patterns used:
 - `CompatibilityChecker` - Version compatibility validation
 
 ### API Clients
-- `ManagementAPIClient` - Primary HTTP client for CLIProxyAPI (actor)
+- `ManagementAPIClient` - Primary HTTP client for YoloAPI (actor)
 
 ### Quota Fetchers (all actors)
 | Fetcher | Provider | Method |
@@ -119,7 +119,7 @@ actor NewProviderQuotaFetcher {
 
 ## Critical Rules
 
-- **CLIProxyManager**: Base URL always points to CLIProxyAPI directly
+- **CLIProxyManager**: Base URL always points to YoloAPI directly
 - **ProxyStorageManager**: Never delete current version symlink
 - **ProxyBridge**: Target host always localhost
 - **ManagementAPIClient**: Uses `Connection: close` to prevent stale connections

@@ -7,8 +7,8 @@ on:
       - v*
 
 env:
-  APP_NAME: CLIProxyAPI
-  DOCKERHUB_REPO: ${{ secrets.DOCKERHUB_USERNAME }}/cli-proxy-api-plus
+  APP_NAME: YoloAPI
+  DOCKERHUB_REPO: ${{ secrets.DOCKERHUB_USERNAME }}/yoloapi
 
 jobs:
   docker_amd64:

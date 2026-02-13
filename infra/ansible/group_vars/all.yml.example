@@ -54,7 +54,7 @@ rebrand_map:
   - { from: "CLIProxyAPI Plus", to: "YoloAPI" }
   - { from: "CLIProxyAPIPlus", to: "YoloAPI" }
   - { from: "cli-proxy-api-plus", to: "yoloapi" }
-  - { from: "CLI Proxy API Management Center", to: "Control" }
+  - { from: "Yolo API Management Center", to: "Control" }
   - { from: "Cli-Proxy-API-Management-Center", to: "control" }
 
 legacy_domains:

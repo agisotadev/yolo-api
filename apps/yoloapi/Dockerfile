@@ -18,13 +18,13 @@ FROM alpine:3.22.0
 
 RUN apk add --no-cache tzdata
 
-RUN mkdir /CLIProxyAPI
+RUN mkdir /YoloAPI
 
-COPY --from=builder ./app/YoloAPI /CLIProxyAPI/YoloAPI
+COPY --from=builder ./app/YoloAPI /YoloAPI/YoloAPI
 
-COPY config.example.yaml /CLIProxyAPI/config.example.yaml
+COPY config.example.yaml /YoloAPI/config.example.yaml
 
-WORKDIR /CLIProxyAPI
+WORKDIR /YoloAPI
 
 EXPOSE 8317
 

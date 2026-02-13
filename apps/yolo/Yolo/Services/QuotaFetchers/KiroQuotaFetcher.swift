@@ -316,7 +316,7 @@ actor KiroQuotaFetcher {
         }
 
         // Determine auth method: "Social" (Google) or "IdC" (AWS Builder ID)
-        // Use case-insensitive comparison since CLIProxyAPI may store as "idc" or "social" (lowercase)
+        // Use case-insensitive comparison since YoloAPI may store as "idc" or "social" (lowercase)
         let authMethod = (tokenData.authMethod ?? "IdC").lowercased()
 
         if authMethod == "social" {

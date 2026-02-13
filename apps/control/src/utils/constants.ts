@@ -14,6 +14,7 @@ export const CACHE_EXPIRY_MS = 30 * 1000; // 与基线保持一致，减少管�
 
 // 网络与版本信息
 export const DEFAULT_API_PORT = 8317;
+export const DEFAULT_API_BASE_URL = 'https://api.zed.md';
 export const MANAGEMENT_API_PREFIX = '/v0/management';
 export const REQUEST_TIMEOUT_MS = 30 * 1000;
 export const VERSION_HEADER_KEYS = ['x-cpa-version', 'x-server-version'];

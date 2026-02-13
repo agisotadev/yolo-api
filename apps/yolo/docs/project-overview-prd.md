@@ -20,7 +20,7 @@
 
 ## Project Purpose
 
-Yolo is a native macOS application that serves as the **command center for AI coding assistants**. It provides a graphical user interface for managing **CLIProxyAPI** - a local proxy server that powers AI coding agents.
+Yolo is a native macOS application that serves as the **command center for AI coding assistants**. It provides a graphical user interface for managing **YoloAPI** - a local proxy server that powers AI coding agents.
 
 ### Core Goals
 
@@ -192,7 +192,7 @@ Complete functionality including proxy server management:
 
 **Features:**
 
-- Run local proxy server (CLIProxyAPI)
+- Run local proxy server (YoloAPI)
 - Manage multiple AI accounts
 - Configure CLI agents
 - Track quota in menu bar
@@ -297,7 +297,7 @@ Lightweight mode for quota monitoring without proxy overhead:
                               │
                               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                    CLIProxyAPI Binary                        │
+│                    YoloAPI Binary                        │
 │            (Local HTTP Proxy on port 8317)                   │
 └─────────────────────────────────────────────────────────────┘
                               │
@@ -322,6 +322,6 @@ Lightweight mode for quota monitoring without proxy overhead:
 
 ## References
 
-- [CLIProxyAPI GitHub Repository](https://github.com/zedmd/YoloAPI)
+- [YoloAPI GitHub Repository](https://github.com/zedmd/YoloAPI)
 - [Sparkle Framework Documentation](https://sparkle-project.org/)
 - [SwiftUI Documentation](https://developer.apple.com/documentation/swiftui)

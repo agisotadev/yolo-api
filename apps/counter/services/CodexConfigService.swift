@@ -149,10 +149,10 @@ actor CodexConfigService {
         }
         let provider = CodexProvider(
             id: providerId,
-            name: "CLI Proxy API",
+            name: "Yolo API",
             baseURL: baseURL,
             envKey: nil,
-            // CLI Proxy API supports Responses; default to the modern wire API.
+            // Yolo API supports Responses; default to the modern wire API.
             wireAPI: "responses",
             queryParamsRaw: nil,
             httpHeadersRaw: headers.isEmpty ? nil : renderInlineTable(headers),

@@ -1,6 +1,6 @@
 //
 //  RemoteConnectionSheet.swift
-//  Yolo - Remote CLIProxyAPI connection configuration
+//  Yolo - Remote YoloAPI connection configuration
 //
 
 import SwiftUI

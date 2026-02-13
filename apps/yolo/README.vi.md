@@ -21,7 +21,7 @@
   <strong>Trung tâm điều khiển cho các trợ lý lập trình AI trên macOS.</strong>
 </p>
 
-Yolo là ứng dụng macOS để quản lý **CLIProxyAPI** - máy chủ proxy cục bộ cung cấp sức mạnh cho các agent lập trình AI. Yolo giúp bạn quản lý nhiều tài khoản AI, theo dõi hạn mức sử dụng và cấu hình các công cụ CLI tại một nơi.
+Yolo là ứng dụng macOS để quản lý **YoloAPI** - máy chủ proxy cục bộ cung cấp sức mạnh cho các agent lập trình AI. Yolo giúp bạn quản lý nhiều tài khoản AI, theo dõi hạn mức sử dụng và cấu hình các công cụ CLI tại một nơi.
 
 ## ✨ Tính năng
 
@@ -105,7 +105,7 @@ Tải file `.dmg` mới nhất từ `https://yolo.zed.md` (kênh phát hành ch�
    - Chọn scheme "Yolo"
    - Nhấn `Cmd + R`
 
-> Ứng dụng sẽ tự động tải binary `CLIProxyAPI` trong lần chạy đầu tiên.
+> Ứng dụng sẽ tự động tải binary `YoloAPI` trong lần chạy đầu tiên.
 
 ## 📖 Hướng dẫn sử dụng
 

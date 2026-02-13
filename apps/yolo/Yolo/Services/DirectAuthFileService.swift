@@ -1,6 +1,6 @@
 //
 //  DirectAuthFileService.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Service for directly scanning auth files from filesystem
 //  Used in Quota-Only mode to read auth without running proxy
@@ -24,11 +24,12 @@ struct DirectAuthFile: Identifiable, Sendable, Hashable {
     
     /// Source location of the auth file
     enum AuthFileSource: String, Sendable {
-        case cliProxyApi = "~/.cli-proxy-api"
+        case yoloapi = "~/.yoloapi"
+        case legacyCLIProxyApi = "~/.cli-proxy-api"
         
         var displayName: String {
             switch self {
-            case .cliProxyApi: return "CLI Proxy API"
+            case .yoloapi, .legacyCLIProxyApi: return "Yolo API"
             }
         }
     }
@@ -84,15 +85,20 @@ actor DirectAuthFileService {
     
     /// Scan all known auth file locations
     func scanAllAuthFiles() async -> [DirectAuthFile] {
-        // Only scan ~/.cli-proxy-api (CLIProxyAPI managed)
-        await scanCLIProxyAPIDirectory()
+        let primary = await scanYoloAPIDirectory(at: "~/.yoloapi", source: .yoloapi)
+        let legacy = await scanYoloAPIDirectory(at: "~/.cli-proxy-api", source: .legacyCLIProxyApi)
+        var dedup: [String: DirectAuthFile] = [:]
+        for file in legacy + primary {
+            dedup[file.id] = file
+        }
+        return Array(dedup.values).sorted { $0.filename < $1.filename }
     }
     
-    // MARK: - CLI Proxy API Directory
+    // MARK: - Yolo API Directory
     
-    /// Scan ~/.cli-proxy-api for managed auth files
-    private func scanCLIProxyAPIDirectory() async -> [DirectAuthFile] {
-        let path = expandPath("~/.cli-proxy-api")
+    /// Scan a YoloAPI auth directory for managed auth files.
+    private func scanYoloAPIDirectory(at authDir: String, source: DirectAuthFile.AuthFileSource) async -> [DirectAuthFile] {
+        let path = expandPath(authDir)
         guard let files = try? fileManager.contentsOfDirectory(atPath: path) else {
             return []
         }
@@ -103,7 +109,7 @@ actor DirectAuthFileService {
             let filePath = (path as NSString).appendingPathComponent(file)
             
             // Try to parse JSON content first
-            if let authFile = parseAuthFileJSON(at: filePath, filename: file) {
+            if let authFile = parseAuthFileJSON(at: filePath, filename: file, source: source) {
                 authFiles.append(authFile)
                 continue
             } else {
@@ -123,7 +129,7 @@ actor DirectAuthFileService {
                 expired: nil,
                 accountType: nil,
                 filePath: filePath,
-                source: .cliProxyApi,
+                source: source,
                 filename: file
             ))
         }
@@ -134,7 +140,11 @@ actor DirectAuthFileService {
     // MARK: - JSON Parsing
     
     /// Parse auth file JSON content to extract provider, email, and metadata
-    private func parseAuthFileJSON(at filePath: String, filename: String) -> DirectAuthFile? {
+    private func parseAuthFileJSON(
+        at filePath: String,
+        filename: String,
+        source: DirectAuthFile.AuthFileSource
+    ) -> DirectAuthFile? {
         guard let data = fileManager.contents(atPath: filePath),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             return nil
@@ -174,7 +184,7 @@ actor DirectAuthFileService {
             expired: expiredDate,
             accountType: accountType,
             filePath: filePath,
-            source: .cliProxyApi,
+            source: source,
             filename: filename
         )
     }
@@ -339,7 +349,7 @@ actor DirectAuthFileService {
 
                 // For IdC auth, if clientId/clientSecret are missing, try to load from AWS SSO cache
                 // Social auth (Google) doesn't need these credentials
-                // Use case-insensitive comparison since CLIProxyAPI stores as "idc" (lowercase)
+                // Use case-insensitive comparison since YoloAPI stores as "idc" (lowercase)
                 if authMethod.lowercased() == "idc" && (clientId == nil || clientSecret == nil) {
                     let (loadedClientId, loadedClientSecret) = loadKiroDeviceRegistration()
                     if let cid = loadedClientId, let csec = loadedClientSecret {

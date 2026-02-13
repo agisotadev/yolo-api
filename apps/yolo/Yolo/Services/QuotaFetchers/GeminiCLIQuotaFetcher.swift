@@ -1,6 +1,6 @@
 //
 //  GeminiCLIQuotaFetcher.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Fetches account info from Gemini CLI by reading ~/.gemini/oauth_creds.json
 //  Note: Gemini CLI doesn't have a public quota API yet, so this only provides account info

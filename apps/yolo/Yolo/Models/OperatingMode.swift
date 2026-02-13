@@ -1,6 +1,6 @@
 //
 //  OperatingMode.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Unified operating mode: Monitor (Quota-Only), Local Proxy, Remote Proxy
 //  Replaces the two-layer AppMode + ConnectionMode system
@@ -16,7 +16,7 @@ import SwiftUI
 enum OperatingMode: String, Codable, CaseIterable, Identifiable, Sendable {
     case monitor = "monitor"        // Quota tracking only (no proxy)
     case localProxy = "local"       // Run local proxy server
-    case remoteProxy = "remote"     // Connect to remote CLIProxyAPI
+    case remoteProxy = "remote"     // Connect to remote YoloAPI
     
     var id: String { rawValue }
     

@@ -1,4 +1,4 @@
-import { DEFAULT_API_PORT, MANAGEMENT_API_PREFIX } from './constants';
+import { DEFAULT_API_BASE_URL, DEFAULT_API_PORT, MANAGEMENT_API_PREFIX } from './constants';
 
 export const normalizeApiBase = (input: string): string => {
   let base = (input || '').trim();
@@ -20,11 +20,16 @@ export const computeApiUrl = (base: string): string => {
 export const detectApiBaseFromLocation = (): string => {
   try {
     const { protocol, hostname, port } = window.location;
+    if (isLocalhost(hostname) || hostname.toLowerCase() === 'control.zed.md') {
+      return normalizeApiBase(DEFAULT_API_BASE_URL);
+    }
+
+    const safeProtocol = /^https?$/i.test(protocol.replace(':', '')) ? protocol : 'https:';
     const normalizedPort = port ? `:${port}` : '';
-    return normalizeApiBase(`${protocol}//${hostname}${normalizedPort}`);
+    return normalizeApiBase(`${safeProtocol}//${hostname}${normalizedPort}`);
   } catch (error) {
     console.warn('Failed to detect api base from location, fallback to default', error);
-    return normalizeApiBase(`http://localhost:${DEFAULT_API_PORT}`);
+    return normalizeApiBase(DEFAULT_API_BASE_URL || `http://localhost:${DEFAULT_API_PORT}`);
   }
 };
 

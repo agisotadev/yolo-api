@@ -1,6 +1,6 @@
 //
 //  CursorQuotaFetcher.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Fetches quota from Cursor using stored auth tokens and cursor.com API
 //  Reads auth from Cursor's state.vscdb SQLite database

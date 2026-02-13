@@ -27,8 +27,8 @@ actor ShellProfileManager {
         agent: CLIAgent
     ) async throws {
         let profilePath = getProfilePath(for: shell)
-        let marker = "# CLIProxyAPI Configuration for \(agent.displayName)"
-        let endMarker = "# End CLIProxyAPI Configuration for \(agent.displayName)"
+        let marker = "# YoloAPI Configuration for \(agent.displayName)"
+        let endMarker = "# End YoloAPI Configuration for \(agent.displayName)"
         
         var content: String
         if fileManager.fileExists(atPath: profilePath) {
@@ -64,8 +64,8 @@ actor ShellProfileManager {
         agent: CLIAgent
     ) async throws {
         let profilePath = getProfilePath(for: shell)
-        let marker = "# CLIProxyAPI Configuration for \(agent.displayName)"
-        let endMarker = "# End CLIProxyAPI Configuration for \(agent.displayName)"
+        let marker = "# YoloAPI Configuration for \(agent.displayName)"
+        let endMarker = "# End YoloAPI Configuration for \(agent.displayName)"
         
         guard fileManager.fileExists(atPath: profilePath) else { return }
         
@@ -99,7 +99,7 @@ actor ShellProfileManager {
         agent: CLIAgent
     ) -> Bool {
         let profilePath = getProfilePath(for: shell)
-        let marker = "# CLIProxyAPI Configuration for \(agent.displayName)"
+        let marker = "# YoloAPI Configuration for \(agent.displayName)"
         
         guard let content = try? String(contentsOfFile: profilePath, encoding: .utf8) else {
             return false

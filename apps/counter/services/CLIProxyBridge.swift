@@ -2,11 +2,11 @@ import Foundation
 import Network
 import SwiftUI
 
-/// A lightweight TCP proxy that forwards requests to CLIProxyAPI while
+/// A lightweight TCP proxy that forwards requests to YoloAPI while
 /// ensuring fresh connections by forcing "Connection: close" on all requests.
 ///
 /// Architecture:
-///   Client (Cursor/VSCode) → CLIProxyBridge (User Port) → CLIProxyAPI (Internal Port)
+///   Client (Cursor/VSCode) → CLIProxyBridge (User Port) → YoloAPI (Internal Port)
 @MainActor
 final class CLIProxyBridge: ObservableObject {
     
@@ -19,7 +19,7 @@ final class CLIProxyBridge: ObservableObject {
     /// IMPORTANT: This should NOT have a default value. Always call configure() before start().
     @Published private(set) var listenPort: UInt16 = 0
 
-    /// The port CLIProxyAPI runs on (internal port)
+    /// The port YoloAPI runs on (internal port)
     /// IMPORTANT: This should NOT have a default value. Always call configure() before start().
     @Published private(set) var targetPort: UInt16 = 0
     

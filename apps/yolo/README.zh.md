@@ -21,7 +21,7 @@
   <strong>macOS 上 AI 编程助手的终极控制中心。</strong>
 </p>
 
-Yolo 是一款原生 macOS 应用，用于管理 **CLIProxyAPI** ——为你的 AI 编程代理提供动力的本地代理服务器。它帮助你在一个地方管理多个 AI 账号、跟踪配额并配置 CLI 工具。
+Yolo 是一款原生 macOS 应用，用于管理 **YoloAPI** ——为你的 AI 编程代理提供动力的本地代理服务器。它帮助你在一个地方管理多个 AI 账号、跟踪配额并配置 CLI 工具。
 
 ## ✨ 功能特性
 
@@ -105,7 +105,7 @@ brew install --cask yolo
    - 选择 “Yolo” scheme
    - 按下 `Cmd + R` 构建并运行
 
-> 应用首次启动时会自动下载 `CLIProxyAPI` 二进制文件。
+> 应用首次启动时会自动下载 `YoloAPI` 二进制文件。
 
 ## 📖 使用方法
 

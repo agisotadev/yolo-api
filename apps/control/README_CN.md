@@ -1,25 +1,25 @@
-# CLI Proxy API 管理中心
+# Yolo API 管理中心
 
-用于管理与排障 **CLI Proxy API** 的单文件 WebUI（React + TypeScript），通过 **Management API** 完成配置、凭据、日志与统计等运维工作。
+用于管理与排障 **Yolo API** 的单文件 WebUI（React + TypeScript），通过 **Management API** 完成配置、凭据、日志与统计等运维工作。
 
 [English](README.md)
 
-**主项目**: https://github.com/zedmd/CLIProxyAPI  
-**示例地址**: https://remote.router-for.me/  
+**主项目**: https://github.com/zedmd/YoloAPI  
+**示例地址**: https://api.zed.md/  
 **最低版本要求**: ≥ 6.3.0（推荐 ≥ 6.5.0）
 
 Since version 6.0.19, the WebUI ships with the main program; access it via `/management.html` on the API port once the service is running.
 
 ## 这是什么（以及不是什么）
 
-- 本仓库只包含 Web 管理界面本身，通过 CLI Proxy API 的 **Management API**（`/v0/management`）读取/修改配置、上传凭据、查看日志与使用统计。
+- 本仓库只包含 Web 管理界面本身，通过 Yolo API 的 **Management API**（`/v0/management`）读取/修改配置、上传凭据、查看日志与使用统计。
 - 它 **不是** 代理本体，不参与流量转发。
 
 ## 快速开始
 
-### 方式 A：使用 CLIProxyAPI 自带的 WebUI（推荐）
+### 方式 A：使用 YoloAPI 自带的 WebUI（推荐）
 
-1. 启动 CLI Proxy API 服务。
+1. 启动 Yolo API 服务。
 2. 打开：`http://<host>:<api_port>/management.html`
 3. 输入 **管理密钥** 并连接。
 
@@ -32,7 +32,7 @@ npm install
 npm run dev
 ```
 
-打开 `http://localhost:5173`，然后连接到你的 CLI Proxy API 实例。
+打开 `http://localhost:5173`，然后连接到你的 Yolo API 实例。
 
 ### 方式 C：构建单文件 HTML
 
@@ -42,7 +42,7 @@ npm run build
 ```
 
 - 构建产物：`dist/index.html`（资源已全部内联）。
-- 在 CLIProxyAPI 的发布流程里会重命名为 `management.html`。
+- 在 YoloAPI 的发布流程里会重命名为 `management.html`。
 - 本地预览：`npm run preview`
 
 提示：直接用 `file://` 打开 `dist/index.html` 可能遇到浏览器 CORS 限制；更稳妥的方式是用预览/静态服务器打开。

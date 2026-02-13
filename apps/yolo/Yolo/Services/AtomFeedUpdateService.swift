@@ -3,7 +3,7 @@
 //  Yolo
 //
 //  Efficient update checking with ETag caching.
-//  - CLIProxyAPI: GitHub Atom feed
+//  - YoloAPI: GitHub Atom feed
 //  - Yolo app: Sparkle appcast at yolo.zed.md
 //
 
@@ -65,13 +65,13 @@ final class AtomFeedUpdateService {
 
     // MARK: - Observable Properties
 
-    /// Whether CLIProxyAPI has an update available
+    /// Whether YoloAPI has an update available
     private(set) var cliProxyUpdateAvailable: Bool = false
 
-    /// Latest available CLIProxyAPI version
+    /// Latest available YoloAPI version
     private(set) var latestCLIProxyVersion: String?
 
-    /// Last time CLIProxyAPI was checked
+    /// Last time YoloAPI was checked
     private(set) var lastCLIProxyCheck: Date?
 
     /// Whether a check is in progress
@@ -107,7 +107,7 @@ final class AtomFeedUpdateService {
 
     // MARK: - Public API
 
-    /// Check for CLIProxyAPI updates using Atom feed with ETag caching.
+    /// Check for YoloAPI updates using Atom feed with ETag caching.
     /// Returns the latest version if an update is available, nil if up-to-date or error.
     func checkForCLIProxyUpdate(currentVersion: String?) async -> (latestVersion: String?, isNewRelease: Bool) {
         let result = await fetchAtomFeed(
@@ -211,7 +211,7 @@ final class AtomFeedUpdateService {
 
     // MARK: - Background Polling
 
-    /// Start background polling for CLIProxyAPI updates.
+    /// Start background polling for YoloAPI updates.
     /// Polls every 5 minutes using ETag caching for efficiency.
     /// - Parameter getCurrentVersion: Closure that returns the current installed version
     func startPolling(getCurrentVersion: @escaping () -> String?) {
@@ -268,7 +268,7 @@ final class AtomFeedUpdateService {
                 // Send system notification
                 if let version = latestVersion {
                     NotificationManager.shared.notifyUpgradeAvailable(version: version)
-                    NSLog("[AtomFeedUpdateService] New CLIProxyAPI version available: \(version)")
+                    NSLog("[AtomFeedUpdateService] New YoloAPI version available: \(version)")
                 }
             }
         } else {
@@ -289,9 +289,9 @@ final class AtomFeedUpdateService {
         cliProxyUpdateAvailable = isNewer && latestVersion != nil
 
         if cliProxyUpdateAvailable, let version = latestVersion {
-            NSLog("[AtomFeedUpdateService] Manual check: CLIProxyAPI \(version) available")
+            NSLog("[AtomFeedUpdateService] Manual check: YoloAPI \(version) available")
         } else {
-            NSLog("[AtomFeedUpdateService] Manual check: CLIProxyAPI is up to date")
+            NSLog("[AtomFeedUpdateService] Manual check: YoloAPI is up to date")
         }
     }
 

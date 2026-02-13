@@ -1,6 +1,6 @@
 //
 //  ProxyVersionModels.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Models for managed proxy versioning and compatibility checking.
 //

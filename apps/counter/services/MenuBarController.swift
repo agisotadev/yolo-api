@@ -670,8 +670,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
       builtIn.state = (activeId != UnifiedProviderID.autoProxyId) ? .on : .off
       menu.addItem(builtIn)
 
-      // Auto-Proxy (CliProxyAPI) option
-      let autoProxy = actionItem(title: "Auto-Proxy (CliProxyAPI)", action: #selector(handleSelectProvider(_:)))
+      // Auto-Proxy (YoloAPI) option
+      let autoProxy = actionItem(title: "Auto-Proxy (YoloAPI)", action: #selector(handleSelectProvider(_:)))
       autoProxy.representedObject = ProviderSelection(consumer: nil, providerId: UnifiedProviderID.autoProxyId, isGemini: true)
       autoProxy.state = (activeId == UnifiedProviderID.autoProxyId) ? .on : .off
       menu.addItem(autoProxy)
@@ -692,8 +692,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     builtIn.state = (activeId != UnifiedProviderID.autoProxyId) ? .on : .off
     menu.addItem(builtIn)
 
-    // Auto-Proxy (CliProxyAPI) option
-    let autoProxy = actionItem(title: "Auto-Proxy (CliProxyAPI)", action: #selector(handleSelectProvider(_:)))
+    // Auto-Proxy (YoloAPI) option
+    let autoProxy = actionItem(title: "Auto-Proxy (YoloAPI)", action: #selector(handleSelectProvider(_:)))
     autoProxy.representedObject = ProviderSelection(consumer: consumer, providerId: UnifiedProviderID.autoProxyId)
     autoProxy.state = (activeId == UnifiedProviderID.autoProxyId) ? .on : .off
     menu.addItem(autoProxy)
@@ -1467,7 +1467,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let provider = all.first(where: { $0.id == apiId })
         try await CodexConfigService().applyProviderFromRegistry(provider)
       } else {
-        // For OAuth accounts and Auto-Proxy, no need to apply (handled by CLI Proxy API)
+        // For OAuth accounts and Auto-Proxy, no need to apply (handled by Yolo API)
         try await CodexConfigService().applyProviderFromRegistry(nil)
       }
     } catch {
@@ -1515,7 +1515,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
       return
     }
 
-    // For OAuth accounts and Auto-Proxy, no need to configure settings (handled by CLI Proxy API)
+    // For OAuth accounts and Auto-Proxy, no need to configure settings (handled by Yolo API)
     if isOAuth || isAutoProxy {
       return
     }
@@ -1566,7 +1566,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
   private func applyGeminiProviderSelection(providerId: String?) async {
     guard let preferences else { return }
     // For Gemini, just update preferences.geminiProxyProviderId
-    // No need to apply provider configuration (handled by CLI Proxy API or built-in)
+    // No need to apply provider configuration (handled by Yolo API or built-in)
     preferences.geminiProxyProviderId = providerId
   }
 

@@ -6,7 +6,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { AuthState, LoginCredentials, ConnectionStatus } from '@/types';
-import { STORAGE_KEY_AUTH } from '@/utils/constants';
+import { DEFAULT_API_BASE_URL, DEFAULT_API_PORT, STORAGE_KEY_AUTH } from '@/utils/constants';
 import { secureStorage } from '@/services/storage/secureStorage';
 import { apiClient } from '@/services/api/client';
 import { useConfigStore } from './useConfigStore';
@@ -26,6 +26,11 @@ interface AuthStoreState extends AuthState {
 }
 
 let restoreSessionPromise: Promise<boolean> | null = null;
+const DOMAIN_DEFAULT_API_BASE = normalizeApiBase(DEFAULT_API_BASE_URL);
+const LOCAL_API_FALLBACKS = [
+  normalizeApiBase(`http://127.0.0.1:${DEFAULT_API_PORT}`),
+  normalizeApiBase(`http://localhost:${DEFAULT_API_PORT}`)
+];
 
 export const useAuthStore = create<AuthStoreState>()(
   persist(
@@ -87,49 +92,61 @@ export const useAuthStore = create<AuthStoreState>()(
 
       // 登录
       login: async (credentials) => {
-        const apiBase = normalizeApiBase(credentials.apiBase);
+        const apiBase = normalizeApiBase(credentials.apiBase || DOMAIN_DEFAULT_API_BASE);
         const managementKey = credentials.managementKey.trim();
         const rememberPassword = credentials.rememberPassword ?? get().rememberPassword ?? false;
 
-        try {
-          set({ connectionStatus: 'connecting' });
-
-          // 配置 API 客户端
-          apiClient.setConfig({
-            apiBase,
-            managementKey
-          });
-
-          // 测试连接 - 获取配置
-          await useConfigStore.getState().fetchConfig(undefined, true);
-
-          // 登录成功
-          set({
-            isAuthenticated: true,
-            apiBase,
-            managementKey,
-            rememberPassword,
-            connectionStatus: 'connected',
-            connectionError: null
-          });
-          if (rememberPassword) {
-            localStorage.setItem('isLoggedIn', 'true');
-          } else {
-            localStorage.removeItem('isLoggedIn');
-          }
-        } catch (error: unknown) {
-          const message =
-            error instanceof Error
-              ? error.message
-              : typeof error === 'string'
-                ? error
-                : 'Connection failed';
-          set({
-            connectionStatus: 'error',
-            connectionError: message || 'Connection failed'
-          });
-          throw error;
+        const candidates = new Set<string>([apiBase]);
+        if (apiBase === DOMAIN_DEFAULT_API_BASE) {
+          LOCAL_API_FALLBACKS.forEach((fallback) => candidates.add(fallback));
         }
+
+        let lastError: unknown;
+
+        for (const candidateBase of candidates) {
+          try {
+            set({ connectionStatus: 'connecting' });
+
+            // 配置 API 客户端
+            apiClient.setConfig({
+              apiBase: candidateBase,
+              managementKey
+            });
+
+            // 测试连接 - 获取配置
+            await useConfigStore.getState().fetchConfig(undefined, true);
+
+            // 登录成功
+            set({
+              isAuthenticated: true,
+              apiBase: candidateBase,
+              managementKey,
+              rememberPassword,
+              connectionStatus: 'connected',
+              connectionError: null
+            });
+            if (rememberPassword) {
+              localStorage.setItem('isLoggedIn', 'true');
+            } else {
+              localStorage.removeItem('isLoggedIn');
+            }
+            return;
+          } catch (error) {
+            lastError = error;
+          }
+        }
+
+        const message =
+          lastError instanceof Error
+            ? lastError.message
+            : typeof lastError === 'string'
+              ? lastError
+              : 'Connection failed';
+        set({
+          connectionStatus: 'error',
+          connectionError: message || 'Connection failed'
+        });
+        throw (lastError ?? new Error(message || 'Connection failed'));
       },
 
       // 登出

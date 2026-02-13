@@ -1,6 +1,6 @@
 //
 //  OnboardingFlow.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Multi-step onboarding wizard for new users
 //

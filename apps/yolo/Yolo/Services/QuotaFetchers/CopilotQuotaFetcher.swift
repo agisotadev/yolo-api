@@ -235,7 +235,7 @@ actor CopilotQuotaFetcher {
         }
     }
     
-    func fetchAllCopilotQuotas(authDir: String = "~/.cli-proxy-api") async -> [String: ProviderQuotaData] {
+    func fetchAllCopilotQuotas(authDir: String = "~/.yoloapi") async -> [String: ProviderQuotaData] {
         let expandedPath = NSString(string: authDir).expandingTildeInPath
         let fileManager = FileManager.default
         
@@ -405,7 +405,7 @@ actor CopilotQuotaFetcher {
     }
 
     /// Fetch available models for all Copilot accounts
-    func fetchAllAvailableModels(authDir: String = "~/.cli-proxy-api") async -> [CopilotModelInfo] {
+    func fetchAllAvailableModels(authDir: String = "~/.yoloapi") async -> [CopilotModelInfo] {
         let expandedPath = NSString(string: authDir).expandingTildeInPath
         let fileManager = FileManager.default
 
@@ -428,7 +428,7 @@ actor CopilotQuotaFetcher {
     }
 
     /// Get only the models that are available for the user (model_picker_enabled == true)
-    func fetchUserAvailableModelIds(authDir: String = "~/.cli-proxy-api") async -> Set<String> {
+    func fetchUserAvailableModelIds(authDir: String = "~/.yoloapi") async -> Set<String> {
         let models = await fetchAllAvailableModels(authDir: authDir)
         return Set(models.filter { $0.isAvailable }.map { $0.id })
     }

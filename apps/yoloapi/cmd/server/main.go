@@ -1,4 +1,4 @@
-// Package main provides the entry point for the CLI Proxy API server.
+// Package main provides the entry point for the Yolo API server.
 // This server acts as a proxy that provides OpenAI/Gemini/Claude compatible API interfaces
 // for CLI models, allowing CLI models to be used with tools and libraries designed for standard AI APIs.
 package main
@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
+	log "github.com/sirupsen/logrus"
 	configaccess "github.com/zedmd/yoloapi/internal/access/config_access"
 	"github.com/zedmd/yoloapi/internal/auth/kiro"
 	"github.com/zedmd/yoloapi/internal/buildinfo"
@@ -30,7 +31,6 @@ import (
 	"github.com/zedmd/yoloapi/internal/util"
 	sdkAuth "github.com/zedmd/yoloapi/sdk/auth"
 	coreauth "github.com/zedmd/yoloapi/sdk/cliproxy/auth"
-	log "github.com/sirupsen/logrus"
 )
 
 var (
@@ -65,7 +65,7 @@ func setKiroIncognitoMode(cfg *config.Config, useIncognito, noIncognito bool) {
 // It parses command-line flags, loads configuration, and starts the appropriate
 // service based on the provided flags (login, codex-login, or server mode).
 func main() {
-	fmt.Printf("CLIProxyAPI Version: %s, Commit: %s, BuiltAt: %s\n", buildinfo.Version, buildinfo.Commit, buildinfo.BuildDate)
+	fmt.Printf("YoloAPI Version: %s, Commit: %s, BuiltAt: %s\n", buildinfo.Version, buildinfo.Commit, buildinfo.BuildDate)
 
 	// Command-line flags to control the application's behavior.
 	var login bool
@@ -444,7 +444,7 @@ func main() {
 		return
 	}
 
-	log.Infof("CLIProxyAPI Version: %s, Commit: %s, BuiltAt: %s", buildinfo.Version, buildinfo.Commit, buildinfo.BuildDate)
+	log.Infof("YoloAPI Version: %s, Commit: %s, BuiltAt: %s", buildinfo.Version, buildinfo.Commit, buildinfo.BuildDate)
 
 	// Set the log level based on the configuration.
 	util.SetLogLevel(cfg)

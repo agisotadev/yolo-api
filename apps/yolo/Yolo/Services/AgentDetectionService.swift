@@ -227,7 +227,10 @@ actor AgentDetectionService {
             
             if fileManager.fileExists(atPath: expandedPath) {
                 if let content = try? String(contentsOfFile: expandedPath, encoding: .utf8) {
-                    if content.contains("127.0.0.1") || content.contains("localhost") || content.contains("cliproxyapi") {
+                    if content.contains("127.0.0.1") ||
+                        content.contains("localhost") ||
+                        content.contains("yoloapi") ||
+                        content.contains("cliproxyapi") {
                         return true
                     }
                 }

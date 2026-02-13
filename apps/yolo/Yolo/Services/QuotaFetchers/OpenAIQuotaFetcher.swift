@@ -162,7 +162,7 @@ actor OpenAIQuotaFetcher {
         }
     }
 
-    func fetchAllCodexQuotas(authDir: String = "~/.cli-proxy-api") async -> [String: ProviderQuotaData] {
+    func fetchAllCodexQuotas(authDir: String = "~/.yoloapi") async -> [String: ProviderQuotaData] {
         let expandedPath = NSString(string: authDir).expandingTildeInPath
         let fileManager = FileManager.default
         
@@ -313,7 +313,7 @@ nonisolated struct CodexAuthFile: Codable, Sendable {
     let idToken: String?
     let refreshToken: String?
     let type: String?
-    // Fields preserved during token refresh (used by CLIProxyAPI)
+    // Fields preserved during token refresh (used by YoloAPI)
     var prefix: String?
     var proxyUrl: String?
     

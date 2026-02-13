@@ -1,6 +1,6 @@
 //
 //  TraeQuotaFetcher.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Fetches quota from Trae (ByteDance) using stored auth tokens
 //  Reads auth from Trae's storage.json file

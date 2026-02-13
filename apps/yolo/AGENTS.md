@@ -4,7 +4,7 @@
 
 ## Overview
 
-Native macOS menu bar app (SwiftUI) for managing CLIProxyAPI - local proxy server for AI coding agents. Multi-provider OAuth, quota tracking, CLI tool configuration.
+Native macOS menu bar app (SwiftUI) for managing YoloAPI - local proxy server for AI coding agents. Multi-provider OAuth, quota tracking, CLI tool configuration.
 
 **Stack:** Swift 6, SwiftUI, macOS 15+, Xcode 16+, Sparkle (auto-update)
 
@@ -42,7 +42,7 @@ docs/                         # Architecture docs
 |--------|------|----------|------|
 | `CLIProxyManager` | Class | Services/ | Proxy lifecycle, binary management, auth commands |
 | `QuotaViewModel` | Class | ViewModels/ | Central state: quotas, auth, providers, logs |
-| `ManagementAPIClient` | Actor | Services/ | HTTP client for CLIProxyAPI |
+| `ManagementAPIClient` | Actor | Services/ | HTTP client for YoloAPI |
 | `AIProvider` | Enum | Models/ | Provider definitions (13 providers) |
 | `CLIAgent` | Enum | Models/ | CLI agent definitions (6 agents) |
 | `StatusBarManager` | Class | Services/ | Menu bar icon and menu |
@@ -137,7 +137,7 @@ From code comments - **never violate**:
 - ProxyStorageManager: **never delete current** version
 - AgentConfigurationService: backups **never overwritten**
 - ProxyBridge: target host **always localhost**
-- CLIProxyManager: base URL **always points to CLIProxyAPI directly**
+- CLIProxyManager: base URL **always points to YoloAPI directly**
 
 ## Key Patterns
 

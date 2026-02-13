@@ -366,7 +366,7 @@ fi
 	desktopPath := getLinuxDesktopPath()
 	desktopContent := fmt.Sprintf(`[Desktop Entry]
 Name=Kiro OAuth Handler
-Comment=Handle kiro:// protocol for CLI Proxy API authentication
+Comment=Handle kiro:// protocol for Yolo API authentication
 Exec=%s %%u
 Type=Application
 Terminal=false
@@ -423,7 +423,7 @@ func installWindowsHandler(handlerPort int) error {
 	}
 
 	// Create handler script (PowerShell)
-	scriptDir := filepath.Join(homeDir, ".cliproxyapi")
+	scriptDir := filepath.Join(homeDir, ".yoloapi")
 	if err := os.MkdirAll(scriptDir, 0755); err != nil {
 		return fmt.Errorf("failed to create script directory: %w", err)
 	}
@@ -506,7 +506,7 @@ func uninstallWindowsHandler() error {
 
 	// Remove scripts
 	homeDir, _ := os.UserHomeDir()
-	scriptDir := filepath.Join(homeDir, ".cliproxyapi")
+	scriptDir := filepath.Join(homeDir, ".yoloapi")
 	_ = os.Remove(filepath.Join(scriptDir, "kiro-oauth-handler.ps1"))
 	_ = os.Remove(filepath.Join(scriptDir, "kiro-oauth-handler.bat"))
 
@@ -544,7 +544,7 @@ func installDarwinHandler(handlerPort int) error {
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key>
-    <string>com.cliproxyapi.kiro-oauth-handler</string>
+    <string>com.yoloapi.kiro-oauth-handler</string>
     <key>CFBundleName</key>
     <string>KiroOAuthHandler</string>
     <key>CFBundleExecutable</key>

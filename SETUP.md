@@ -8,7 +8,7 @@ This monorepo contains four rebranded applications:
 |-----|----------|--------|-------------|
 | Counter | codmate | counter.zed.md | macOS AI session manager |
 | Yolo | quotio | yolo.zed.md | macOS menu bar for API proxy |
-| YoloAPI | CLIProxyAPIPlus | api.zed.md | AI API proxy server |
+| YoloAPI | YoloAPI | api.zed.md | AI API proxy server |
 | Control | Cli-Proxy-API-Management-Center | control.zed.md | Web management UI |
 
 ## Build Status
@@ -110,7 +110,7 @@ See `infra/ansible/templates/Caddyfile.j2` for example configuration.
 All apps have been fully rebranded from their original names:
 - CodMate → Counter
 - Quotio → Yolo
-- CLIProxyAPIPlus → YoloAPI
+- YoloAPI → YoloAPI
 - Cli-Proxy-API-Management-Center → Control
 
 GitHub references updated to zed.md domains.
@@ -144,7 +144,7 @@ go test ./... -v
 
 ## Security Notes
 
-- API keys and tokens are stored in `~/.cli-proxy-api/`
+- API keys and tokens are stored in `~/.yoloapi/`
 - OAuth tokens use platform keychains
 - Management API requires secret key
 - api.zed.md should be headscale-only

@@ -1639,7 +1639,7 @@ func determineAgenticMode(model string) (isAgentic, isChatOnly bool) {
 // 3. Check for client_id + client_secret presence (AWS SSO OIDC signature)
 func getEffectiveProfileArn(auth *cliproxyauth.Auth, profileArn string) string {
 	if auth != nil && auth.Metadata != nil {
-		// Check 1: auth_method field (from CLIProxyAPI tokens)
+		// Check 1: auth_method field (from YoloAPI tokens)
 		if authMethod, ok := auth.Metadata["auth_method"].(string); ok && (authMethod == "builder-id" || authMethod == "idc") {
 			return "" // AWS SSO OIDC - don't include profileArn
 		}
@@ -1670,7 +1670,7 @@ func getEffectiveProfileArn(auth *cliproxyauth.Auth, profileArn string) string {
 // 3. Check for client_id + client_secret presence (AWS SSO OIDC signature)
 func getEffectiveProfileArnWithWarning(auth *cliproxyauth.Auth, profileArn string) string {
 	if auth != nil && auth.Metadata != nil {
-		// Check 1: auth_method field (from CLIProxyAPI tokens)
+		// Check 1: auth_method field (from YoloAPI tokens)
 		if authMethod, ok := auth.Metadata["auth_method"].(string); ok && (authMethod == "builder-id" || authMethod == "idc") {
 			return "" // AWS SSO OIDC - don't include profileArn
 		}

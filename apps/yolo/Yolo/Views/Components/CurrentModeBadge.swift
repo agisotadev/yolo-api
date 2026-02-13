@@ -1,6 +1,6 @@
 //
 //  CurrentModeBadge.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Compact badge showing current operating mode in sidebar footer
 //

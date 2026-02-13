@@ -1,6 +1,6 @@
 //
 //  CustomProviderService.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Service for managing custom AI provider configurations.
 //  Handles CRUD operations, persistence, and YAML config generation.
@@ -164,7 +164,7 @@ final class CustomProviderService {
         enabledProviders.toYAMLSections()
     }
     
-    /// Update the CLIProxyAPI config file to include custom providers
+    /// Update the YoloAPI config file to include custom providers
     func syncToConfigFile(configPath: String) throws {
         guard fileManager.fileExists(atPath: configPath) else {
             throw CustomProviderError.configFileNotFound

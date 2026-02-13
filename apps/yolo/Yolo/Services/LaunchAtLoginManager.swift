@@ -1,6 +1,6 @@
 //
 //  LaunchAtLoginManager.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Manages "Launch at Login" functionality using SMAppService.
 //  Implements best practices from Rectangle, Stats, and SwiftBar.

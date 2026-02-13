@@ -5,7 +5,7 @@ import AppKit
 
 /// Simplified provider picker for CLI settings with only two options:
 /// - Default (Built-in): Use CLI's built-in provider
-/// - Auto-Proxy (CliProxyAPI): Route through CLI Proxy API
+/// - Auto-Proxy (YoloAPI): Route through Yolo API
 struct SimpleProviderPicker: View {
   let builtInTitle: String
   let autoProxyTitle: String
@@ -32,9 +32,9 @@ struct SimpleProviderPicker: View {
 
   init(
     builtInTitle: String = "Default (Built-in)",
-    autoProxyTitle: String = "Auto-Proxy (CliProxyAPI)",
+    autoProxyTitle: String = "Auto-Proxy (YoloAPI)",
     builtInTooltip: String = "Use CLI's built-in provider configuration",
-    autoProxyTooltip: String = "Route all requests through CliProxyAPI for unified provider management",
+    autoProxyTooltip: String = "Route all requests through YoloAPI for unified provider management",
     providerId: Binding<String?>
   ) {
     self.builtInTitle = builtInTitle

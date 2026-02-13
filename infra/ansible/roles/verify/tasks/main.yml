@@ -1,7 +1,7 @@
 - name: Verify no critical legacy names remain in top-level docs
   ansible.builtin.shell: |
     set -e
-    ! rg -n 'CodMate|Quotio|CLIProxyAPI Plus|CLI Proxy API Management Center' \
+    ! rg -n 'CodMate|Quotio|CLIProxyAPI Plus|Yolo API Management Center' \
       '{{ apps_root }}/counter/README.md' '{{ apps_root }}/yolo/README.md' \
       '{{ apps_root }}/yoloapi/README.md' '{{ apps_root }}/control/README.md'
   args:

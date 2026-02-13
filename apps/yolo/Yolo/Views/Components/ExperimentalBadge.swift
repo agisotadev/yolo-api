@@ -1,6 +1,6 @@
 //
 //  ExperimentalBadge.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Small badge indicating experimental/unstable features
 //

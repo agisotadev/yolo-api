@@ -1,6 +1,6 @@
 //
 //  LogsViewModel.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Extracted from QuotaViewModel to reduce memory footprint.
 //  This ViewModel is only instantiated when the Logs screen is visible.

@@ -1,6 +1,6 @@
 //
 //  CLIExecutor.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Utility for executing CLI commands and parsing output
 //  Used for quota-only mode to run commands like `claude /usage`, `codex /status`, etc.

@@ -1919,14 +1919,14 @@ struct AboutTab: View {
                 .font(.title)
                 .fontWeight(.bold)
             
-            Text("CLIProxyAPI GUI Wrapper")
+            Text("YoloAPI Desktop Wrapper")
                 .foregroundStyle(.secondary)
             
             Text("Version 1.0")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
             
-            Link("GitHub: CLIProxyAPI", destination: URL(string: "https://github.com/zedmd/CLIProxyAPI")!)
+            Link("GitHub: YoloAPI", destination: URL(string: "https://github.com/yolorollo/yolo-api/tree/main/apps/yoloapi")!)
                 .buttonStyle(.bordered)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -2090,17 +2090,17 @@ struct AboutScreen: View {
                 spacing: 12
             ) {
                 LinkCard(
-                    title: "GitHub: Yolo",
+                    title: "GitHub: Yolo App",
                     icon: "link",
                     color: .blue,
-                    url: URL(string: "https://github.com/zedmd/yolo")!
+                    url: URL(string: "https://github.com/yolorollo/yolo-api/tree/main/apps/yolo")!
                 )
                 
                 LinkCard(
-                    title: "GitHub: CLIProxyAPI",
+                    title: "GitHub: YoloAPI",
                     icon: "link",
                     color: .purple,
-                    url: URL(string: "https://github.com/zedmd/CLIProxyAPI")!
+                    url: URL(string: "https://github.com/yolorollo/yolo-api/tree/main/apps/yoloapi")!
                 )
                 
                 LinkCard(

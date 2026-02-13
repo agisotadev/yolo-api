@@ -2,7 +2,7 @@
 //  ProxyBridge.swift
 //  Yolo - TCP Proxy Bridge for Connection Management
 //
-//  This proxy sits between CLI tools and CLIProxyAPI to solve the stale
+//  This proxy sits between CLI tools and YoloAPI to solve the stale
 //  connection issue. By forcing "Connection: close" on every request,
 //  we prevent HTTP keep-alive connections from becoming stale after idle periods.
 //
@@ -10,7 +10,7 @@
 //  resolves it to real models and automatically retries on quota exhaustion.
 //
 //  Architecture:
-//    CLI Tools → ProxyBridge (user port) → CLIProxyAPI (internal port)
+//    CLI Tools → ProxyBridge (user port) → YoloAPI (internal port)
 //
 
 import Foundation
@@ -91,7 +91,7 @@ struct FallbackContext: Sendable {
     )
 }
 
-/// A lightweight TCP proxy that forwards requests to CLIProxyAPI while
+/// A lightweight TCP proxy that forwards requests to YoloAPI while
 /// ensuring fresh connections by forcing "Connection: close" on all requests.
 @MainActor
 @Observable
@@ -105,7 +105,7 @@ final class ProxyBridge {
     /// The port this proxy listens on (user-facing port)
     private(set) var listenPort: UInt16 = 8080
     
-    /// The port CLIProxyAPI runs on (internal port)
+    /// The port YoloAPI runs on (internal port)
     private(set) var targetPort: UInt16 = 18080
     
     /// Target host (always localhost)
@@ -161,7 +161,7 @@ final class ProxyBridge {
     /// Configure the proxy ports
     /// - Parameters:
     ///   - listenPort: The port to listen on (user-facing)
-    ///   - targetPort: The port CLIProxyAPI runs on
+    ///   - targetPort: The port YoloAPI runs on
     func configure(listenPort: UInt16, targetPort: UInt16) {
         self.listenPort = listenPort
         self.targetPort = targetPort
@@ -665,7 +665,7 @@ final class ProxyBridge {
         targetHost: String,
         fallbackContext: FallbackContext
     ) {
-        // Create connection to CLIProxyAPI
+        // Create connection to YoloAPI
         guard let port = NWEndpoint.Port(rawValue: targetPort) else {
             sendError(to: originalConnection, statusCode: 500, message: "Invalid target port")
             return

@@ -1,15 +1,15 @@
 //
 //  ProxyStorageManager.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Manages versioned proxy storage with symlink-based version switching.
 //
 //  Storage Layout:
 //  ~/.yolo/proxy/
 //   ├─ v1.2.3/
-//   │   └─ CLIProxyAPI
+//   │   └─ YoloAPI
 //   ├─ v1.3.0/
-//   │   └─ CLIProxyAPI
+//   │   └─ YoloAPI
 //   └─ current → v1.2.3
 //
 
@@ -24,7 +24,17 @@ final class ProxyStorageManager {
     private let fileManager = FileManager.default
     private let proxyDir: URL
     private let currentSymlink: URL
-    private static let binaryName = "CLIProxyAPI"
+    private static let preferredBinaryName = "YoloAPI"
+    private static let compatibilityBinaryNames = [
+        "CLIProxyAPI",
+        "cli-proxy-api",
+        "yoloapi",
+        "claude-code-proxy",
+        "proxy"
+    ]
+    private static var discoverableBinaryNames: [String] {
+        [preferredBinaryName] + compatibilityBinaryNames
+    }
     
     private init() {
         guard let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
@@ -40,8 +50,7 @@ final class ProxyStorageManager {
     
     /// Path to the currently active proxy binary.
     var currentBinaryPath: String? {
-        let binaryPath = currentSymlink.appendingPathComponent(Self.binaryName).path
-        return fileManager.fileExists(atPath: binaryPath) ? binaryPath : nil
+        resolveBinaryPath(in: currentSymlink)
     }
     
     /// Check if any proxy version is installed.
@@ -95,8 +104,7 @@ final class ProxyStorageManager {
             }
             
             // Check if the binary exists inside
-            let binaryPath = url.appendingPathComponent(Self.binaryName).path
-            guard fileManager.fileExists(atPath: binaryPath) else { return nil }
+            guard let binaryPath = resolveBinaryPath(in: url) else { return nil }
             
             let version = String(name.dropFirst()) // Remove "v" prefix
             let creationDate = (try? fileManager.attributesOfItem(atPath: url.path)[.creationDate] as? Date) ?? Date()
@@ -114,9 +122,7 @@ final class ProxyStorageManager {
     /// Get the binary path for a specific version.
     func getBinaryPath(for version: String) -> String? {
         let versionDir = proxyDir.appendingPathComponent("v\(version)")
-        let binaryPath = versionDir.appendingPathComponent(Self.binaryName).path
-        
-        return fileManager.fileExists(atPath: binaryPath) ? binaryPath : nil
+        return resolveBinaryPath(in: versionDir)
     }
     
     // MARK: - Installation
@@ -129,10 +135,10 @@ final class ProxyStorageManager {
     /// - Returns: The installed version info
     func installVersion(version: String, binaryData: Data, assetName: String) async throws -> InstalledProxyVersion {
         let versionDir = proxyDir.appendingPathComponent("v\(version)")
-        let binaryPath = versionDir.appendingPathComponent(Self.binaryName)
+        let binaryPath = versionDir.appendingPathComponent(Self.preferredBinaryName)
         
         // Check if already installed
-        if fileManager.fileExists(atPath: binaryPath.path) {
+        if resolveBinaryPath(in: versionDir) != nil || fileManager.fileExists(atPath: binaryPath.path) {
             throw ProxyUpgradeError.versionAlreadyInstalled(version)
         }
         
@@ -258,6 +264,16 @@ final class ProxyStorageManager {
     }
     
     // MARK: - Private Helpers
+
+    private func resolveBinaryPath(in directory: URL) -> String? {
+        for name in Self.discoverableBinaryNames {
+            let candidate = directory.appendingPathComponent(name).path
+            if fileManager.fileExists(atPath: candidate) {
+                return candidate
+            }
+        }
+        return nil
+    }
     
     private func extractAndInstall(data: Data, assetName: String, destination: URL) async throws {
         let tempDir = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -357,7 +373,7 @@ final class ProxyStorageManager {
             includingPropertiesForKeys: [.isExecutableKey, .isRegularFileKey]
         )
         
-        let binaryNames = ["CLIProxyAPI", "cli-proxy-api", "yoloapi", "claude-code-proxy", "proxy"]
+        let binaryNames = Self.discoverableBinaryNames
         
         // Check for known binary names first
         for name in binaryNames {

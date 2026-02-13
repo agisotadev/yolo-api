@@ -436,7 +436,7 @@ nonisolated struct AntigravityAuthFile: Codable, Sendable {
     let refreshToken: String?
     let timestamp: Int?
     let type: String?
-    // Fields preserved during token refresh (used by CLIProxyAPI)
+    // Fields preserved during token refresh (used by YoloAPI)
     var prefix: String?
     var projectId: String?
     var proxyUrl: String?
@@ -686,7 +686,7 @@ actor AntigravityQuotaFetcher {
         return await fetchSubscriptionInfo(accessToken: accessToken)
     }
 
-    func fetchAllSubscriptionInfo(authDir: String = "~/.cli-proxy-api") async -> [String: SubscriptionInfo] {
+    func fetchAllSubscriptionInfo(authDir: String = "~/.yoloapi") async -> [String: SubscriptionInfo] {
         let expandedPath = NSString(string: authDir).expandingTildeInPath
         let fileManager = FileManager.default
 
@@ -767,7 +767,7 @@ actor AntigravityQuotaFetcher {
         return (quota, subscription)
     }
 
-    func fetchAllAntigravityQuotas(authDir: String = "~/.cli-proxy-api") async -> [String: ProviderQuotaData] {
+    func fetchAllAntigravityQuotas(authDir: String = "~/.yoloapi") async -> [String: ProviderQuotaData] {
         let expandedPath = NSString(string: authDir).expandingTildeInPath
         let fileManager = FileManager.default
 
@@ -809,7 +809,7 @@ actor AntigravityQuotaFetcher {
 
     /// Fetch all Antigravity data (quotas + subscriptions) in one call
     /// This avoids duplicate API calls by reusing cached subscription info
-    func fetchAllAntigravityData(authDir: String = "~/.cli-proxy-api") async -> (quotas: [String: ProviderQuotaData], subscriptions: [String: SubscriptionInfo]) {
+    func fetchAllAntigravityData(authDir: String = "~/.yoloapi") async -> (quotas: [String: ProviderQuotaData], subscriptions: [String: SubscriptionInfo]) {
         // Clear cache at start of refresh cycle
         clearCache()
 
@@ -855,7 +855,7 @@ actor AntigravityQuotaFetcher {
 
     /// Legacy function - now just calls fetchAllAntigravityQuotas
     @available(*, deprecated, message: "Use fetchAllAntigravityData instead")
-    func fetchAllAntigravityQuotasLegacy(authDir: String = "~/.cli-proxy-api") async -> [String: ProviderQuotaData] {
+    func fetchAllAntigravityQuotasLegacy(authDir: String = "~/.yoloapi") async -> [String: ProviderQuotaData] {
         let expandedPath = NSString(string: authDir).expandingTildeInPath
         let fileManager = FileManager.default
 

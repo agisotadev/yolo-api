@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Prevents disabled accounts from re-enabling after token refresh cycle
   - Update `expired`/`expires_in`/`timestamp` correctly on Antigravity and OpenAI token refresh
 - **proxy**: Persist upstream proxy URL across restarts (#307) - thanks @ming 🎉
-  - Sync proxy URL to CLIProxyAPI config on startup and settings change
+  - Sync proxy URL to YoloAPI config on startup and settings change
 - **keychain**: Rebrand bundle identifier to `dev.yolo.desktop` with multi-layer keychain migration (#306, #313)
 - **i18n**: Troubleshooting section missing localization (#311) - thanks @darkedge 🎉
   - Replace 4 hardcoded English strings with localization keys
@@ -58,7 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **tunnel**: Enable remote access automatically when Cloudflare tunnel is active (#296) - thanks @benzntech 🎉
-  - Auto-toggle `allow-remote` in CLIProxyAPI config based on tunnel lifecycle
+  - Auto-toggle `allow-remote` in YoloAPI config based on tunnel lifecycle
   - Use tunnel URL for agent configuration when tunnel is active
   - Skip local filesystem quota fetching in remote proxy mode
   - Parse JSON error blobs for human-readable status messages in QuotaCard
@@ -123,7 +123,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **i18n**: Localize "Hide accounts" menu bar label (#250)
   - Add translations for zh-Hans, vi, fr
 - **proxy**: Parse detailed error messages from proxy responses (#251)
-  - Extract and display actionable error messages from CLIProxyAPI
+  - Extract and display actionable error messages from YoloAPI
 - **logging**: Add unified Logger with privacy controls and DEBUG guards
   - Nonisolated enum callable from any actor context
   - Category-based logging: API, Quota, Proxy, Auth, Keychain, Warmup, Update
@@ -136,12 +136,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Fixes crash on macOS 14 due to missing API (Issue #45)
 - **kiro**: Use case-insensitive authMethod comparison for token refresh (#252)
   - Fix token refresh failures when importing from Kiro IDE
-  - CLIProxyAPI uses "idc" (lowercase) vs Kiro IDE uses "IdC" (mixed case)
+  - YoloAPI uses "idc" (lowercase) vs Kiro IDE uses "IdC" (mixed case)
 - **proxy**: Use effectiveBinaryPath for auth commands and Finder reveal (#254)
-  - Fix "CLIProxyAPI does not exist" error when using versioned storage
+  - Fix "YoloAPI does not exist" error when using versioned storage
   - Auth commands and Finder reveal now use correct binary path
 - **models**: Remove model list caching to always fetch fresh data (#255)
-  - Fix stale model lists after CLIProxyAPI configuration changes
+  - Fix stale model lists after YoloAPI configuration changes
 - **security**: Replace print() statements with Logger to prevent data leakage
   - All debug logging disabled in Release builds via `#if DEBUG`
   - Replaced 19 print() calls across 9 files with category-specific Log methods
@@ -166,7 +166,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **proxy**: Efficient Atom feed polling for CLIProxyAPI updates (#226)
+- **proxy**: Efficient Atom feed polling for YoloAPI updates (#226)
   - Poll every 5 minutes using conditional requests (ETag caching, 304 Not Modified)
   - Show "Last checked" time in Settings/About screens
   - Start polling on app launch, stop on terminate
@@ -693,7 +693,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Sheet state not resetting when reopening
 - Agent configurations persisting correctly on navigation
-- CLI agent configurations matching CLIProxyAPI documentation
+- CLI agent configurations matching YoloAPI documentation
 
 ## [0.0.1] - 2025-12-20
 

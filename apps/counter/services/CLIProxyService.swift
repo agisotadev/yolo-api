@@ -2,7 +2,7 @@ import Foundation
 import AppKit
 import SwiftUI
 
-/// Manages the CLIProxyAPI binary process and configuration.
+/// Manages the YoloAPI binary process and configuration.
 /// Integrates the CLI Proxy capability into Counter.
 @MainActor
 final class CLIProxyService: ObservableObject {
@@ -82,6 +82,7 @@ final class CLIProxyService: ObservableObject {
     private let authDir: String
     private let managementKey: String
     private var brewCommandPath: String?
+    private var brewServiceName: String = "yoloapi"
 
     // Default port configuration (nonisolated because it's a constant that can be safely accessed from any context)
     nonisolated static let defaultPort: UInt16 = 8317
@@ -97,12 +98,14 @@ final class CLIProxyService: ObservableObject {
     private var cachedLocalModelsTimestamp: Date?
 
     // Cache for model -> provider name mapping (built from config.yaml)
-    // This compensates for CLIProxyAPI not setting provider field correctly
+    // This compensates for YoloAPI not setting provider field correctly
     private var modelToProviderNameCache: [String: String] = [:]
 
     // Constants
-    private static let githubRepo = "zedmd/yoloapi"
-    private static let binaryName = "CLIProxyAPI"
+    private static let githubRepo = "yolorollo/yolo-api"
+    private static let binaryName = "YoloAPI"
+    private static let preferredExecutableNames = ["yoloapi", "YoloAPI"]
+    private static let compatibilityExecutableNames = ["cliproxyapi", "CLIProxyAPI", "cli-proxy-api", "cliproxyapiplus"]
 
     private var internalPort: UInt16 {
         CLIProxyBridge.internalPort(from: port)
@@ -111,17 +114,24 @@ final class CLIProxyService: ObservableObject {
     init() {
         // Setup paths in Application Support (for binary only)
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let codMateDir = appSupport.appendingPathComponent("Counter")
-        let binDir = codMateDir.appendingPathComponent("bin", isDirectory: true)
+        let counterDir = appSupport.appendingPathComponent("Counter")
+        let binDir = counterDir.appendingPathComponent("bin", isDirectory: true)
         try? FileManager.default.createDirectory(at: binDir, withIntermediateDirectories: true)
 
         let homeDir = FileManager.default.homeDirectoryForCurrentUser
-        // Config and auth now live in ~/.counter/cliproxyapi for easier management
-        let cliproxyapiDir = homeDir.appendingPathComponent(".counter/cliproxyapi", isDirectory: true)
-        try? FileManager.default.createDirectory(at: cliproxyapiDir, withIntermediateDirectories: true)
+        // Config and auth now live in ~/.counter/yoloapi for easier management
+        let yoloapiDir = homeDir.appendingPathComponent(".counter/yoloapi", isDirectory: true)
+        let legacyYoloapiDir = homeDir.appendingPathComponent(".counter/cliproxyapi", isDirectory: true)
+        try? FileManager.default.createDirectory(at: yoloapiDir, withIntermediateDirectories: true)
 
         self.binaryPath = binDir.appendingPathComponent(Self.binaryName).path
-        self.configPath = cliproxyapiDir.appendingPathComponent("config.yaml").path
+        let preferredConfigPath = yoloapiDir.appendingPathComponent("config.yaml")
+        let legacyConfigPath = legacyYoloapiDir.appendingPathComponent("config.yaml")
+        if !FileManager.default.fileExists(atPath: preferredConfigPath.path),
+           FileManager.default.fileExists(atPath: legacyConfigPath.path) {
+            try? FileManager.default.copyItem(at: legacyConfigPath, to: preferredConfigPath)
+        }
+        self.configPath = preferredConfigPath.path
         self.authDir = homeDir.appendingPathComponent(".counter/auth").path
 
         // Persistent Management Key
@@ -152,11 +162,11 @@ final class CLIProxyService: ObservableObject {
             return
         }
 
-        // Then, detect cliproxyapi binary in PATH
-        guard let detectedPath = CLIEnvironment.resolveExecutablePath("cliproxyapi", path: path) else {
+        // Then, detect any compatible binary in PATH (prefer YoloAPI naming)
+        guard let detectedPath = resolveInstalledBinaryPath(path: path) else {
             binarySource = .none
             detectedBinaryPath = nil
-            appendLog("No cliproxyapi binary detected in PATH or Counter installation.\n")
+            appendLog("No YoloAPI-compatible binary detected in PATH or Counter installation.\n")
             return
         }
 
@@ -165,30 +175,31 @@ final class CLIProxyService: ObservableObject {
             // Path was found in PATH but file doesn't exist (likely uninstalled)
             binarySource = .none
             detectedBinaryPath = nil
-            appendLog("cliproxyapi found in PATH but file does not exist. Using Counter installation path.\n")
+            appendLog("Detected binary in PATH but file does not exist. Using Counter installation path.\n")
             return
         }
 
         detectedBinaryPath = detectedPath
-        appendLog("Detected cliproxyapi at: \(detectedPath)\n")
+        appendLog("Detected compatible YoloAPI binary at: \(detectedPath)\n")
 
         // Check if it's a Homebrew installation
         if isHomebrewPath(detectedPath) {
+            brewServiceName = homebrewServiceName(forBinaryPath: detectedPath)
             // Check if brew command is available
             if let brewPath = detectBrewCommand() {
                 brewCommandPath = brewPath
                 binarySource = .homebrew
-                appendLog("Homebrew installation detected. Using brew services for management.\n")
+                appendLog("Homebrew installation detected (\(brewServiceName)). Using brew services for management.\n")
             } else {
                 // Path matches Homebrew but brew command not found
                 binarySource = .other
-                conflictWarning = "cliproxyapi found at Homebrew path but brew command not available. Please install Homebrew or use Counter's built-in management."
+                conflictWarning = "YoloAPI binary found at Homebrew path but brew command not available. Please install Homebrew or use Counter's built-in management."
                 appendLog("Warning: Homebrew path detected but brew command not found.\n", isError: true)
             }
         } else {
             // Other installation path
             binarySource = .other
-            conflictWarning = "cliproxyapi found at non-standard path: \(detectedPath). This may cause port conflicts. Consider using Homebrew (brew install cliproxyapi) or Counter's built-in management."
+            conflictWarning = "YoloAPI-compatible binary found at non-standard path: \(detectedPath). This may cause port conflicts. Consider using Homebrew (brew install yoloapi) or Counter's built-in management."
             appendLog("Warning: Non-standard installation path detected. Potential conflicts may occur.\n", isError: true)
 
             // Check for port conflicts
@@ -197,8 +208,28 @@ final class CLIProxyService: ObservableObject {
     }
 
     private func isHomebrewPath(_ path: String) -> Bool {
+        path == "/opt/homebrew/bin/yoloapi" ||
+        path == "/usr/local/bin/yoloapi" ||
         path == "/opt/homebrew/bin/cliproxyapi" ||
         path == "/usr/local/bin/cliproxyapi"
+    }
+
+    private func homebrewServiceName(forBinaryPath path: String) -> String {
+        let candidate = URL(fileURLWithPath: path).lastPathComponent.lowercased()
+        if candidate == "cliproxyapi" {
+            return "cliproxyapi"
+        }
+        return "yoloapi"
+    }
+
+    private func resolveInstalledBinaryPath(path: String) -> String? {
+        let candidates = Self.preferredExecutableNames + Self.compatibilityExecutableNames
+        for candidate in candidates {
+            if let resolved = CLIEnvironment.resolveExecutablePath(candidate, path: path) {
+                return resolved
+            }
+        }
+        return nil
     }
 
     private func detectBrewCommand() -> String? {
@@ -811,7 +842,7 @@ final class CLIProxyService: ObservableObject {
     }
 
     /// Get cached provider name for a model ID (from config.yaml mapping)
-    /// This compensates for CLIProxyAPI not setting provider field correctly
+    /// This compensates for YoloAPI not setting provider field correctly
     func getProviderName(for modelId: String) -> String? {
         return modelToProviderNameCache[modelId]
     }
@@ -952,7 +983,7 @@ final class CLIProxyService: ObservableObject {
             return
         }
 
-        appendLog("Starting cliproxyapi via Homebrew services...\n")
+        appendLog("Starting \(brewServiceName) via Homebrew services...\n")
 
         // Ensure Homebrew config exists
         if getHomebrewConfigPath() == nil {
@@ -962,7 +993,7 @@ final class CLIProxyService: ObservableObject {
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: brewPath)
-        process.arguments = ["services", "start", "cliproxyapi"]
+        process.arguments = ["services", "start", brewServiceName]
 
         let out = Pipe()
         let err = Pipe()
@@ -1025,13 +1056,13 @@ final class CLIProxyService: ObservableObject {
     private func brewServicesStop() {
         guard let brewPath = brewCommandPath else { return }
 
-        appendLog("Stopping cliproxyapi via Homebrew services...\n")
+        appendLog("Stopping \(brewServiceName) via Homebrew services...\n")
 
         proxyBridge.stop()
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: brewPath)
-        process.arguments = ["services", "stop", "cliproxyapi"]
+        process.arguments = ["services", "stop", brewServiceName]
 
         let out = Pipe()
         let err = Pipe()
@@ -1072,12 +1103,12 @@ final class CLIProxyService: ObservableObject {
         installProgress = 0
         defer { isInstalling = false }
 
-        appendLog("Upgrading cliproxyapi via Homebrew...\n")
+        appendLog("Upgrading \(brewServiceName) via Homebrew...\n")
         installProgress = 0.3
 
         let process = Process()
         process.executableURL = URL(fileURLWithPath: brewPath)
-        process.arguments = ["upgrade", "cliproxyapi"]
+        process.arguments = ["upgrade", brewServiceName]
 
         let out = Pipe()
         let err = Pipe()
@@ -1114,7 +1145,7 @@ final class CLIProxyService: ObservableObject {
             installProgress = 1.0
 
             if process.terminationStatus == 0 {
-                appendLog("cliproxyapi upgraded successfully.\n")
+                appendLog("\(brewServiceName) upgraded successfully.\n")
                 // Re-detect after upgrade
                 performInitialDetection()
             } else {
@@ -1158,18 +1189,17 @@ final class CLIProxyService: ObservableObject {
     }
 
     private func getHomebrewConfigPath() -> String? {
-        // Homebrew installations typically use ~/.cli-proxy-api/config.yaml
+        // Prefer rebranded paths, keep legacy paths as fallback.
         let homeDir = FileManager.default.homeDirectoryForCurrentUser
-        let homebrewConfigPath = homeDir.appendingPathComponent(".cli-proxy-api/config.yaml").path
+        let candidatePaths = [
+            homeDir.appendingPathComponent(".yoloapi/config.yaml").path,
+            homeDir.appendingPathComponent(".config/yoloapi/config.yaml").path,
+            homeDir.appendingPathComponent(".cli-proxy-api/config.yaml").path,
+            homeDir.appendingPathComponent(".config/cli-proxy-api/config.yaml").path,
+        ]
 
-        if FileManager.default.fileExists(atPath: homebrewConfigPath) {
-            return homebrewConfigPath
-        }
-
-        // Try alternative location
-        let altPath = homeDir.appendingPathComponent(".config/cli-proxy-api/config.yaml").path
-        if FileManager.default.fileExists(atPath: altPath) {
-            return altPath
+        for path in candidatePaths where FileManager.default.fileExists(atPath: path) {
+            return path
         }
 
         return nil
@@ -1177,7 +1207,7 @@ final class CLIProxyService: ObservableObject {
 
     private func createHomebrewConfigIfNeeded() {
         let homeDir = FileManager.default.homeDirectoryForCurrentUser
-        let configDir = homeDir.appendingPathComponent(".cli-proxy-api", isDirectory: true)
+        let configDir = homeDir.appendingPathComponent(".yoloapi", isDirectory: true)
         let configPath = configDir.appendingPathComponent("config.yaml")
 
         // Create directory if needed
@@ -1229,8 +1259,9 @@ routing:
 
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
             if let output = String(data: data, encoding: .utf8) {
-                // Check if cliproxyapi service is listed as started
-                return output.contains("cliproxyapi") && output.contains("started")
+                let lowered = output.lowercased()
+                let candidateServices = [brewServiceName.lowercased(), "yoloapi", "cliproxyapi"]
+                return candidateServices.contains { lowered.contains($0) && lowered.contains("started") }
             }
         } catch {
             return false
@@ -1430,7 +1461,7 @@ routing:
         appendLog("Synced \(openaiProviders.count) third-party provider(s) to config (openai-compatibility format).\n")
 
         // Build model -> provider name cache by parsing what we just wrote
-        // This is simpler and more reliable than depending on CLIProxyAPI metadata
+        // This is simpler and more reliable than depending on YoloAPI metadata
         var newCache: [String: String] = [:]
         for (name, _, _, models) in openaiProviders {
             for modelId in models {
@@ -1440,15 +1471,15 @@ routing:
         modelToProviderNameCache = newCache
         appendLog("Built model-to-provider cache: \(newCache.count) models\n")
 
-        // Poll CLIProxyAPI until config is reloaded (with timeout)
+        // Poll YoloAPI until config is reloaded (with timeout)
         if isRunning {
-            appendLog("Waiting for CLI Proxy API to reload config...\n")
+            appendLog("Waiting for Yolo API to reload config...\n")
             let expectedModelIds = Set(openaiProviders.flatMap { $0.models })
             await waitForConfigReload(expectedModelIds: expectedModelIds, timeoutSeconds: 5.0)
         }
     }
 
-    /// Poll CLIProxyAPI until the expected models appear (indicating config reload is complete)
+    /// Poll YoloAPI until the expected models appear (indicating config reload is complete)
     private func waitForConfigReload(expectedModelIds: Set<String>, timeoutSeconds: Double) async {
         let startTime = Date()
         let timeoutInterval = timeoutSeconds
@@ -1457,7 +1488,7 @@ routing:
         while Date().timeIntervalSince(startTime) < timeoutInterval {
             attemptCount += 1
 
-            // Fetch current models from CLIProxyAPI
+            // Fetch current models from YoloAPI
             let currentModels = await fetchLocalModels(forceRefresh: true)
             let currentModelIds = Set(currentModels.map { $0.id })
 
@@ -1653,7 +1684,7 @@ routing:
         do {
             try process.run()
         } catch {
-            appendLog("Failed to start CLIProxyAPI: \(error.localizedDescription)\n", isError: true)
+            appendLog("Failed to start YoloAPI: \(error.localizedDescription)\n", isError: true)
             throw ServiceError.loginFailed
         }
 
@@ -1670,7 +1701,7 @@ routing:
         }
 
         if process.terminationStatus != 0 {
-            appendLog("CLIProxyAPI exited with code \(process.terminationStatus).\n", isError: true)
+            appendLog("YoloAPI exited with code \(process.terminationStatus).\n", isError: true)
             throw ServiceError.loginFailed
         }
     }
@@ -1960,31 +1991,31 @@ routing:
         }
     }
 
-    /// DEPRECATED: CLI Proxy API's Management API does not provide an endpoint to enable/disable auth files
+    /// DEPRECATED: Yolo API's Management API does not provide an endpoint to enable/disable auth files
     /// This function always returns false. Use local oauthAccountsEnabled settings instead.
     ///
-    /// According to CLI Proxy API documentation (https://help.router-for.me/management/api),
+    /// According to Yolo API documentation (https://control.zed.md/management/api),
     /// the Management API only supports: GET, POST, DELETE for auth files, but not PATCH/UPDATE.
-    /// CLIProxyAPI loads all auth files, and applications should filter which ones to use locally.
-    @available(*, deprecated, message: "CLI Proxy API does not support updating auth file disabled status via Management API")
+    /// YoloAPI loads all auth files, and applications should filter which ones to use locally.
+    @available(*, deprecated, message: "Yolo API does not support updating auth file disabled status via Management API")
     func updateAuthFileDisabled(filename: String, disabled: Bool) async -> Bool {
-        // CLI Proxy API's Management API does not provide this endpoint
+        // Yolo API's Management API does not provide this endpoint
         // Always return false and rely on local oauthAccountsEnabled settings
         return false
     }
 
-    /// DEPRECATED: CLI Proxy API's Management API does not provide an endpoint to enable/disable auth files
+    /// DEPRECATED: Yolo API's Management API does not provide an endpoint to enable/disable auth files
     /// This function does nothing. Use local oauthAccountsEnabled settings instead.
-    @available(*, deprecated, message: "CLI Proxy API does not support updating auth file disabled status via Management API")
+    @available(*, deprecated, message: "Yolo API does not support updating auth file disabled status via Management API")
     func updateProviderAuthFilesDisabled(provider: LocalAuthProvider, disabled: Bool) async {
-        // CLI Proxy API's Management API does not provide this endpoint
+        // Yolo API's Management API does not provide this endpoint
         // No-op - rely on local oauthAccountsEnabled settings
     }
 
     private func search(_ dir: URL) -> URL? {
         guard let items = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isExecutableKey, .isDirectoryKey]) else { return nil }
 
-        let candidates = ["cliproxyapiplus", "cliproxyapi", "cli-proxy-api", "yoloapi"]
+        let candidates = ["yoloapi", "YoloAPI", "cliproxyapi", "CLIProxyAPI", "cliproxyapiplus", "cli-proxy-api"]
 
         for item in items {
             if let vals = try? item.resourceValues(forKeys: [.isDirectoryKey]), vals.isDirectory == true {
@@ -1994,7 +2025,10 @@ routing:
 
             let name = item.lastPathComponent.lowercased()
             if candidates.contains(name) { return item }
-            if name.contains("cliproxy") && !name.contains(".txt") && !name.contains(".md") && !name.contains(".gz") {
+            if (name.contains("cliproxy") || name.contains("yoloapi")) &&
+                !name.contains(".txt") &&
+                !name.contains(".md") &&
+                !name.contains(".gz") {
                 return item
             }
         }
@@ -2012,8 +2046,8 @@ enum ServiceError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .binaryNotFound: return "CLIProxyAPI binary not found. Please install it first."
-        case .startupFailed: return "Failed to start CLIProxyAPI"
+        case .binaryNotFound: return "YoloAPI binary not found. Please install it first."
+        case .startupFailed: return "Failed to start YoloAPI"
         case .networkError: return "Network error"
         case .noCompatibleBinary: return "No compatible binary found"
         case .extractionFailed: return "Extraction failed"

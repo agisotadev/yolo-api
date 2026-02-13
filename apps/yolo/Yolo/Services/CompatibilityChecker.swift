@@ -1,6 +1,6 @@
 //
 //  CompatibilityChecker.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Service for validating proxy is responding before activation.
 //

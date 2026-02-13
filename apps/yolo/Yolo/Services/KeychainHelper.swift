@@ -1,6 +1,6 @@
 //
 //  KeychainHelper.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Keychain helper for secure credential storage
 //

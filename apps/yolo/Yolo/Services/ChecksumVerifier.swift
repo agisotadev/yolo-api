@@ -1,6 +1,6 @@
 //
 //  ChecksumVerifier.swift
-//  Yolo - CLIProxyAPI GUI Wrapper
+//  Yolo - YoloAPI GUI Wrapper
 //
 //  Provides SHA256 checksum verification for proxy binary downloads.
 //
