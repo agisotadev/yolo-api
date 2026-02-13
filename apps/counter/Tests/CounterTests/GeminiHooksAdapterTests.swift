@@ -25,7 +25,8 @@ final class GeminiHooksAdapterTests: XCTestCase {
     let data = try Data(contentsOf: settingsURL)
     let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any]
     let hooks = obj?["hooks"] as? [String: Any]
-    let pre = hooks?["PreToolUse"] as? [[String: Any]]
+    let preEvent = HookEventCatalog.resolveProviderEvent("PreToolUse", for: .gemini).name
+    let pre = hooks?[preEvent] as? [[String: Any]]
     XCTAssertEqual(pre?.count, 1)
     XCTAssertEqual(pre?.first?["matcher"] as? String, "Write")
     let nested = pre?.first?["hooks"] as? [[String: Any]]
@@ -58,10 +59,10 @@ final class GeminiHooksAdapterTests: XCTestCase {
     let data = try Data(contentsOf: settingsURL)
     let obj = try JSONSerialization.jsonObject(with: data) as? [String: Any]
     let hooks = obj?["hooks"] as? [String: Any]
-    let stop = hooks?["Stop"] as? [[String: Any]]
+    let stopEvent = HookEventCatalog.resolveProviderEvent("Stop", for: .gemini).name
+    let stop = hooks?[stopEvent] as? [[String: Any]]
     let nested = stop?.first?["hooks"] as? [[String: Any]]
     let managed = (nested ?? []).filter { ($0["name"] as? String)?.hasPrefix("counter-hook:") == true }
     XCTAssertEqual(managed.count, 1)
   }
 }
-
