@@ -7,7 +7,7 @@ apps_root: "{{ workspace_root }}/apps"
 reports_root: "{{ workspace_root }}/infra/reports"
 
 # GitHub configuration (for source code routing redirects)
-github_owner: "agisota"
+github_owner: "yolorollo"
 github_repo: "yolo-api"
 
 # Domain configuration
