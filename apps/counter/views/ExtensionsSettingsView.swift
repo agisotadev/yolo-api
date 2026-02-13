@@ -3,7 +3,6 @@ import SwiftUI
 struct ExtensionsSettingsView: View {
     @Binding var selectedTab: ExtensionsSettingsTab
     @ObservedObject var preferences: SessionPreferencesStore
-    var openMCPMateDownload: () -> Void
     @EnvironmentObject private var wizardGuard: WizardGuard
     @State private var lastStableTab: ExtensionsSettingsTab = .commands
 
@@ -23,7 +22,6 @@ struct ExtensionsSettingsView: View {
                             SettingsTabContent {
                                 MCPServersSettingsPane(
                                     preferences: preferences,
-                                    openMCPMateDownload: openMCPMateDownload,
                                     showHeader: false
                                 )
                             }
@@ -45,7 +43,6 @@ struct ExtensionsSettingsView: View {
                         SettingsTabContent {
                             MCPServersSettingsPane(
                                 preferences: preferences,
-                                openMCPMateDownload: openMCPMateDownload,
                                 showHeader: false
                             )
                         }

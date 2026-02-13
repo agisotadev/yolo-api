@@ -10,7 +10,6 @@ struct MCPServersSettingsPane: View {
     // New unified editor sheet
     @State private var showEditorSheet = false
     @State private var editorIsEditingExisting = false
-    var openMCPMateDownload: () -> Void
     var showHeader: Bool = true
     @State private var pendingDeleteName: String? = nil
 
@@ -273,31 +272,6 @@ struct MCPServersSettingsPane: View {
         } message: {
             if let name = pendingDeleteName { Text("Are you sure you want to delete \"\(name)\"? This action cannot be undone.") } else { Text("") }
         }
-    }
-
-    private var mcpAdvancedTab: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .center, spacing: 12) {
-                Image("MCPMateLogo")
-                    .resizable()
-                    .frame(width: 48, height: 48)
-                    .cornerRadius(12)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("MCPMate").font(.headline)
-                    Text("A 'Maybe All-in-One' MCP service manager for developers and creators.")
-                        .font(.subheadline).fontWeight(.semibold)
-                }
-            }
-            Text("MCPMate offers advanced MCP server management beyond Counter's basic import and enable/disable controls.")
-                .font(.body).foregroundColor(.secondary)
-            Text("Download MCPMate to configure MCP servers alongside Counter.")
-                .font(.subheadline).foregroundColor(.secondary)
-            Button(action: openMCPMateDownload) { Label("Download MCPMate", systemImage: "arrow.down.circle.fill").labelStyle(.titleAndIcon) }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .font(.body.weight(.semibold))
-        }
-        .padding(8)
     }
 
     private func handleImportProviders(_ providers: [NSItemProvider]) -> Bool {

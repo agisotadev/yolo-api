@@ -1296,14 +1296,10 @@ struct SettingsView: View {
     }
   }
 
-  private var mcpMateURL: URL { URL(string: "https://mcpmate.io/")! }
-  private let mcpMateTagline = "Dedicated MCP orchestration for Codex workflows."
-
   private var extensionsSettings: some View {
     ExtensionsSettingsView(
       selectedTab: $selectedExtensionsTab,
-      preferences: preferences,
-      openMCPMateDownload: openMCPMateDownload
+      preferences: preferences
     )
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     .padding(.top, 24)
@@ -1579,10 +1575,6 @@ struct SettingsView: View {
     preferences.defaultResumeApprovalPolicy = .onRequest
     preferences.defaultResumeFullAuto = false
     preferences.defaultResumeDangerBypass = false
-  }
-
-  private func openMCPMateDownload() {
-    NSWorkspace.shared.open(mcpMateURL)
   }
 
   // MARK: - Helper Views
