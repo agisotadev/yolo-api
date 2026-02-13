@@ -1,20 +1,20 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@/styles/global.scss';
-import { INLINE_LOGO_JPEG } from '@/assets/logoInline';
 import App from './App.tsx';
 
 document.title = 'Control';
+const faviconPath = '/favicon.png';
 
 const faviconEl = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
 if (faviconEl) {
-  faviconEl.href = INLINE_LOGO_JPEG;
-  faviconEl.type = 'image/jpeg';
+  faviconEl.href = faviconPath;
+  faviconEl.type = 'image/png';
 } else {
   const newFavicon = document.createElement('link');
   newFavicon.rel = 'icon';
-  newFavicon.type = 'image/jpeg';
-  newFavicon.href = INLINE_LOGO_JPEG;
+  newFavicon.type = 'image/png';
+  newFavicon.href = faviconPath;
   document.head.appendChild(newFavicon);
 }
 
