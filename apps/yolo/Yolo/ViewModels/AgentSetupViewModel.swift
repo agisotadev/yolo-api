@@ -49,14 +49,14 @@ final class AgentSetupViewModel {
     /// Task reference for cancellation when switching agents quickly
     private var configurationLoadTask: Task<Void, Never>?
 
-    weak var proxyManager: CLIProxyManager?
+    weak var proxyManager: YoloAPIManager?
 
     /// Reference to QuotaViewModel for quota checking
     weak var quotaViewModel: QuotaViewModel?
 
     init() {}
 
-    func setup(proxyManager: CLIProxyManager, quotaViewModel: QuotaViewModel? = nil) {
+    func setup(proxyManager: YoloAPIManager, quotaViewModel: QuotaViewModel? = nil) {
         self.proxyManager = proxyManager
         self.quotaViewModel = quotaViewModel
     }

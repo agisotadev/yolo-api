@@ -55,7 +55,7 @@ final class AtomFeedUpdateService {
 
     // MARK: - Cache Keys
 
-    private static let cliProxyCacheKey = "atomFeedCache_cliproxy"
+    private static let cliProxyCacheKey = "atomFeedCache_yoloapi"
     private static let yoloCacheKey = "atomFeedCache_yolo"
 
     // MARK: - Polling Configuration
@@ -66,13 +66,13 @@ final class AtomFeedUpdateService {
     // MARK: - Observable Properties
 
     /// Whether YoloAPI has an update available
-    private(set) var cliProxyUpdateAvailable: Bool = false
+    private(set) var yoloAPIUpdateAvailable: Bool = false
 
     /// Latest available YoloAPI version
-    private(set) var latestCLIProxyVersion: String?
+    private(set) var latestYoloAPIVersion: String?
 
     /// Last time YoloAPI was checked
-    private(set) var lastCLIProxyCheck: Date?
+    private(set) var lastYoloAPICheck: Date?
 
     /// Whether a check is in progress
     private(set) var isChecking: Bool = false
@@ -109,7 +109,7 @@ final class AtomFeedUpdateService {
 
     /// Check for YoloAPI updates using Atom feed with ETag caching.
     /// Returns the latest version if an update is available, nil if up-to-date or error.
-    func checkForCLIProxyUpdate(currentVersion: String?) async -> (latestVersion: String?, isNewRelease: Bool) {
+    func checkForYoloAPIUpdate(currentVersion: String?) async -> (latestVersion: String?, isNewRelease: Bool) {
         let result = await fetchAtomFeed(
             url: Self.cliProxyFeedURL,
             cacheKey: Self.cliProxyCacheKey
@@ -151,7 +151,7 @@ final class AtomFeedUpdateService {
             return (nil, false)
 
         case .error(let error):
-            NSLog("[AtomFeedUpdateService] CLIProxy feed error: \(error.localizedDescription)")
+            NSLog("[AtomFeedUpdateService] YoloAPI feed error: \(error.localizedDescription)")
             return (nil, false)
         }
     }
@@ -203,10 +203,10 @@ final class AtomFeedUpdateService {
     }
 
     /// Force refresh without using cached ETag (for manual "Check for Updates" button)
-    func forceCheckForCLIProxyUpdate(currentVersion: String?) async -> (latestVersion: String?, isNewRelease: Bool) {
+    func forceCheckForYoloAPIUpdate(currentVersion: String?) async -> (latestVersion: String?, isNewRelease: Bool) {
         // Clear cached ETag to force full fetch
         UserDefaults.standard.removeObject(forKey: Self.cliProxyCacheKey)
-        return await checkForCLIProxyUpdate(currentVersion: currentVersion)
+        return await checkForYoloAPIUpdate(currentVersion: currentVersion)
     }
 
     // MARK: - Background Polling
@@ -251,18 +251,18 @@ final class AtomFeedUpdateService {
         defer { isChecking = false }
 
         let currentVersion = getCurrentVersion()
-        let (latestVersion, isNewer) = await checkForCLIProxyUpdate(currentVersion: currentVersion)
+        let (latestVersion, isNewer) = await checkForYoloAPIUpdate(currentVersion: currentVersion)
 
-        lastCLIProxyCheck = Date()
-        latestCLIProxyVersion = latestVersion
+        lastYoloAPICheck = Date()
+        latestYoloAPIVersion = latestVersion
 
         if isNewer && latestVersion != nil {
             // Only notify if this is a NEW update (not previously notified)
-            let notifiedKey = "notifiedCLIProxyVersion"
+            let notifiedKey = "notifiedYoloAPIVersion"
             let previouslyNotified = UserDefaults.standard.string(forKey: notifiedKey)
 
             if previouslyNotified != latestVersion {
-                cliProxyUpdateAvailable = true
+                yoloAPIUpdateAvailable = true
                 UserDefaults.standard.set(latestVersion, forKey: notifiedKey)
 
                 // Send system notification
@@ -272,23 +272,23 @@ final class AtomFeedUpdateService {
                 }
             }
         } else {
-            cliProxyUpdateAvailable = false
+            yoloAPIUpdateAvailable = false
         }
     }
 
     /// Manually trigger an update check (for "Check for Updates" button).
     /// This bypasses the ETag cache to force a fresh check.
-    func manualCheckForCLIProxyUpdate(currentVersion: String?) async {
+    func manualCheckForYoloAPIUpdate(currentVersion: String?) async {
         isChecking = true
         defer { isChecking = false }
 
-        let (latestVersion, isNewer) = await forceCheckForCLIProxyUpdate(currentVersion: currentVersion)
+        let (latestVersion, isNewer) = await forceCheckForYoloAPIUpdate(currentVersion: currentVersion)
 
-        lastCLIProxyCheck = Date()
-        latestCLIProxyVersion = latestVersion
-        cliProxyUpdateAvailable = isNewer && latestVersion != nil
+        lastYoloAPICheck = Date()
+        latestYoloAPIVersion = latestVersion
+        yoloAPIUpdateAvailable = isNewer && latestVersion != nil
 
-        if cliProxyUpdateAvailable, let version = latestVersion {
+        if yoloAPIUpdateAvailable, let version = latestVersion {
             NSLog("[AtomFeedUpdateService] Manual check: YoloAPI \(version) available")
         } else {
             NSLog("[AtomFeedUpdateService] Manual check: YoloAPI is up to date")
@@ -297,8 +297,8 @@ final class AtomFeedUpdateService {
 
     /// Reset the "already notified" state (e.g., after user updates)
     func resetNotificationState() {
-        UserDefaults.standard.removeObject(forKey: "notifiedCLIProxyVersion")
-        cliProxyUpdateAvailable = false
+        UserDefaults.standard.removeObject(forKey: "notifiedYoloAPIVersion")
+        yoloAPIUpdateAvailable = false
     }
 
     // MARK: - Private Methods

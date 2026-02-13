@@ -54,11 +54,11 @@ struct SettingsScreen: View {
             // Troubleshooting
             Section {
                 Button("troubleshooting.applyWorkaround".localized()) {
-                    CLIProxyManager.shared.applyBaseURLWorkaround()
+                    YoloAPIManager.shared.applyBaseURLWorkaround()
                 }
 
                 Button("troubleshooting.restoreOriginal".localized()) {
-                    CLIProxyManager.shared.removeBaseURLWorkaround()
+                    YoloAPIManager.shared.removeBaseURLWorkaround()
                 }
             } header: {
                 Label("troubleshooting.title".localized(), systemImage: "hammer.fill")
@@ -615,7 +615,7 @@ struct UnifiedProxySettingsSection: View {
     /// Persists the upstream proxy URL to both UserDefaults and the running proxy instance.
     ///
     /// The URL is first saved to UserDefaults so it survives app restarts (used by
-    /// `CLIProxyManager.syncProxyURLInConfig()` during proxy startup), then sent to the
+    /// `YoloAPIManager.syncProxyURLInConfig()` during proxy startup), then sent to the
     /// proxy API to take effect immediately. Only valid or empty URLs are saved.
     private func saveProxyURL() async {
         if proxyURL.isEmpty {
@@ -1063,7 +1063,7 @@ struct ProxyUpdateSettingsSection: View {
     @State private var upgradeError: String?
     @State private var showAdvancedSheet = false
 
-    private var proxyManager: CLIProxyManager {
+    private var proxyManager: YoloAPIManager {
         viewModel.proxyManager
     }
 
@@ -1144,7 +1144,7 @@ struct ProxyUpdateSettingsSection: View {
                 }
 
                 // Last checked time
-                if let lastCheck = atomFeedService.lastCLIProxyCheck {
+                if let lastCheck = atomFeedService.lastYoloAPICheck {
                     HStack {
                         Text("Last checked")
                             .font(.caption)
@@ -1265,7 +1265,7 @@ struct ProxyVersionManagerSheet: View {
     @State private var pendingInstallRelease: GitHubRelease?
     @State private var versionsToDelete: [String] = []
     
-    private var proxyManager: CLIProxyManager {
+    private var proxyManager: YoloAPIManager {
         viewModel.proxyManager
     }
     
@@ -2213,7 +2213,7 @@ struct AboutProxyUpdateSection: View {
     @State private var upgradeError: String?
     @State private var showAdvancedSheet = false
 
-    private var proxyManager: CLIProxyManager {
+    private var proxyManager: YoloAPIManager {
         viewModel.proxyManager
     }
 
@@ -2301,7 +2301,7 @@ struct AboutProxyUpdateSection: View {
                 }
 
                 // Last checked time
-                if let lastCheck = atomFeedService.lastCLIProxyCheck {
+                if let lastCheck = atomFeedService.lastYoloAPICheck {
                     HStack {
                         Text("Last checked")
                             .font(.caption)
@@ -2543,7 +2543,7 @@ struct AboutProxyUpdateCard: View {
     @State private var isUpgrading = false
     @State private var upgradeError: String?
 
-    private var proxyManager: CLIProxyManager {
+    private var proxyManager: YoloAPIManager {
         viewModel.proxyManager
     }
 
@@ -2637,7 +2637,7 @@ struct AboutProxyUpdateCard: View {
                 }
 
                 // Last checked time
-                if let lastCheck = atomFeedService.lastCLIProxyCheck {
+                if let lastCheck = atomFeedService.lastYoloAPICheck {
                     HStack {
                         Text("Last checked")
                             .font(.caption)

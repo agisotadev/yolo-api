@@ -1,5 +1,5 @@
 //
-//  CLIProxyManager.swift
+//  YoloAPIManager.swift
 //  Yolo - YoloAPI GUI Wrapper
 //
 
@@ -8,8 +8,8 @@ import AppKit
 
 @MainActor
 @Observable
-final class CLIProxyManager {
-    static let shared = CLIProxyManager()
+final class YoloAPIManager {
+    static let shared = YoloAPIManager()
     
     // MARK: - Two-Layer Proxy Architecture
     
@@ -86,7 +86,7 @@ final class CLIProxyManager {
                 if let pid = Int32(pidString.trimmingCharacters(in: .whitespaces)) {
                     // Never kill our own process - ProxyBridge uses NWListener in-process
                     if pid == ownPid {
-                        NSLog("[CLIProxyManager] Skipping kill of own PID \(pid) on port \(port) during shutdown")
+                        NSLog("[YoloAPIManager] Skipping kill of own PID \(pid) on port \(port) during shutdown")
                         continue
                     }
                     kill(pid, SIGKILL)
@@ -249,16 +249,16 @@ final class CLIProxyManager {
         guard proxyStatus.running else { return }
 
         Task {
-            NSLog("[CLIProxyManager] Restarting proxy to apply configuration changes...")
+            NSLog("[YoloAPIManager] Restarting proxy to apply configuration changes...")
             stop()
             // Wait 0.5s for ports to clear
             try? await Task.sleep(nanoseconds: 500_000_000)
 
             do {
                 try await start()
-                NSLog("[CLIProxyManager] Proxy restarted successfully")
+                NSLog("[YoloAPIManager] Proxy restarted successfully")
             } catch {
-                NSLog("[CLIProxyManager] Failed to restart proxy: \(error)")
+                NSLog("[YoloAPIManager] Failed to restart proxy: \(error)")
                 lastError = "Failed to restart: \(error.localizedDescription)"
             }
         }
@@ -267,12 +267,12 @@ final class CLIProxyManager {
     private func updateConfigValue(pattern: String, replacement: String) {
         guard FileManager.default.fileExists(atPath: configPath),
               var content = try? String(contentsOfFile: configPath, encoding: .utf8) else {
-            NSLog("[CLIProxyManager] ERROR: Failed to read config file at \(configPath)")
+            NSLog("[YoloAPIManager] ERROR: Failed to read config file at \(configPath)")
             return
         }
         
         guard let range = content.range(of: pattern, options: .regularExpression) else {
-            NSLog("[CLIProxyManager] ERROR: Pattern '\(pattern)' not found in config")
+            NSLog("[YoloAPIManager] ERROR: Pattern '\(pattern)' not found in config")
             return
         }
         
@@ -280,7 +280,7 @@ final class CLIProxyManager {
             content.replaceSubrange(range, with: replacement)
             try content.write(toFile: configPath, atomically: true, encoding: .utf8)
         } catch {
-            NSLog("[CLIProxyManager] ERROR: Failed to write config file: \(error)")
+            NSLog("[YoloAPIManager] ERROR: Failed to write config file: \(error)")
         }
     }
 
@@ -354,7 +354,7 @@ final class CLIProxyManager {
     /// Note: Changes take effect after proxy restart (YoloAPI does not support live routing API)
     func updateConfigRoutingStrategy(_ strategy: String) {
         updateConfigValue(pattern: #"strategy:\s*"[^"]*""#, replacement: "strategy: \"\(strategy)\"")
-        NSLog("[CLIProxyManager] Routing strategy updated to: \(strategy) (restarting proxy)")
+        NSLog("[YoloAPIManager] Routing strategy updated to: \(strategy) (restarting proxy)")
         restartProxyIfRunning()
     }
     
@@ -432,7 +432,7 @@ final class CLIProxyManager {
                 try fileManager.moveItem(atPath: backupPath, toPath: originalPath)
                 restoredCount += 1
             } catch {
-                NSLog("[CLIProxyManager] Failed to restore backup for \(file): \(error)")
+                NSLog("[YoloAPIManager] Failed to restore backup for \(file): \(error)")
             }
         }
 
@@ -1055,9 +1055,9 @@ final class CLIProxyManager {
                     throw ProxyError.startupFailed
                 }
                 
-                NSLog("[CLIProxyManager] Two-layer proxy started: clients → \(userPort) → \(cliProxyPort)")
+                NSLog("[YoloAPIManager] Two-layer proxy started: clients → \(userPort) → \(cliProxyPort)")
             } else {
-                NSLog("[CLIProxyManager] Direct proxy started on port \(userPort)")
+                NSLog("[YoloAPIManager] Direct proxy started on port \(userPort)")
             }
             
             proxyStatus.running = true
@@ -1151,7 +1151,7 @@ final class CLIProxyManager {
         // Skip health check during managed upgrades to avoid racing with upgrade flow
         switch managerState {
         case .testing, .promoting, .rollingBack:
-            NSLog("[CLIProxyManager] Skipping health check during \(managerState) state")
+            NSLog("[YoloAPIManager] Skipping health check during \(managerState) state")
             return
         case .idle, .active:
             break
@@ -1167,7 +1167,7 @@ final class CLIProxyManager {
         
         switch managerState {
         case .testing, .promoting, .rollingBack:
-            NSLog("[CLIProxyManager] Aborting health check action - manager entered \(managerState) state")
+            NSLog("[YoloAPIManager] Aborting health check action - manager entered \(managerState) state")
             return
         case .idle, .active:
             break
@@ -1177,10 +1177,10 @@ final class CLIProxyManager {
             healthCheckFailures = 0
         } else {
             healthCheckFailures += 1
-            NSLog("[CLIProxyManager] Health check failed (\(healthCheckFailures)/\(maxHealthCheckFailures))")
+            NSLog("[YoloAPIManager] Health check failed (\(healthCheckFailures)/\(maxHealthCheckFailures))")
             
             if healthCheckFailures >= maxHealthCheckFailures {
-                NSLog("[CLIProxyManager] Max failures reached, auto-restarting proxy...")
+                NSLog("[YoloAPIManager] Max failures reached, auto-restarting proxy...")
                 healthCheckFailures = 0
                 
                 stop()
@@ -1188,9 +1188,9 @@ final class CLIProxyManager {
                 
                 do {
                     try await start()
-                    NSLog("[CLIProxyManager] Auto-restart successful")
+                    NSLog("[YoloAPIManager] Auto-restart successful")
                 } catch {
-                    NSLog("[CLIProxyManager] Auto-restart failed: \(error)")
+                    NSLog("[YoloAPIManager] Auto-restart failed: \(error)")
                     NotificationManager.shared.notifyProxyCrashed(exitCode: -1)
                 }
             }
@@ -1217,9 +1217,9 @@ final class CLIProxyManager {
                 // Only kill internal port if bridge mode is enabled
                 if bridgeMode {
                     Self.killProcessOnPortSync(intPort)
-                    NSLog("[CLIProxyManager] Cleaned up orphan processes on ports \(userPort) and \(intPort)")
+                    NSLog("[YoloAPIManager] Cleaned up orphan processes on ports \(userPort) and \(intPort)")
                 } else {
-                    NSLog("[CLIProxyManager] Cleaned up orphan processes on port \(userPort)")
+                    NSLog("[YoloAPIManager] Cleaned up orphan processes on port \(userPort)")
                 }
                 
                 // Small delay to ensure ports are released
@@ -1256,7 +1256,7 @@ final class CLIProxyManager {
                 if let pid = Int32(pidString.trimmingCharacters(in: .whitespaces)) {
                     // Never kill our own process - ProxyBridge uses NWListener in-process
                     if pid == ownPid {
-                        NSLog("[CLIProxyManager] Skipping kill of own PID \(pid) on port \(port)")
+                        NSLog("[YoloAPIManager] Skipping kill of own PID \(pid) on port \(port)")
                         continue
                     }
                     kill(pid, SIGKILL)
@@ -1367,7 +1367,7 @@ struct AuthCommandResult {
     let deviceCode: String?
 }
 
-extension CLIProxyManager {
+extension YoloAPIManager {
     
     func runAuthCommand(_ command: AuthCommand) async -> AuthCommandResult {
         terminateAuthProcess()
@@ -1515,7 +1515,7 @@ extension CLIProxyManager {
 
 // MARK: - Managed Proxy Upgrade
 
-extension CLIProxyManager {
+extension YoloAPIManager {
     
     /// The effective binary path - uses versioned storage if available, otherwise legacy path.
     var effectiveBinaryPath: String {
@@ -1560,7 +1560,7 @@ extension CLIProxyManager {
         
         // Use AtomFeedUpdateService for efficient version checking
         let currentVer = currentVersion ?? installedProxyVersion
-        let (latestVersion, isNewer) = await AtomFeedUpdateService.shared.checkForCLIProxyUpdate(currentVersion: currentVer)
+        let (latestVersion, isNewer) = await AtomFeedUpdateService.shared.checkForYoloAPIUpdate(currentVersion: currentVer)
 
         guard isNewer, let latestTag = latestVersion else {
             upgradeAvailable = false
@@ -1590,9 +1590,9 @@ extension CLIProxyManager {
 
             // Note: Notification is handled by AtomFeedUpdateService polling
             let version = latestTag.hasPrefix("v") ? String(latestTag.dropFirst()) : latestTag
-            NSLog("[CLIProxyManager] Upgrade available: \(version)")
+            NSLog("[YoloAPIManager] Upgrade available: \(version)")
         } catch {
-            NSLog("[CLIProxyManager] Failed to fetch release details: \(error.localizedDescription)")
+            NSLog("[YoloAPIManager] Failed to fetch release details: \(error.localizedDescription)")
             upgradeAvailable = false
             availableUpgrade = nil
         }

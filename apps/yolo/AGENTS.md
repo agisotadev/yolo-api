@@ -40,7 +40,7 @@ docs/                         # Architecture docs
 
 | Symbol | Type | Location | Role |
 |--------|------|----------|------|
-| `CLIProxyManager` | Class | Services/ | Proxy lifecycle, binary management, auth commands |
+| `YoloAPIManager` | Class | Services/ | Proxy lifecycle, binary management, auth commands |
 | `QuotaViewModel` | Class | ViewModels/ | Central state: quotas, auth, providers, logs |
 | `ManagementAPIClient` | Actor | Services/ | HTTP client for YoloAPI |
 | `AIProvider` | Enum | Models/ | Provider definitions (13 providers) |
@@ -137,7 +137,7 @@ From code comments - **never violate**:
 - ProxyStorageManager: **never delete current** version
 - AgentConfigurationService: backups **never overwritten**
 - ProxyBridge: target host **always localhost**
-- CLIProxyManager: base URL **always points to YoloAPI directly**
+- YoloAPIManager: base URL **always points to YoloAPI directly**
 
 ## Key Patterns
 

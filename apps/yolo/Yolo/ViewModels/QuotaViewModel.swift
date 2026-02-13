@@ -11,7 +11,7 @@ import Observation
 @MainActor
 @Observable
 final class QuotaViewModel {
-    let proxyManager: CLIProxyManager
+    let proxyManager: YoloAPIManager
     @ObservationIgnored private var _apiClient: ManagementAPIClient?
     
     var apiClient: ManagementAPIClient? { _apiClient }
@@ -163,7 +163,7 @@ final class QuotaViewModel {
     }
 
     init() {
-        self.proxyManager = CLIProxyManager.shared
+        self.proxyManager = YoloAPIManager.shared
         loadPersistedIDEQuotas()
         setupRefreshCadenceCallback()
         setupWarmupCallback()

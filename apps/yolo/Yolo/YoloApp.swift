@@ -274,7 +274,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Start background polling for YoloAPI updates (every 5 minutes)
             // Uses Atom feed with ETag caching for efficiency
             AtomFeedUpdateService.shared.startPolling {
-                CLIProxyManager.shared.currentVersion ?? CLIProxyManager.shared.installedProxyVersion
+                YoloAPIManager.shared.currentVersion ?? YoloAPIManager.shared.installedProxyVersion
             }
         }
 
@@ -325,7 +325,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Stop background polling
         AtomFeedUpdateService.shared.stopPolling()
 
-        CLIProxyManager.terminateProxyOnShutdown()
+        YoloAPIManager.terminateProxyOnShutdown()
         
         // Use semaphore to ensure tunnel cleanup completes before app terminates
         // with a timeout to prevent hanging termination

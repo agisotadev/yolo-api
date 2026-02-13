@@ -8,7 +8,7 @@ Three concurrency patterns used:
 
 | Pattern | Count | Use Case |
 |---------|-------|----------|
-| `@MainActor @Observable` | 11 | UI-bound state (StatusBarManager, CLIProxyManager) |
+| `@MainActor @Observable` | 11 | UI-bound state (StatusBarManager, YoloAPIManager) |
 | `actor` | 13 | Thread-safe async (API clients, quota fetchers) |
 | Singleton (`static let shared`) | 12 | App-wide coordination |
 
@@ -19,14 +19,14 @@ Three concurrency patterns used:
 | Add quota fetcher | Create `*QuotaFetcher.swift` | Actor, see `ClaudeCodeQuotaFetcher` |
 | Add API endpoint | `ManagementAPIClient.swift` | Actor methods with `async throws` |
 | Menu bar changes | `StatusBarManager.swift` + `StatusBarMenuBuilder.swift` | Singleton + builder |
-| Proxy lifecycle | `CLIProxyManager.swift` | `start()`, `stop()`, `toggle()` |
-| Auth commands | `CLIProxyManager.swift` | `runAuthCommand()` extension |
+| Proxy lifecycle | `YoloAPIManager.swift` | `start()`, `stop()`, `toggle()` |
+| Auth commands | `YoloAPIManager.swift` | `runAuthCommand()` extension |
 | Binary management | `ProxyStorageManager.swift` | Versioned storage with symlinks |
 
 ## Service Categories
 
 ### Core Infrastructure
-- `CLIProxyManager` - Proxy process lifecycle, binary download, auth commands
+- `YoloAPIManager` - Proxy process lifecycle, binary download, auth commands
 - `ProxyBridge` - TCP bridge layer, forces `Connection: close`
 - `ProxyStorageManager` - Versioned binary storage, SHA256 verification
 - `CompatibilityChecker` - Version compatibility validation
@@ -119,7 +119,7 @@ actor NewProviderQuotaFetcher {
 
 ## Critical Rules
 
-- **CLIProxyManager**: Base URL always points to YoloAPI directly
+- **YoloAPIManager**: Base URL always points to YoloAPI directly
 - **ProxyStorageManager**: Never delete current version symlink
 - **ProxyBridge**: Target host always localhost
 - **ManagementAPIClient**: Uses `Connection: close` to prevent stale connections
@@ -128,14 +128,14 @@ actor NewProviderQuotaFetcher {
 
 ```
 QuotaViewModel
-├── CLIProxyManager (weak ref)
+├── YoloAPIManager (weak ref)
 ├── ManagementAPIClient
 ├── All QuotaFetchers
 ├── DirectAuthFileService
 ├── NotificationManager
 └── RequestTracker
 
-CLIProxyManager
+YoloAPIManager
 ├── ProxyBridge
 ├── ProxyStorageManager
 └── CompatibilityChecker
