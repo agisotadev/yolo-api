@@ -81,7 +81,7 @@ brew install --cask yolo
 ```
 
 ### Téléchargement
-Téléchargez le dernier `.dmg` depuis la page [Releases](https://github.com/zedmd/yolo/releases).
+Téléchargez le dernier `.dmg` via `https://yolo.zed.md` (canal privé accessible via tailnet).
 
 > ⚠️ **Note** : L'application n'est pas encore signée avec un certificat Apple Developer. Si macOS bloque l'application, exécutez :
 > ```bash

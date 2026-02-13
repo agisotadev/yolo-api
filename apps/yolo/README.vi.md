@@ -81,7 +81,7 @@ brew install --cask yolo
 ```
 
 ### Tải xuống
-Tải file `.dmg` mới nhất từ trang [Releases](https://github.com/zedmd/yolo/releases).
+Tải file `.dmg` mới nhất từ `https://yolo.zed.md` (kênh phát hành chỉ trong tailnet).
 
 > ⚠️ **Lưu ý**: Ứng dụng chưa được ký bằng chứng chỉ Apple Developer. Nếu macOS chặn ứng dụng, chạy lệnh sau:
 > ```bash

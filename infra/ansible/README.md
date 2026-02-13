@@ -7,7 +7,7 @@
 - Prepares local runtime deploy for `yoloapi` + `control`.
 - Generates Caddy routing config for:
   - `counter.zed.md`
-  - `yolo.zed.md`
+  - `yolo.zed.md` (Sparkle feed + release artifacts; tailnet-only)
   - `api.zed.md` (headscale CIDR restricted)
   - `control.zed.md`
 
@@ -24,3 +24,9 @@ ansible-playbook playbooks/site.yml
 - If `ansible-playbook` is missing, install Ansible first.
 - Cloudflare DNS mutations are skipped if `CLOUDFLARE_API_TOKEN` is not set.
 - Build logs/reports are written under `infra/reports/`.
+- To sync release artifacts from R2 into local release gateway, set:
+  - `R2_ENDPOINT`
+  - `R2_BUCKET`
+  - `R2_PREFIX` (optional, default `yolo/`)
+  - `R2_ACCESS_KEY_ID`
+  - `R2_SECRET_ACCESS_KEY`

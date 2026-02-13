@@ -2,8 +2,9 @@
 //  AtomFeedUpdateService.swift
 //  Yolo
 //
-//  Efficient update checking via GitHub Atom feeds with ETag caching.
-//  Uses conditional requests (If-None-Match) to minimize bandwidth and avoid rate limits.
+//  Efficient update checking with ETag caching.
+//  - CLIProxyAPI: GitHub Atom feed
+//  - Yolo app: Sparkle appcast at yolo.zed.md
 //
 
 import Foundation
@@ -49,8 +50,8 @@ final class AtomFeedUpdateService {
 
     // MARK: - Feed URLs
 
-    private static let cliProxyFeedURL = "https://github.com/zedmd/YoloAPI/releases.atom"
-    private static let yoloFeedURL = "https://github.com/zedmd/yolo/releases.atom"
+    private static let cliProxyFeedURL = "https://github.com/yolorollo/yolo-api/releases.atom"
+    private static let yoloAppcastURL = "https://yolo.zed.md/appcast.xml"
 
     // MARK: - Cache Keys
 
@@ -155,33 +156,33 @@ final class AtomFeedUpdateService {
         }
     }
 
-    /// Check for Yolo app updates using Atom feed.
+    /// Check for Yolo app updates using Sparkle appcast on yolo.zed.md.
     /// This is a lightweight pre-check before Sparkle does its full update cycle.
     func checkForYoloUpdate(currentVersion: String?) async -> (latestVersion: String?, isNewRelease: Bool) {
-        let result = await fetchAtomFeed(
-            url: Self.yoloFeedURL,
+        let result = await fetchAppcastLatestVersion(
+            url: Self.yoloAppcastURL,
             cacheKey: Self.yoloCacheKey
         )
 
         switch result {
-        case .updated(let entries, let etag):
-            guard let latest = entries.first else {
+        case .updated(let latestVersion, let etag):
+            guard let latestVersion else {
                 return (nil, false)
             }
 
             saveCacheState(
                 cacheKey: Self.yoloCacheKey,
                 etag: etag,
-                latestVersion: latest.version
+                latestVersion: latestVersion
             )
 
             let isNewer: Bool
             if let current = currentVersion {
-                isNewer = isNewerVersion(latest.version, than: current)
+                isNewer = isNewerVersion(latestVersion, than: current)
             } else {
                 isNewer = true
             }
-            return (latest.version, isNewer)
+            return (latestVersion, isNewer)
 
         case .notModified:
             if let cached = loadCacheState(cacheKey: Self.yoloCacheKey) {
@@ -346,6 +347,65 @@ final class AtomFeedUpdateService {
         } catch {
             return .error(error)
         }
+    }
+
+    private enum AppcastFetchResult: Sendable {
+        case updated(latestVersion: String?, etag: String?)
+        case notModified
+        case error(Error)
+    }
+
+    private func fetchAppcastLatestVersion(url: String, cacheKey: String) async -> AppcastFetchResult {
+        guard let appcastURL = URL(string: url) else {
+            return .error(AtomFeedError.invalidURL)
+        }
+
+        var request = URLRequest(url: appcastURL)
+        request.addValue("application/rss+xml, application/xml;q=0.9", forHTTPHeaderField: "Accept")
+        request.addValue("Yolo/1.0", forHTTPHeaderField: "User-Agent")
+
+        if let cached = loadCacheState(cacheKey: cacheKey), let etag = cached.etag {
+            request.addValue(etag, forHTTPHeaderField: "If-None-Match")
+        }
+
+        do {
+            let (data, response) = try await urlSession.data(for: request)
+
+            guard let httpResponse = response as? HTTPURLResponse else {
+                return .error(AtomFeedError.invalidResponse)
+            }
+
+            switch httpResponse.statusCode {
+            case 200:
+                let latestVersion = parseLatestVersionFromAppcast(data: data)
+                let etag = httpResponse.value(forHTTPHeaderField: "ETag")
+                return .updated(latestVersion: latestVersion, etag: etag)
+            case 304:
+                return .notModified
+            default:
+                return .error(AtomFeedError.httpError(httpResponse.statusCode))
+            }
+        } catch {
+            return .error(error)
+        }
+    }
+
+    private func parseLatestVersionFromAppcast(data: Data) -> String? {
+        guard let xml = String(data: data, encoding: .utf8) else { return nil }
+        let pattern = #"<sparkle:shortVersionString>\s*([^<\s][^<]*)\s*</sparkle:shortVersionString>"#
+
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+            return nil
+        }
+
+        let nsXML = xml as NSString
+        let range = NSRange(location: 0, length: nsXML.length)
+        guard let match = regex.firstMatch(in: xml, options: [], range: range), match.numberOfRanges >= 2 else {
+            return nil
+        }
+
+        let value = nsXML.substring(with: match.range(at: 1)).trimmingCharacters(in: .whitespacesAndNewlines)
+        return value.isEmpty ? nil : value
     }
 
     private func parseAtomFeed(data: Data) -> [AtomFeedEntry] {

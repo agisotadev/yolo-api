@@ -82,7 +82,7 @@ if git tag -l | grep -q "^${TAG_NAME}$"; then
 fi
 
 git tag -a "${TAG_NAME}" -m "Release ${VERSION}"
-git push origin master
+git push origin main
 git push origin "${TAG_NAME}"
 
 log_step "Step 3/3: Triggering GitHub Actions..."
@@ -94,7 +94,8 @@ log_info "GitHub Actions will now:"
 log_info "  1. Build the app"
 log_info "  2. Create DMG and ZIP"
 log_info "  3. Generate signed appcast"
-log_info "  4. Create GitHub Release"
+log_info "  4. Publish artifacts to Cloudflare R2"
+log_info "  5. Serve updates via ${RELEASE_BASE_URL%/}/appcast.xml"
 log_info ""
 log_info "Monitor progress at:"
 log_info "  https://github.com/${GITHUB_REPO}/actions"

@@ -21,6 +21,18 @@ runtime_domains:
   api: "api.zed.md"
   control: "control.zed.md"
 
+# Release distribution (Sparkle feed + artifacts)
+release_domain: "{{ source_domains.yolo }}"
+release_base_url: "https://{{ release_domain }}"
+yolo_release_root: "/opt/yolo/releases"
+yolo_release_sync_enabled: true
+yolo_release_sync_interval_minutes: 5
+r2_endpoint: "{{ lookup('env', 'R2_ENDPOINT') }}"
+r2_bucket: "{{ lookup('env', 'R2_BUCKET') }}"
+r2_prefix: "{{ lookup('env', 'R2_PREFIX') | default('yolo/', true) }}"
+r2_access_key_id: "{{ lookup('env', 'R2_ACCESS_KEY_ID') }}"
+r2_secret_access_key: "{{ lookup('env', 'R2_SECRET_ACCESS_KEY') }}"
+
 # Cloudflare DNS configuration
 cloudflare_zone: "zed.md"
 cloudflare_zone_id: "{{ lookup('env', 'CLOUDFLARE_ZONE_ID') }}"

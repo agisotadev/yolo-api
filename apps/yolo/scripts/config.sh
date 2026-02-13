@@ -26,6 +26,13 @@ export NOTARIZATION_KEYCHAIN_PROFILE="${NOTARIZATION_KEYCHAIN_PROFILE:-yolo-nota
 # GitHub
 export GITHUB_REPO="zedmd/yolo"
 
+# Release distribution (yolo.zed.md + Cloudflare R2)
+export RELEASE_BASE_URL="${RELEASE_BASE_URL:-https://yolo.zed.md}"
+export RELEASE_APPCAST_URL="${RELEASE_APPCAST_URL:-${RELEASE_BASE_URL%/}/appcast.xml}"
+export R2_ENDPOINT="${R2_ENDPOINT:-}"
+export R2_BUCKET="${R2_BUCKET:-}"
+export R2_PREFIX="${R2_PREFIX:-yolo/}"
+
 # Sparkle
 export SPARKLE_PRIVATE_KEY_PATH="${PROJECT_DIR}/.sparkle_private_key"
 export APPCAST_PATH="${RELEASE_DIR}/appcast.xml"

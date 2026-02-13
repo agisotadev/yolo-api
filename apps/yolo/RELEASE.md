@@ -14,8 +14,8 @@ GitHub Actions will automatically:
 1. Build the app
 2. Create DMG and ZIP
 3. Sign appcast with Sparkle
-4. Create GitHub Release
-5. Commit version bump back to master
+4. Upload `appcast.xml` + artifacts to Cloudflare R2
+5. Serve updates via `https://yolo.zed.md/appcast.xml` (tailnet-only)
 
 ### Option 2: Use Quick Release Script
 ```bash
@@ -25,7 +25,7 @@ GitHub Actions will automatically:
 ```
 
 ### Option 3: Manual Trigger from GitHub UI
-1. Go to **Actions** → **Release** workflow
+1. Go to **Actions** → **yolo-release-r2** workflow
 2. Click **Run workflow**
 3. Enter version (e.g., `0.5.0`)
 4. Click **Run workflow**
@@ -34,12 +34,16 @@ GitHub Actions will automatically:
 
 ## Prerequisites (One-time Setup)
 
-### 1. Add GitHub Secret
+### 1. Add GitHub Secrets
 Go to **Settings** → **Secrets and variables** → **Actions** → **New repository secret**:
 
 | Name | Value |
 |------|-------|
 | `SPARKLE_PRIVATE_KEY` | Your Sparkle EdDSA private key |
+| `R2_ACCOUNT_ID` | Cloudflare account ID |
+| `R2_ACCESS_KEY_ID` | R2 access key ID |
+| `R2_SECRET_ACCESS_KEY` | R2 secret key |
+| `R2_BUCKET` | R2 bucket name for Yolo releases |
 
 To export your Sparkle private key:
 ```bash
@@ -51,7 +55,7 @@ rm /tmp/sparkle_key.txt
 ### 2. Install Local Dependencies (for local release)
 ```bash
 brew install create-dmg
-gh auth login
+brew install awscli
 ```
 
 ### 3. Generate Sparkle Keys (if not already done)
@@ -80,7 +84,7 @@ git push origin v0.5.0
 ```
 
 **Trigger manually:**
-- Go to Actions → Release → Run workflow
+- Go to Actions → yolo-release-r2 → Run workflow
 
 **What it does:**
 1. Validates tag format
@@ -89,8 +93,8 @@ git push origin v0.5.0
 4. Builds with Xcode 16
 5. Creates ZIP and DMG packages
 6. Signs appcast with Sparkle
-7. Creates GitHub Release with assets
-8. Commits version changes back to master
+7. Uploads release artifacts to Cloudflare R2
+8. Publishes update feed for `https://yolo.zed.md/appcast.xml`
 
 ### Local Release (Fallback)
 
@@ -111,7 +115,7 @@ git push origin v0.5.0
 ```
 
 Beta releases:
-- Are marked as pre-release on GitHub
+- Are published under the same private release channel
 - Include `<sparkle:channel>beta</sparkle:channel>` in appcast.xml
 - Only visible to users who opt-in via Settings → Updates → Update Channel → Beta
 - Use the beta app icon (yellow "BETA" banner)
@@ -149,6 +153,7 @@ Follow [Semantic Versioning](https://semver.org/):
 ### GitHub Actions Failed
 - Check **Actions** tab for error logs
 - Verify `SPARKLE_PRIVATE_KEY` secret is set correctly
+- Verify `R2_*` secrets are set correctly
 - Ensure tag format is `v*` (e.g., `v0.5.0`)
 
 ### "No Team Found in Archive"
@@ -160,8 +165,8 @@ Follow [Semantic Versioning](https://semver.org/):
 ### Gatekeeper Warning on First Launch
 → Expected for unsigned apps. Users can right-click → Open to bypass.
 
-### Version Bump Not Committed
-→ Check if `[skip ci]` is working. The workflow uses this to prevent infinite loops.
+### Feed Not Updating
+→ Verify `https://yolo.zed.md/appcast.xml` resolves inside tailnet and R2 upload succeeded.
 
 ---
 
@@ -174,8 +179,8 @@ Follow [Semantic Versioning](https://semver.org/):
 **After tag push:**
 - [ ] GitHub Actions workflow started
 - [ ] Build succeeded
-- [ ] GitHub Release created with DMG, ZIP, appcast.xml
-- [ ] Version bump committed to master
+- [ ] R2 contains DMG, ZIP, appcast.xml
+- [ ] `yolo.zed.md/appcast.xml` serves the newest version
 
 **Verify:**
 - [ ] Download and test the DMG

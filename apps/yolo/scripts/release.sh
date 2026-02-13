@@ -14,13 +14,6 @@ fi
 
 check_command xcodebuild
 check_command xcrun
-check_command gh
-
-if ! gh auth status &>/dev/null; then
-    log_error "GitHub CLI not authenticated"
-    log_item "Run: gh auth login"
-    exit 1
-fi
 
 if [ -n "$VERSION_ARG" ]; then
     NEW_VERSION=$("${SCRIPT_DIR}/bump-version.sh" "$VERSION_ARG")
@@ -73,8 +66,8 @@ start_step_timer "appcast"
 
 log_success "Appcast generated ($(get_step_duration "appcast"))"
 
-print_step 5 $TOTAL_STEPS "Creating GitHub Release"
-start_step_timer "github"
+print_step 5 $TOTAL_STEPS "Publishing Release Artifacts"
+start_step_timer "publish"
 
 TAG_NAME="v${NEW_VERSION}"
 DMG_FILE="${RELEASE_DIR}/${PROJECT_NAME}-${NEW_VERSION}.dmg"
@@ -95,21 +88,13 @@ else
     log_item "Tag ${TAG_NAME} already exists"
 fi
 
-RELEASE_FILES=""
-[ -f "$DMG_FILE" ] && RELEASE_FILES="$RELEASE_FILES $DMG_FILE"
-[ -f "$ZIP_FILE" ] && RELEASE_FILES="$RELEASE_FILES $ZIP_FILE"
-[ -f "$APPCAST_PATH" ] && RELEASE_FILES="$RELEASE_FILES $APPCAST_PATH"
-
-RELEASE_FLAGS=""
-[[ "$IS_BETA" == true ]] && RELEASE_FLAGS="--prerelease"
-
-gh release create "$TAG_NAME" \
-    --title "${PROJECT_NAME} ${NEW_VERSION}" \
-    --generate-notes \
-    $RELEASE_FLAGS \
-    $RELEASE_FILES >/dev/null 2>&1
-
-log_success "GitHub release created ($(get_step_duration "github"))"
+if command -v aws >/dev/null 2>&1 && [ -n "${R2_ENDPOINT}" ] && [ -n "${R2_BUCKET}" ] && [ -n "${AWS_ACCESS_KEY_ID:-}" ] && [ -n "${AWS_SECRET_ACCESS_KEY:-}" ]; then
+    "${SCRIPT_DIR}/upload-release-r2.sh" >/dev/null 2>&1
+    log_success "Published to Cloudflare R2 ($(get_step_duration "publish"))"
+else
+    log_warn "R2 credentials/tools missing; skipped artifact upload ($(get_step_duration "publish"))"
+    log_item "Set R2_ENDPOINT, R2_BUCKET, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and rerun upload-release-r2.sh"
+fi
 
 DMG_SIZE="N/A"
 ZIP_SIZE="N/A"
@@ -131,6 +116,6 @@ print_summary "Release Details" \
     "Tag" "${TAG_NAME}" \
     "Duration" "$(get_total_duration)"
 
-RELEASE_URL="https://github.com/${GITHUB_REPO}/releases/tag/${TAG_NAME}"
-echo -e "  ${CYAN}${SYM_ARROW}${NC} ${RELEASE_URL}"
+FEED_URL="${RELEASE_BASE_URL%/}/appcast.xml"
+echo -e "  ${CYAN}${SYM_ARROW}${NC} ${FEED_URL}"
 echo ""

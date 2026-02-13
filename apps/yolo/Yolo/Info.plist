@@ -4,7 +4,7 @@
 <dict>
     <!-- Sparkle Auto-Update Configuration -->
     <key>SUFeedURL</key>
-    <string>https://github.com/zedmd/yolo/releases/latest/download/appcast.xml</string>
+    <string>https://yolo.zed.md/appcast.xml</string>
     
     <key>SUPublicEDKey</key>
     <string>HBpWFjUcNUuuZfdxhVlw2Mc87IT8tj1C68rufluZ0M4=</string>

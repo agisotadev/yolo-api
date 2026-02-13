@@ -1,0 +1,63 @@
+name: yolo-release-r2
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yolo-release-r2-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: build + appcast + upload (R2)
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: apps/yolo
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install packaging dependency
+        run: brew install create-dmg
+
+      - name: Build and package Yolo
+        env:
+          DEVELOPER_ID: ${{ secrets.DEVELOPER_ID }}
+          NOTARIZATION_KEYCHAIN_PROFILE: ${{ secrets.NOTARIZATION_KEYCHAIN_PROFILE }}
+        run: |
+          ./scripts/build.sh
+          ./scripts/notarize.sh || true
+          ./scripts/package.sh
+
+      - name: Generate Sparkle appcast (yolo.zed.md)
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          RELEASE_BASE_URL: https://yolo.zed.md
+          RELEASE_APPCAST_URL: https://yolo.zed.md/appcast.xml
+        run: ./scripts/generate-appcast-ci.sh
+
+      - name: Upload release artifacts to Cloudflare R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PREFIX: yolo/
+          RELEASE_BASE_URL: https://yolo.zed.md
+        run: ./scripts/upload-release-r2.sh
+
+      - name: Upload local artifacts for diagnostics
+        uses: actions/upload-artifact@v4
+        with:
+          name: yolo-release-${{ github.ref_name }}
+          path: |
+            apps/yolo/build/release/*.zip
+            apps/yolo/build/release/*.dmg
+            apps/yolo/build/release/appcast.xml

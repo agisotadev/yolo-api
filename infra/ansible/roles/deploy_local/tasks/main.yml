@@ -1,6 +1,38 @@
 - name: Build control app for serving
   ansible.builtin.command: bash -lc "cd '{{ apps_root }}/control' && npm run build"
 
+- name: Ensure local release directory exists
+  ansible.builtin.file:
+    path: "{{ yolo_release_root }}"
+    state: directory
+    mode: "0755"
+
+- name: Sync Yolo release artifacts from R2 (tailnet feed source)
+  ansible.builtin.command: >-
+    aws --endpoint-url {{ r2_endpoint }}
+    s3 sync s3://{{ r2_bucket }}/{{ r2_prefix }} {{ yolo_release_root }}/
+    --delete
+  environment:
+    AWS_ACCESS_KEY_ID: "{{ r2_access_key_id }}"
+    AWS_SECRET_ACCESS_KEY: "{{ r2_secret_access_key }}"
+    AWS_DEFAULT_REGION: auto
+  register: yolo_release_sync
+  changed_when: "'download:' in yolo_release_sync.stdout or 'delete:' in yolo_release_sync.stdout"
+  when:
+    - (r2_endpoint | default('')) | length > 0
+    - (r2_bucket | default('')) | length > 0
+    - (r2_access_key_id | default('')) | length > 0
+    - (r2_secret_access_key | default('')) | length > 0
+
+- name: Skip release sync when R2 config is missing
+  ansible.builtin.debug:
+    msg: "R2 release sync skipped; set r2_endpoint/r2_bucket/r2_access_key_id/r2_secret_access_key."
+  when:
+    - (r2_endpoint | default('')) | length == 0
+      or (r2_bucket | default('')) | length == 0
+      or (r2_access_key_id | default('')) | length == 0
+      or (r2_secret_access_key | default('')) | length == 0
+
 - name: Write caddy config
   ansible.builtin.template:
     src: Caddyfile.j2

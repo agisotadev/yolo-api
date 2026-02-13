@@ -17,5 +17,12 @@
 }
 
 {{ source_domains.yolo }} {
-  redir https://github.com/{{ github_owner }}/{{ github_repo }}/tree/main/apps/yolo 302
+  @tailnet remote_ip {{ headscale_cidr }}
+  handle @tailnet {
+    root * {{ yolo_release_root }}
+    file_server
+  }
+  handle {
+    respond "forbidden" 403
+  }
 }

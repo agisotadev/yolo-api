@@ -38,6 +38,15 @@ if [ ! -d "$RELEASE_DIR" ] || [ -z "$(ls -A "$RELEASE_DIR" 2>/dev/null)" ]; then
     exit 1
 fi
 
+ZIP_FILE=$(find "$RELEASE_DIR" -name "*.zip" -type f | head -1)
+if [ -z "$ZIP_FILE" ]; then
+    log_failure "No ZIP file found in ${RELEASE_DIR}"
+    log_item "Run ./scripts/package.sh first"
+    exit 1
+fi
+ZIP_NAME=$(basename "$ZIP_FILE")
+BASE_URL="${RELEASE_BASE_URL%/}"
+
 print_step 2 2 "Generating Appcast"
 start_step_timer "generate"
 
@@ -63,13 +72,16 @@ fi
 
 if [ -f "${APPCAST_PATH}" ]; then
     CURRENT_VERSION=$(get_version)
-    
-    sed -i '' "s|/releases/latest/download/|/releases/download/v${CURRENT_VERSION}/|g" "${APPCAST_PATH}"
-    log_item "Fixed download URL to v${CURRENT_VERSION}"
+
+    # Force appcast enclosure URL to yolo.zed.md distribution path.
+    perl -0pi -e 's|(<enclosure[^>]*\burl=")[^"]+(")|$1'"${BASE_URL}/${ZIP_NAME}"'$2|g' "${APPCAST_PATH}"
+    log_item "Set appcast enclosure URL to ${BASE_URL}/${ZIP_NAME}"
     
     if [[ "$CURRENT_VERSION" == *"-beta"* ]] || [[ "$CURRENT_VERSION" == *"-alpha"* ]] || [[ "$CURRENT_VERSION" == *"-rc"* ]]; then
-        sed -i '' 's|</sparkle:shortVersionString>|</sparkle:shortVersionString>\n            <sparkle:channel>beta</sparkle:channel>|g' "${APPCAST_PATH}"
-        log_item "Added beta channel tag"
+        if ! rg -q "<sparkle:channel>beta</sparkle:channel>" "${APPCAST_PATH}"; then
+            sed -i '' 's|</sparkle:shortVersionString>|</sparkle:shortVersionString>\n            <sparkle:channel>beta</sparkle:channel>|g' "${APPCAST_PATH}"
+            log_item "Added beta channel tag"
+        fi
     fi
     
     log_success "Appcast generated ($(get_step_duration "generate"))"

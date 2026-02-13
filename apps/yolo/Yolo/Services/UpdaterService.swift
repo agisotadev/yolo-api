@@ -143,9 +143,10 @@ final class UpdaterService: NSObject {
 // MARK: - SPUUpdaterDelegate
 
 extension UpdaterService: SPUUpdaterDelegate {
+    nonisolated private static let appcastURL = "https://yolo.zed.md/appcast.xml"
     
     nonisolated func feedURLString(for updater: SPUUpdater) -> String? {
-        return "https://github.com/zedmd/yolo/releases/latest/download/appcast.xml"
+        return Self.appcastURL
     }
     
     nonisolated func allowedChannels(for updater: SPUUpdater) -> Set<String> {
