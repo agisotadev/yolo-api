@@ -14,8 +14,9 @@ GitHub Actions will automatically:
 1. Build the app
 2. Create DMG and ZIP
 3. Sign appcast with Sparkle
-4. Upload `appcast.xml` + artifacts to Cloudflare R2
-5. Serve updates via `https://yolo.zed.md/appcast.xml` (tailnet-only)
+4. Build `yoloapi` mirror artifact + `latest.json`
+5. Upload `appcast.xml` + artifacts to Cloudflare R2
+6. Serve updates via `https://yolo.zed.md/appcast.xml` (tailnet-only)
 
 ### Option 2: Use Quick Release Script
 ```bash
@@ -133,6 +134,8 @@ Beta releases:
 | `scripts/update-changelog.sh` | Auto-update CHANGELOG |
 | `scripts/generate-appcast.sh` | Generate appcast (local, uses Keychain) |
 | `scripts/generate-appcast-ci.sh` | Generate appcast (CI, uses env var) |
+| `scripts/build-yoloapi-mirror.sh` | Build yoloapi fallback artifact + manifest |
+| `scripts/upload-release-r2.sh` | Upload release assets to Cloudflare R2 |
 | `scripts/notarize.sh` | Apple notarization (optional) |
 | `scripts/release.sh` | Full local workflow |
 

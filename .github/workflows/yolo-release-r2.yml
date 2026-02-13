@@ -5,6 +5,19 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      release_base_url:
+        description: "Public/tailnet base URL for update artifacts"
+        required: false
+        default: "https://yolo.zed.md"
+      r2_prefix:
+        description: "R2 key prefix"
+        required: false
+        default: "yolo/"
+      verify_feed_url:
+        description: "Verify appcast URL from runner (use only if reachable from GitHub runners)"
+        required: false
+        default: "false"
 
 permissions:
   contents: read
@@ -26,6 +39,9 @@ jobs:
       - name: Install packaging dependency
         run: brew install create-dmg
 
+      - name: Ensure AWS CLI
+        run: command -v aws >/dev/null || brew install awscli
+
       - name: Build and package Yolo
         env:
           DEVELOPER_ID: ${{ secrets.DEVELOPER_ID }}
@@ -35,11 +51,16 @@ jobs:
           ./scripts/notarize.sh || true
           ./scripts/package.sh
 
+      - name: Build yoloapi mirror artifact (tailnet fallback installer source)
+        env:
+          RELEASE_BASE_URL: ${{ inputs.release_base_url || 'https://yolo.zed.md' }}
+        run: ./scripts/build-yoloapi-mirror.sh
+
       - name: Generate Sparkle appcast (yolo.zed.md)
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
-          RELEASE_BASE_URL: https://yolo.zed.md
-          RELEASE_APPCAST_URL: https://yolo.zed.md/appcast.xml
+          RELEASE_BASE_URL: ${{ inputs.release_base_url || 'https://yolo.zed.md' }}
+          RELEASE_APPCAST_URL: ${{ format('{0}/appcast.xml', inputs.release_base_url || 'https://yolo.zed.md') }}
         run: ./scripts/generate-appcast-ci.sh
 
       - name: Upload release artifacts to Cloudflare R2
@@ -49,9 +70,29 @@ jobs:
           AWS_DEFAULT_REGION: auto
           R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
           R2_BUCKET: ${{ secrets.R2_BUCKET }}
-          R2_PREFIX: yolo/
-          RELEASE_BASE_URL: https://yolo.zed.md
+          R2_PREFIX: ${{ inputs.r2_prefix || 'yolo/' }}
+          RELEASE_BASE_URL: ${{ inputs.release_base_url || 'https://yolo.zed.md' }}
         run: ./scripts/upload-release-r2.sh
+
+      - name: Verify uploaded appcast exists in R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PREFIX: ${{ inputs.r2_prefix || 'yolo/' }}
+        run: |
+          PREFIX="${R2_PREFIX#/}"
+          if [ -n "${PREFIX}" ] && [[ "${PREFIX}" != */ ]]; then PREFIX="${PREFIX}/"; fi
+          aws --endpoint-url "${R2_ENDPOINT}" s3api head-object --bucket "${R2_BUCKET}" --key "${PREFIX}appcast.xml" >/dev/null
+          aws --endpoint-url "${R2_ENDPOINT}" s3api head-object --bucket "${R2_BUCKET}" --key "${PREFIX}yoloapi/latest.json" >/dev/null
+
+      - name: Verify published feed URL (optional)
+        if: ${{ inputs.verify_feed_url == 'true' }}
+        env:
+          RELEASE_BASE_URL: ${{ inputs.release_base_url || 'https://yolo.zed.md' }}
+        run: curl -fsSL --max-time 15 "${RELEASE_BASE_URL}/appcast.xml" >/dev/null
 
       - name: Upload local artifacts for diagnostics
         uses: actions/upload-artifact@v4
@@ -61,3 +102,4 @@ jobs:
             apps/yolo/build/release/*.zip
             apps/yolo/build/release/*.dmg
             apps/yolo/build/release/appcast.xml
+            apps/yolo/build/release/yoloapi/*

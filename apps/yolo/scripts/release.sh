@@ -88,6 +88,13 @@ else
     log_item "Tag ${TAG_NAME} already exists"
 fi
 
+if command -v go >/dev/null 2>&1; then
+    "${SCRIPT_DIR}/build-yoloapi-mirror.sh" >/dev/null 2>&1 || \
+      log_warn "Failed to build yoloapi mirror artifact; Yolo app release will still publish."
+else
+    log_warn "Go toolchain not found; skipping yoloapi mirror artifact build."
+fi
+
 if command -v aws >/dev/null 2>&1 && [ -n "${R2_ENDPOINT}" ] && [ -n "${R2_BUCKET}" ] && [ -n "${AWS_ACCESS_KEY_ID:-}" ] && [ -n "${AWS_SECRET_ACCESS_KEY:-}" ]; then
     "${SCRIPT_DIR}/upload-release-r2.sh" >/dev/null 2>&1
     log_success "Published to Cloudflare R2 ($(get_step_duration "publish"))"

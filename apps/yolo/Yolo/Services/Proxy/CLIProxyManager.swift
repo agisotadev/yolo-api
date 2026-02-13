@@ -172,7 +172,11 @@ final class CLIProxyManager {
         }
     }
     
-    private static let githubRepo = "zedmd/yoloapi"
+    private static let githubOwner = "yolorollo"
+    private static let githubRepo = "yolo-api"
+    private static var githubRepositoryPath: String { "\(githubOwner)/\(githubRepo)" }
+    private static var githubRepositoryURL: String { "https://github.com/\(githubRepositoryPath)" }
+    private static let yoloDomainReleaseManifestURL = "https://yolo.zed.md/yoloapi/latest.json"
     private static let binaryName = "CLIProxyAPI"
     
     /// Base URL for the proxy API (always points to CLIProxyAPI directly)
@@ -566,7 +570,47 @@ final class CLIProxyManager {
         if let _ = storageManager.currentBinaryPath {
             return true
         }
-        return FileManager.default.fileExists(atPath: binaryPath)
+        if FileManager.default.fileExists(atPath: binaryPath) {
+            return true
+        }
+        return discoverExternalBinaryPath() != nil
+    }
+
+    private func discoverExternalBinaryPath() -> String? {
+        let fileManager = FileManager.default
+        let candidatePaths = [
+            "/opt/homebrew/bin/yoloapi",
+            "/usr/local/bin/yoloapi",
+            "/usr/bin/yoloapi",
+            "/opt/homebrew/bin/CLIProxyAPI",
+            "/usr/local/bin/CLIProxyAPI",
+            "/usr/bin/CLIProxyAPI"
+        ]
+
+        for path in candidatePaths where fileManager.isExecutableFile(atPath: path) {
+            return path
+        }
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/which")
+        process.arguments = ["yoloapi"]
+        let outputPipe = Pipe()
+        process.standardOutput = outputPipe
+        process.standardError = FileHandle.nullDevice
+
+        do {
+            try process.run()
+            process.waitUntilExit()
+            guard process.terminationStatus == 0 else { return nil }
+            let raw = String(data: outputPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8)?
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard let path = raw, !path.isEmpty, fileManager.isExecutableFile(atPath: path) else {
+                return nil
+            }
+            return path
+        } catch {
+            return nil
+        }
     }
     
     func downloadAndInstallBinary() async throws {
@@ -629,9 +673,57 @@ final class CLIProxyManager {
         let name: String
         let downloadURL: String
     }
+
+    private struct GitHubErrorResponse: Decodable {
+        let message: String?
+    }
+
+    private func githubErrorMessage(from data: Data) -> String {
+        if let parsed = try? JSONDecoder().decode(GitHubErrorResponse.self, from: data),
+           let message = parsed.message,
+           !message.isEmpty {
+            return message
+        }
+        if let raw = String(data: data, encoding: .utf8)?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+           !raw.isEmpty {
+            return raw
+        }
+        return "Unknown error"
+    }
+
+    private func githubAPIError(_ response: HTTPURLResponse, data: Data, action: String) -> ProxyError {
+        let status = response.statusCode
+        let message = githubErrorMessage(from: data)
+        let repo = Self.githubRepositoryPath
+
+        switch status {
+        case 404:
+            return .networkError(
+                "Release source not found for \(repo) (404). Publish releases in \(Self.githubRepositoryURL)/releases or expose \(Self.yoloDomainReleaseManifestURL) inside tailnet."
+            )
+        case 403:
+            return .networkError(
+                "Access denied or rate limited while trying to \(action) from \(repo) (403): \(message)"
+            )
+        default:
+            return .networkError(
+                "Failed to \(action) from \(repo) (\(status)): \(message)"
+            )
+        }
+    }
     
     private func fetchLatestRelease() async throws -> ReleaseInfo {
-        let urlString = "https://api.github.com/repos/zedmd/yoloapi/releases/latest"
+        do {
+            return try await fetchLatestReleaseFromGitHub()
+        } catch {
+            Log.proxy("GitHub latest release unavailable, falling back to yolo.zed.md manifest: \(error.localizedDescription)")
+            return try await fetchLatestReleaseFromMirror()
+        }
+    }
+
+    private func fetchLatestReleaseFromGitHub() async throws -> ReleaseInfo {
+        let urlString = "https://api.github.com/repos/\(Self.githubRepositoryPath)/releases/latest"
         guard let url = URL(string: urlString) else {
             throw ProxyError.networkError("Invalid URL")
         }
@@ -644,8 +736,37 @@ final class CLIProxyManager {
         let session = URLSession(configuration: config)
         let (data, response) = try await session.data(for: request)
 
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw ProxyError.networkError("Failed to fetch release info")
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw ProxyError.networkError("Invalid response while fetching release info")
+        }
+        guard httpResponse.statusCode == 200 else {
+            throw githubAPIError(httpResponse, data: data, action: "fetch release info")
+        }
+
+        return try JSONDecoder().decode(ReleaseInfo.self, from: data)
+    }
+
+    private func fetchLatestReleaseFromMirror() async throws -> ReleaseInfo {
+        guard let url = URL(string: Self.yoloDomainReleaseManifestURL) else {
+            throw ProxyError.networkError("Invalid mirror URL")
+        }
+
+        var request = URLRequest(url: url)
+        request.addValue("application/json", forHTTPHeaderField: "Accept")
+        request.addValue("Yolo/1.0", forHTTPHeaderField: "User-Agent")
+
+        let config = ProxyConfigurationService.createProxiedConfigurationStatic(timeout: 30)
+        let session = URLSession(configuration: config)
+        let (data, response) = try await session.data(for: request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw ProxyError.networkError("Invalid response while fetching mirror release info")
+        }
+        guard httpResponse.statusCode == 200 else {
+            let message = String(data: data, encoding: .utf8) ?? "Unknown mirror error"
+            throw ProxyError.networkError(
+                "Failed to fetch mirror release info (\(httpResponse.statusCode)) from yolo.zed.md: \(message)"
+            )
         }
 
         return try JSONDecoder().decode(ReleaseInfo.self, from: data)
@@ -688,8 +809,13 @@ final class CLIProxyManager {
         let session = URLSession(configuration: config)
         let (data, response) = try await session.data(for: request)
 
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw ProxyError.networkError("Failed to download binary")
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw ProxyError.networkError("Invalid response while downloading binary")
+        }
+        guard httpResponse.statusCode == 200 else {
+            throw ProxyError.networkError(
+                "Failed to download binary (\(httpResponse.statusCode)): \(githubErrorMessage(from: data))"
+            )
         }
 
         return data
@@ -1156,7 +1282,7 @@ enum ProxyError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .binaryNotFound:
-            return "CLIProxyAPI binary not found. Click 'Install' to download."
+            return "YoloAPI binary not found. Click 'Install' to download."
         case .startupFailed:
             return "Failed to start proxy server."
         case .operationInProgress:
@@ -1225,7 +1351,7 @@ extension CLIProxyManager {
         terminateAuthProcess()
         
         guard isBinaryInstalled else {
-            return AuthCommandResult(success: false, message: "CLIProxyAPI binary not found", deviceCode: nil)
+            return AuthCommandResult(success: false, message: "YoloAPI binary not found", deviceCode: nil)
         }
         
         return await withCheckedContinuation { continuation in
@@ -1374,6 +1500,12 @@ extension CLIProxyManager {
         if let path = storageManager.currentBinaryPath {
             return path
         }
+        if FileManager.default.fileExists(atPath: binaryPath) {
+            return binaryPath
+        }
+        if let externalPath = discoverExternalBinaryPath() {
+            return externalPath
+        }
         return binaryPath
     }
     
@@ -1457,7 +1589,7 @@ extension CLIProxyManager {
     /// Fetch all available releases from GitHub.
     /// Used by Advanced Mode to allow users to select a specific version.
     func fetchAvailableReleases(limit: Int = 10) async throws -> [GitHubRelease] {
-        let urlString = "https://api.github.com/repos/\(Self.githubRepo)/releases?per_page=\(limit)"
+        let urlString = "https://api.github.com/repos/\(Self.githubRepositoryPath)/releases?per_page=\(limit)"
         guard let url = URL(string: urlString) else {
             throw ProxyError.networkError("Invalid URL")
         }
@@ -1470,8 +1602,11 @@ extension CLIProxyManager {
         let session = URLSession(configuration: config)
         let (data, response) = try await session.data(for: request)
 
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw ProxyError.networkError("Failed to fetch releases")
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw ProxyError.networkError("Invalid response while fetching releases")
+        }
+        guard httpResponse.statusCode == 200 else {
+            throw githubAPIError(httpResponse, data: data, action: "fetch releases")
         }
 
         return try JSONDecoder().decode([GitHubRelease].self, from: data)
@@ -1485,7 +1620,7 @@ extension CLIProxyManager {
     
     /// Fetch GitHub release info for a specific tag.
     private func fetchGitHubRelease(tag: String) async throws -> GitHubRelease {
-        let urlString = "https://api.github.com/repos/\(Self.githubRepo)/releases/tags/\(tag)"
+        let urlString = "https://api.github.com/repos/\(Self.githubRepositoryPath)/releases/tags/\(tag)"
         guard let url = URL(string: urlString) else {
             throw ProxyError.networkError("Invalid URL")
         }
@@ -1498,8 +1633,11 @@ extension CLIProxyManager {
         let session = URLSession(configuration: config)
         let (data, response) = try await session.data(for: request)
 
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            throw ProxyError.networkError("Failed to fetch release info")
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw ProxyError.networkError("Invalid response while fetching release info")
+        }
+        guard httpResponse.statusCode == 200 else {
+            throw githubAPIError(httpResponse, data: data, action: "fetch release info")
         }
 
         return try JSONDecoder().decode(GitHubRelease.self, from: data)

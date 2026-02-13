@@ -36,6 +36,9 @@ fi
 
 DMG_FILE=$(find "${RELEASE_DIR}" -name "*.dmg" -type f | head -1 || true)
 R2_PREFIX_CLEAN="${R2_PREFIX#/}"
+if [ -n "${R2_PREFIX_CLEAN}" ] && [[ "${R2_PREFIX_CLEAN}" != */ ]]; then
+    R2_PREFIX_CLEAN="${R2_PREFIX_CLEAN}/"
+fi
 
 log_info "Uploading release artifacts to R2 bucket ${R2_BUCKET}"
 log_item "Endpoint: ${R2_ENDPOINT}"
@@ -57,9 +60,24 @@ if [ -n "${DMG_FILE}" ]; then
         --cache-control "public, max-age=3600"
 fi
 
+MIRROR_MANIFEST="${RELEASE_DIR}/yoloapi/latest.json"
+MIRROR_TAR="${RELEASE_DIR}/yoloapi/yoloapi_darwin_arm64.tar.gz"
+if [ -f "${MIRROR_MANIFEST}" ] && [ -f "${MIRROR_TAR}" ]; then
+    aws --endpoint-url "${R2_ENDPOINT}" s3 cp "${MIRROR_MANIFEST}" "s3://${R2_BUCKET}/${R2_PREFIX_CLEAN}yoloapi/latest.json" \
+        --content-type "application/json" \
+        --cache-control "no-store, no-cache, must-revalidate"
+    aws --endpoint-url "${R2_ENDPOINT}" s3 cp "${MIRROR_TAR}" "s3://${R2_BUCKET}/${R2_PREFIX_CLEAN}yoloapi/yoloapi_darwin_arm64.tar.gz" \
+        --content-type "application/gzip" \
+        --cache-control "public, max-age=3600"
+    log_item "Uploaded yoloapi mirror manifest and artifact"
+fi
+
 log_success "R2 upload complete"
 log_item "Feed URL: ${RELEASE_BASE_URL%/}/appcast.xml"
 log_item "ZIP URL: ${RELEASE_BASE_URL%/}/${ZIP_NAME}"
 if [ -n "${DMG_FILE}" ]; then
     log_item "DMG URL: ${RELEASE_BASE_URL%/}/${DMG_NAME}"
+fi
+if [ -f "${MIRROR_MANIFEST}" ]; then
+    log_item "YoloAPI mirror URL: ${RELEASE_BASE_URL%/}/yoloapi/latest.json"
 fi
