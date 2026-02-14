@@ -1,0 +1,43 @@
+{
+    email {{ origin_caddy_email }}
+}
+
+{% if origin_vault_domain | default('') | length > 0 %}
+{{ origin_vault_domain }} {
+    reverse_proxy {{ origin_vault_upstream }}
+}
+{% endif %}
+
+{% if origin_cloudfrost_domain | default('') | length > 0 %}
+{{ origin_cloudfrost_domain }} {
+    reverse_proxy {{ origin_cloudfrost_upstream }}
+}
+{% endif %}
+
+{% if origin_coolify_domain | default('') | length > 0 %}
+{{ origin_coolify_domain }} {
+    reverse_proxy {{ origin_coolify_upstream }}
+}
+{% endif %}
+
+{{ source_domains.yolo }} {
+    redir https://github.com/{{ github_owner }}/{{ github_repo }}/releases/latest 302
+}
+
+{{ source_domains.counter }} {
+    redir https://github.com/{{ github_owner }}/{{ github_repo }}/tree/main/apps/counter 302
+}
+
+{{ runtime_domains.control }} {
+    root * {{ origin_control_root }}
+    try_files {path} /index.html
+    file_server
+}
+
+{{ runtime_domains.api }} {
+    @root path /
+    handle @root {
+        respond "forbidden" 403
+    }
+    reverse_proxy 127.0.0.1:{{ yoloapi_port }}
+}

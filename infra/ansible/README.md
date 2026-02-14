@@ -20,6 +20,20 @@ cp group_vars/all.yml.example group_vars/all.yml
 ansible-playbook playbooks/site.yml
 ```
 
+## Deploy Edge Origin (control.zed.md + api.zed.md)
+```bash
+cd infra/ansible
+cp inventory/origin.example.yml inventory/origin.yml
+# Adjust host/user if needed
+ORIGIN_YOLO_MGMT_KEY='pizdariki' ansible-playbook -i inventory/origin.yml playbooks/deploy-origin-edge.yml
+```
+
+What this playbook does:
+- builds `apps/control` dist locally and uploads it to origin
+- cross-compiles Linux `yoloapi` locally and installs it on origin via `systemd`
+- renders `/etc/caddy/Caddyfile` for `control.zed.md` and `api.zed.md`
+- reloads Caddy and verifies local origin health checks
+
 ## Notes
 - If `ansible-playbook` is missing, install Ansible first.
 - Cloudflare DNS mutations are skipped if `CLOUDFLARE_API_TOKEN` is not set.

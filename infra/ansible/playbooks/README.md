@@ -8,6 +8,12 @@ cp group_vars/all.yml.example group_vars/all.yml
 ansible-playbook playbooks/site.yml
 ```
 
+Deploy edge origin (remote host):
+```bash
+cp inventory/origin.example.yml inventory/origin.yml
+ORIGIN_YOLO_MGMT_KEY='pizdariki' ansible-playbook -i inventory/origin.yml playbooks/deploy-origin-edge.yml
+```
+
 Secrets should come from environment variables or ansible-vault.
 
 Required vars:

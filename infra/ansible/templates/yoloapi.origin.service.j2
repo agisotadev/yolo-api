@@ -1,0 +1,16 @@
+[Unit]
+Description=YoloAPI Service
+After=network.target
+
+[Service]
+Type=simple
+User={{ origin_service_user }}
+Group={{ origin_service_group }}
+WorkingDirectory={{ origin_yoloapi_root }}
+ExecStart={{ origin_yoloapi_binary_remote }}
+Restart=always
+RestartSec=2
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+[Install]
+WantedBy=multi-user.target

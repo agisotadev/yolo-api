@@ -1,0 +1,150 @@
+---
+- name: Deploy control + yoloapi edge origin
+  hosts: origin
+  gather_facts: true
+  vars_files:
+    - ../group_vars/all.yml
+  vars:
+    repo_root: "{{ playbook_dir }}/../../.."
+
+    origin_control_root: "/var/www/control"
+    origin_yoloapi_root: "/opt/zedmd/apps/yoloapi"
+    origin_yoloapi_binary_local: "{{ repo_root }}/apps/yoloapi/yoloapi-linux-amd64"
+    origin_yoloapi_binary_remote: "{{ origin_yoloapi_root }}/yoloapi-linux-amd64"
+
+    origin_service_user: "{{ ansible_user }}"
+    origin_service_group: "{{ ansible_user }}"
+
+    origin_management_key: "{{ lookup('env', 'ORIGIN_YOLO_MGMT_KEY') | default('pizdariki', true) }}"
+    origin_api_key: "{{ lookup('env', 'ORIGIN_YOLO_API_KEY') | default(origin_management_key, true) }}"
+
+    origin_caddy_email: "{{ lookup('env', 'ORIGIN_CADDY_EMAIL') | default('pm@pzd.world', true) }}"
+    origin_caddyfile_path: "/etc/caddy/Caddyfile"
+
+    origin_vault_domain: "vault.zed.md"
+    origin_vault_upstream: "localhost:8080"
+    origin_cloudfrost_domain: "cloudfrost.zed.md"
+    origin_cloudfrost_upstream: "3.208.217.148:5000"
+    origin_coolify_domain: "coolify.zed.md"
+    origin_coolify_upstream: "3.208.217.148:8000"
+
+  tasks:
+    - name: Build control dist locally
+      ansible.builtin.command: npm run build
+      args:
+        chdir: "{{ repo_root }}/apps/control"
+      delegate_to: localhost
+      changed_when: true
+
+    - name: Build yoloapi Linux binary locally
+      ansible.builtin.command: go build -o yoloapi-linux-amd64 ./cmd/server/
+      args:
+        chdir: "{{ repo_root }}/apps/yoloapi"
+      environment:
+        CGO_ENABLED: "0"
+        GOOS: "linux"
+        GOARCH: "amd64"
+      delegate_to: localhost
+      changed_when: true
+
+    - name: Ensure origin directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ origin_service_user }}"
+        group: "{{ origin_service_group }}"
+        mode: "0755"
+      become: true
+      loop:
+        - "{{ origin_control_root }}"
+        - "{{ origin_yoloapi_root }}"
+
+    - name: Clear existing control static files
+      ansible.builtin.shell: rm -rf "{{ origin_control_root }}"/*
+      args:
+        executable: /bin/bash
+      become: true
+      changed_when: true
+
+    - name: Copy control dist to origin
+      ansible.builtin.copy:
+        src: "{{ repo_root }}/apps/control/dist/"
+        dest: "{{ origin_control_root }}/"
+        owner: "{{ origin_service_user }}"
+        group: "{{ origin_service_group }}"
+        mode: "0644"
+      become: true
+
+    - name: Copy yoloapi Linux binary to origin
+      ansible.builtin.copy:
+        src: "{{ origin_yoloapi_binary_local }}"
+        dest: "{{ origin_yoloapi_binary_remote }}"
+        owner: "{{ origin_service_user }}"
+        group: "{{ origin_service_group }}"
+        mode: "0755"
+      become: true
+
+    - name: Render yoloapi origin config
+      ansible.builtin.template:
+        src: ../templates/yoloapi.origin.config.yaml.j2
+        dest: "{{ origin_yoloapi_root }}/config.yaml"
+        owner: "{{ origin_service_user }}"
+        group: "{{ origin_service_group }}"
+        mode: "0640"
+      become: true
+
+    - name: Install yoloapi systemd unit
+      ansible.builtin.template:
+        src: ../templates/yoloapi.origin.service.j2
+        dest: /etc/systemd/system/yoloapi.service
+        mode: "0644"
+      become: true
+
+    - name: Reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: true
+      become: true
+
+    - name: Ensure yoloapi service is enabled and running
+      ansible.builtin.systemd:
+        name: yoloapi
+        enabled: true
+        state: restarted
+      become: true
+
+    - name: Render origin Caddyfile
+      ansible.builtin.template:
+        src: ../templates/Caddyfile.origin.j2
+        dest: "{{ origin_caddyfile_path }}"
+        mode: "0644"
+      become: true
+
+    - name: Validate Caddy config
+      ansible.builtin.command: caddy validate --config "{{ origin_caddyfile_path }}"
+      become: true
+      changed_when: false
+
+    - name: Reload caddy
+      ansible.builtin.systemd:
+        name: caddy
+        state: reloaded
+      become: true
+
+    - name: Verify local origin endpoints
+      ansible.builtin.shell: |
+        set -e
+        curl -fsS -o /dev/null -w "api_root=%{http_code}\n" http://127.0.0.1:{{ yoloapi_port }}/
+        curl -fsS -o /dev/null -w "api_mgmt=%{http_code}\n" -H "Authorization: Bearer {{ origin_management_key }}" http://127.0.0.1:{{ yoloapi_port }}/v0/management/config
+      args:
+        executable: /bin/bash
+      register: origin_health
+      changed_when: false
+
+    - name: Deployment summary
+      ansible.builtin.debug:
+        msg: |
+          Origin edge deployment complete.
+          {{ origin_health.stdout }}
+          control: https://{{ runtime_domains.control }}
+          api: https://{{ runtime_domains.api }}
+          yolo release: https://{{ source_domains.yolo }}

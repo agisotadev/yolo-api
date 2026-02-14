@@ -2,7 +2,7 @@
 	dev-prepare-yoloapi dev-prepare-control \
 	dev-up dev-down dev-status dev-open doctor \
 	dev-launchd-install dev-launchd-uninstall dev-launchd-status dev-launchd-open \
-	dns-up dns-status
+	dns-up dns-status edge-deploy
 
 YOLOAPI_PID := /tmp/zed-yoloapi.pid
 CONTROL_PID := /tmp/zed-control.pid
@@ -184,6 +184,13 @@ dns-status:
 		echo "CNAME: $$(dig +short CNAME $$d | tr '\n' ' ' | sed 's/ *$$//')"; \
 		echo; \
 	done
+
+edge-deploy:
+	@if [ ! -f infra/ansible/inventory/origin.yml ]; then \
+		echo "missing infra/ansible/inventory/origin.yml (copy from origin.example.yml)"; \
+		exit 1; \
+	fi
+	@cd infra/ansible && ansible-playbook -i inventory/origin.yml playbooks/deploy-origin-edge.yml
 	@for d in $(DOMAIN_LIST); do \
 		echo "=== https://$$d ==="; \
 		curl -sSIL --max-time 10 https://$$d | sed -n '1,8p' || true; \
