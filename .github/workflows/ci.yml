@@ -60,7 +60,6 @@ jobs:
 
   counter:
     name: counter (swift build/test)
-    if: ${{ false }}
     runs-on: [self-hosted, macOS, ARM64, yolo-ci]
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +74,6 @@ jobs:
 
   yolo:
     name: yolo (xcodebuild)
-    if: ${{ false }}
     runs-on: [self-hosted, macOS, ARM64, yolo-ci]
     steps:
       - uses: actions/checkout@v4
