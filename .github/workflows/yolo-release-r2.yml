@@ -5,19 +5,6 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
-    inputs:
-      release_base_url:
-        description: "Public/tailnet base URL for update artifacts"
-        required: false
-        default: "https://yolo.zed.md"
-      r2_prefix:
-        description: "R2 key prefix"
-        required: false
-        default: "yolo/"
-      verify_feed_url:
-        description: "Verify appcast URL from runner (use only if reachable from GitHub runners)"
-        required: false
-        default: "false"
 
 permissions:
   contents: write
@@ -31,9 +18,10 @@ jobs:
     name: build + release assets
     runs-on: macos-latest
     env:
-      RELEASE_BASE_URL: ${{ github.event.inputs.release_base_url || 'https://yolo.zed.md' }}
-      R2_PREFIX_INPUT: ${{ github.event.inputs.r2_prefix || 'yolo/' }}
-      VERIFY_FEED_URL: ${{ github.event.inputs.verify_feed_url || 'false' }}
+      RELEASE_BASE_URL: "https://yolo.zed.md"
+      RELEASE_APPCAST_URL: "https://yolo.zed.md/appcast.xml"
+      R2_PREFIX_INPUT: "yolo/"
+      VERIFY_FEED_URL: "false"
     defaults:
       run:
         working-directory: apps/yolo
@@ -65,7 +53,7 @@ jobs:
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
           RELEASE_BASE_URL: ${{ env.RELEASE_BASE_URL }}
-          RELEASE_APPCAST_URL: ${{ format('{0}/appcast.xml', env.RELEASE_BASE_URL) }}
+          RELEASE_APPCAST_URL: ${{ env.RELEASE_APPCAST_URL }}
         run: ./scripts/generate-appcast-ci.sh
 
       - name: Generate placeholder appcast (no Sparkle key)
