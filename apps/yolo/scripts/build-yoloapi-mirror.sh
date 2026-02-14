@@ -27,7 +27,7 @@ if [ ! -d "${YOLOAPI_PROJECT_DIR}" ]; then
 fi
 
 mkdir -p "${MIRROR_DIR}"
-ARTIFACT_NAME="yoloapi_darwin_arm64.tar.gz"
+ARTIFACT_NAME="yoloapi_${VERSION}_darwin_arm64.tar.gz"
 BINARY_PATH="${MIRROR_DIR}/yoloapi"
 ARTIFACT_PATH="${MIRROR_DIR}/${ARTIFACT_NAME}"
 MANIFEST_PATH="${MIRROR_DIR}/latest.json"
