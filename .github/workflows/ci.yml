@@ -16,7 +16,7 @@ permissions:
 jobs:
   yoloapi:
     name: yoloapi (go test/build)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64, yolo-ci]
     steps:
       - uses: actions/checkout@v4
 
@@ -36,7 +36,7 @@ jobs:
 
   control:
     name: control (lint/typecheck/build)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64, yolo-ci]
     steps:
       - uses: actions/checkout@v4
 
@@ -64,7 +64,7 @@ jobs:
 
   counter:
     name: counter (swift build/test)
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64, yolo-ci]
     steps:
       - uses: actions/checkout@v4
 
@@ -78,7 +78,7 @@ jobs:
 
   yolo:
     name: yolo (xcodebuild)
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64, yolo-ci]
     steps:
       - uses: actions/checkout@v4
 
@@ -89,4 +89,3 @@ jobs:
       - name: build
         working-directory: apps/yolo
         run: xcodebuild -project Yolo.xcodeproj -scheme Yolo -configuration Debug build CODE_SIGNING_ALLOWED=NO
-
