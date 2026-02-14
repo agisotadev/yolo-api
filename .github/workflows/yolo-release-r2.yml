@@ -28,10 +28,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Resolve release modes
+        id: modes
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          if [ -n "${SPARKLE_PRIVATE_KEY}" ]; then
+            echo "sparkle_enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "sparkle_enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          if [ -n "${R2_ACCESS_KEY_ID}" ] && [ -n "${R2_SECRET_ACCESS_KEY}" ] && [ -n "${R2_ACCOUNT_ID}" ] && [ -n "${R2_BUCKET}" ]; then
+            echo "r2_enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "r2_enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install packaging dependency
         run: brew install create-dmg
 
       - name: Ensure AWS CLI
+        if: ${{ steps.modes.outputs.r2_enabled == 'true' }}
         run: command -v aws >/dev/null || brew install awscli
 
       - name: Build and package Yolo
@@ -49,7 +71,7 @@ jobs:
         run: ./scripts/build-yoloapi-mirror.sh
 
       - name: Generate Sparkle appcast (yolo.zed.md)
-        if: ${{ secrets.SPARKLE_PRIVATE_KEY != '' }}
+        if: ${{ steps.modes.outputs.sparkle_enabled == 'true' }}
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
           RELEASE_BASE_URL: ${{ env.RELEASE_BASE_URL }}
@@ -57,7 +79,7 @@ jobs:
         run: ./scripts/generate-appcast-ci.sh
 
       - name: Generate placeholder appcast (no Sparkle key)
-        if: ${{ secrets.SPARKLE_PRIVATE_KEY == '' }}
+        if: ${{ steps.modes.outputs.sparkle_enabled != 'true' }}
         env:
           RELEASE_BASE_URL: ${{ env.RELEASE_BASE_URL }}
         run: |
@@ -75,7 +97,7 @@ jobs:
           EOF
 
       - name: Upload release artifacts to Cloudflare R2
-        if: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ACCOUNT_ID != '' && secrets.R2_BUCKET != '' }}
+        if: ${{ steps.modes.outputs.r2_enabled == 'true' }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -87,7 +109,7 @@ jobs:
         run: ./scripts/upload-release-r2.sh
 
       - name: Verify uploaded appcast exists in R2
-        if: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ACCOUNT_ID != '' && secrets.R2_BUCKET != '' }}
+        if: ${{ steps.modes.outputs.r2_enabled == 'true' }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -102,7 +124,7 @@ jobs:
           aws --endpoint-url "${R2_ENDPOINT}" s3api head-object --bucket "${R2_BUCKET}" --key "${PREFIX}yoloapi/latest.json" >/dev/null
 
       - name: Verify published feed URL (optional)
-        if: ${{ env.VERIFY_FEED_URL == 'true' && secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ACCOUNT_ID != '' && secrets.R2_BUCKET != '' }}
+        if: ${{ env.VERIFY_FEED_URL == 'true' && steps.modes.outputs.r2_enabled == 'true' }}
         env:
           RELEASE_BASE_URL: ${{ env.RELEASE_BASE_URL }}
         run: curl -fsSL --max-time 15 "${RELEASE_BASE_URL}/appcast.xml" >/dev/null
