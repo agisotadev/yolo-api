@@ -24,7 +24,7 @@ export DEVELOPER_ID="${DEVELOPER_ID:-}"
 export NOTARIZATION_KEYCHAIN_PROFILE="${NOTARIZATION_KEYCHAIN_PROFILE:-yolo-notarization}"
 
 # GitHub
-export GITHUB_REPO="zedmd/yolo"
+export GITHUB_REPO="yolorollo/yolo-api"
 
 # Release distribution (yolo.zed.md + Cloudflare R2)
 export RELEASE_BASE_URL="${RELEASE_BASE_URL:-https://yolo.zed.md}"

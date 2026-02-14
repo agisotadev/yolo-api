@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   release:
-    name: build + appcast + upload (R2)
+    name: build + release assets
     runs-on: macos-latest
     defaults:
       run:
@@ -57,13 +57,33 @@ jobs:
         run: ./scripts/build-yoloapi-mirror.sh
 
       - name: Generate Sparkle appcast (yolo.zed.md)
+        if: ${{ secrets.SPARKLE_PRIVATE_KEY != '' }}
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
           RELEASE_BASE_URL: ${{ inputs.release_base_url || 'https://yolo.zed.md' }}
           RELEASE_APPCAST_URL: ${{ format('{0}/appcast.xml', inputs.release_base_url || 'https://yolo.zed.md') }}
         run: ./scripts/generate-appcast-ci.sh
 
+      - name: Generate placeholder appcast (no Sparkle key)
+        if: ${{ secrets.SPARKLE_PRIVATE_KEY == '' }}
+        env:
+          RELEASE_BASE_URL: ${{ inputs.release_base_url || 'https://yolo.zed.md' }}
+        run: |
+          mkdir -p build/release
+          cat > build/release/appcast.xml <<EOF
+          <?xml version="1.0" encoding="utf-8"?>
+          <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <channel>
+              <title>Yolo Releases</title>
+              <link>${RELEASE_BASE_URL%/}/latest</link>
+              <description>Sparkle signing key is not configured yet. Use /latest for manual download.</description>
+              <language>en</language>
+            </channel>
+          </rss>
+          EOF
+
       - name: Upload release artifacts to Cloudflare R2
+        if: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ACCOUNT_ID != '' && secrets.R2_BUCKET != '' }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -75,6 +95,7 @@ jobs:
         run: ./scripts/upload-release-r2.sh
 
       - name: Verify uploaded appcast exists in R2
+        if: ${{ secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ACCOUNT_ID != '' && secrets.R2_BUCKET != '' }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
@@ -89,7 +110,7 @@ jobs:
           aws --endpoint-url "${R2_ENDPOINT}" s3api head-object --bucket "${R2_BUCKET}" --key "${PREFIX}yoloapi/latest.json" >/dev/null
 
       - name: Verify published feed URL (optional)
-        if: ${{ inputs.verify_feed_url == 'true' }}
+        if: ${{ inputs.verify_feed_url == 'true' && secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_ACCOUNT_ID != '' && secrets.R2_BUCKET != '' }}
         env:
           RELEASE_BASE_URL: ${{ inputs.release_base_url || 'https://yolo.zed.md' }}
         run: curl -fsSL --max-time 15 "${RELEASE_BASE_URL}/appcast.xml" >/dev/null
@@ -101,6 +122,7 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: Yolo ${{ github.ref_name }}
           generate_release_notes: true
+          fail_on_unmatched_files: false
           files: |
             apps/yolo/build/release/*.zip
             apps/yolo/build/release/*.dmg
