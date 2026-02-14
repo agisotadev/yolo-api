@@ -1,0 +1,91 @@
+name: origin-release-sync
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  schedule:
+    - cron: "*/10 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: origin-release-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: sync latest release assets to yolo.zed.md origin
+    runs-on: [self-hosted, Linux, X64]
+    env:
+      RELEASE_API_URL: https://api.github.com/repos/${{ github.repository }}/releases/latest
+      RELEASE_ROOT: /var/www/yolo-release
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Ensure release target directories exist
+        run: |
+          set -euo pipefail
+          mkdir -p "${RELEASE_ROOT}" "${RELEASE_ROOT}/yoloapi"
+
+      - name: Sync latest release assets
+        run: |
+          set -euo pipefail
+          find "${RELEASE_ROOT}" -maxdepth 1 -type f -delete || true
+          find "${RELEASE_ROOT}/yoloapi" -maxdepth 1 -type f -delete || true
+
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import urllib.request
+
+          release_api_url = os.environ["RELEASE_API_URL"]
+          release_root = pathlib.Path(os.environ["RELEASE_ROOT"])
+          token = os.environ["GH_TOKEN"]
+
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+          req = urllib.request.Request(release_api_url, headers=headers)
+          with urllib.request.urlopen(req, timeout=60) as resp:
+              release = json.load(resp)
+
+          tag_name = release.get("tag_name", "")
+          assets = release.get("assets", [])
+          if not assets:
+              raise SystemExit("No assets found in latest release; aborting sync.")
+
+          for asset in assets:
+              name = asset["name"]
+              download_url = asset["browser_download_url"]
+              if name == "latest.json" or name.startswith("yoloapi_"):
+                  out_path = release_root / "yoloapi" / name
+              else:
+                  out_path = release_root / name
+
+              dl_headers = {
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/octet-stream",
+              }
+              dl_req = urllib.request.Request(download_url, headers=dl_headers)
+              with urllib.request.urlopen(dl_req, timeout=300) as resp:
+                  data = resp.read()
+
+              out_path.parent.mkdir(parents=True, exist_ok=True)
+              with open(out_path, "wb") as f:
+                  f.write(data)
+              print(f"synced {name} -> {out_path}")
+
+          print(f"release tag synced: {tag_name}")
+          PY
+
+      - name: Verify origin release files
+        run: |
+          set -euo pipefail
+          test -f "${RELEASE_ROOT}/appcast.xml"
+          test -f "${RELEASE_ROOT}/yoloapi/latest.json"
+          ls -lah "${RELEASE_ROOT}"
+          ls -lah "${RELEASE_ROOT}/yoloapi"
