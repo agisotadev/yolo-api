@@ -60,7 +60,9 @@ jobs:
 
           for asset in assets:
               name = asset["name"]
-              download_url = asset["browser_download_url"]
+              asset_api_url = asset.get("url")
+              if not asset_api_url:
+                  raise SystemExit(f"Asset API URL missing for {name}")
               if name == "latest.json" or name.startswith("yoloapi_"):
                   out_path = release_root / "yoloapi" / name
               else:
@@ -70,7 +72,7 @@ jobs:
                   "Authorization": f"Bearer {token}",
                   "Accept": "application/octet-stream",
               }
-              dl_req = urllib.request.Request(download_url, headers=dl_headers)
+              dl_req = urllib.request.Request(asset_api_url, headers=dl_headers)
               with urllib.request.urlopen(dl_req, timeout=300) as resp:
                   data = resp.read()
 
