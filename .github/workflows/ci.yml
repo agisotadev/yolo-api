@@ -31,8 +31,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: apps/yoloapi/go.mod
-          cache: true
-          cache-dependency-path: apps/yoloapi/go.sum
+          cache: false
 
       - name: go test
         working-directory: apps/yoloapi
