@@ -87,6 +87,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: macOS runner cleanup
+        run: |
+          set -euxo pipefail
+          df -h /
+          RUNNER_ROOT="$(dirname "$(dirname "$(dirname "$GITHUB_WORKSPACE")")")"
+          find "$RUNNER_ROOT/_diag/pages" -type f -mtime +1 -delete || true
+          find "$RUNNER_ROOT/_diag/blocks" -type f -mtime +1 -delete || true
+          find "$RUNNER_ROOT/_diag" -type f -name '*.log' -mtime +2 -delete || true
+          rm -rf "$HOME/Library/Developer/Xcode/DerivedData"/* || true
+          rm -rf "$HOME/Library/Caches"/* || true
+          df -h /
+
       - name: swift build
         working-directory: apps/counter
         run: swift build
@@ -100,6 +112,18 @@ jobs:
     runs-on: [self-hosted, macOS, ARM64, yolo-ci]
     steps:
       - uses: actions/checkout@v4
+
+      - name: macOS runner cleanup
+        run: |
+          set -euxo pipefail
+          df -h /
+          RUNNER_ROOT="$(dirname "$(dirname "$(dirname "$GITHUB_WORKSPACE")")")"
+          find "$RUNNER_ROOT/_diag/pages" -type f -mtime +1 -delete || true
+          find "$RUNNER_ROOT/_diag/blocks" -type f -mtime +1 -delete || true
+          find "$RUNNER_ROOT/_diag" -type f -name '*.log' -mtime +2 -delete || true
+          rm -rf "$HOME/Library/Developer/Xcode/DerivedData"/* || true
+          rm -rf "$HOME/Library/Caches"/* || true
+          df -h /
 
       - name: resolve packages
         working-directory: apps/yolo
