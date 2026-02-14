@@ -5,11 +5,12 @@
   vars_files:
     - ../group_vars/all.yml
   vars:
+    dns_cname_target_effective: "{{ dns_cname_target | default(root_domain) }}"
     dns_records:
-      - { name: "{{ source_domains.counter }}", content: "{{ root_domain }}", comment: "Counter source code routing" }
-      - { name: "{{ source_domains.yolo }}", content: "{{ root_domain }}", comment: "Yolo release distribution" }
-      - { name: "{{ runtime_domains.api }}", content: "{{ root_domain }}", comment: "YoloAPI endpoint - headscale only" }
-      - { name: "{{ runtime_domains.control }}", content: "{{ root_domain }}", comment: "Control management UI" }
+      - { name: "{{ source_domains.counter }}", content: "{{ dns_cname_target_effective }}", comment: "Counter source code routing" }
+      - { name: "{{ source_domains.yolo }}", content: "{{ dns_cname_target_effective }}", comment: "Yolo release distribution" }
+      - { name: "{{ runtime_domains.api }}", content: "{{ dns_cname_target_effective }}", comment: "YoloAPI endpoint - headscale only" }
+      - { name: "{{ runtime_domains.control }}", content: "{{ dns_cname_target_effective }}", comment: "Control management UI" }
 
   tasks:
     - name: Skip when Cloudflare credentials are missing
@@ -46,10 +47,10 @@
       ansible.builtin.debug:
         msg: |
           DNS Records configured:
-          - {{ source_domains.counter }} -> {{ root_domain }} (CNAME)
-          - {{ source_domains.yolo }} -> {{ root_domain }} (CNAME)
-          - {{ runtime_domains.api }} -> {{ root_domain }} (CNAME)
-          - {{ runtime_domains.control }} -> {{ root_domain }} (CNAME)
+          - {{ source_domains.counter }} -> {{ dns_cname_target_effective }} (CNAME)
+          - {{ source_domains.yolo }} -> {{ dns_cname_target_effective }} (CNAME)
+          - {{ runtime_domains.api }} -> {{ dns_cname_target_effective }} (CNAME)
+          - {{ runtime_domains.control }} -> {{ dns_cname_target_effective }} (CNAME)
           
           Next steps:
           1. Configure split DNS in headscale/tailscale so {{ source_domains.yolo }} resolves to tailnet host.

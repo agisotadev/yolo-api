@@ -12,6 +12,7 @@ github_repo: "yolo-api"
 
 # Domain configuration
 root_domain: "zed.md"
+dns_cname_target: "coolify.zed.md"
 
 source_domains:
   counter: "counter.zed.md"
