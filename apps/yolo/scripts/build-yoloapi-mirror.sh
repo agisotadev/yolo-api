@@ -15,7 +15,11 @@ check_command shasum
 YOLOAPI_PROJECT_DIR="${PROJECT_DIR}/../yoloapi"
 MIRROR_DIR="${RELEASE_DIR}/yoloapi"
 BASE_URL="${RELEASE_BASE_URL%/}"
-VERSION="${YOLOAPI_VERSION:-$(get_version)}"
+if [ -n "${GITHUB_REF_NAME:-}" ] && [[ "${GITHUB_REF_NAME}" == v* ]]; then
+    VERSION="${GITHUB_REF_NAME#v}"
+else
+    VERSION="${YOLOAPI_VERSION:-$(get_version)}"
+fi
 
 if [ ! -d "${YOLOAPI_PROJECT_DIR}" ]; then
     log_error "YoloAPI project directory not found: ${YOLOAPI_PROJECT_DIR}"
