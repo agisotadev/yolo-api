@@ -16,6 +16,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: linux runner cleanup
+        run: |
+          set -euxo pipefail
+          df -h /
+          RUNNER_ROOT="$(dirname "$(dirname "$(dirname "$GITHUB_WORKSPACE")")")"
+          find "$RUNNER_ROOT/_diag/pages" -type f -mtime +1 -delete || true
+          find "$RUNNER_ROOT/_diag/blocks" -type f -mtime +1 -delete || true
+          find "$RUNNER_ROOT/_diag" -type f -name '*.log' -mtime +2 -delete || true
+          sudo apt-get clean || true
+          sudo rm -rf /var/cache/apt/archives/* /var/tmp/* || true
+          df -h /
+
       - uses: actions/setup-go@v5
         with:
           go-version-file: apps/yoloapi/go.mod
@@ -35,6 +47,18 @@ jobs:
     runs-on: [self-hosted, Linux, X64, yolo-ci-linux]
     steps:
       - uses: actions/checkout@v4
+
+      - name: linux runner cleanup
+        run: |
+          set -euxo pipefail
+          df -h /
+          RUNNER_ROOT="$(dirname "$(dirname "$(dirname "$GITHUB_WORKSPACE")")")"
+          find "$RUNNER_ROOT/_diag/pages" -type f -mtime +1 -delete || true
+          find "$RUNNER_ROOT/_diag/blocks" -type f -mtime +1 -delete || true
+          find "$RUNNER_ROOT/_diag" -type f -name '*.log' -mtime +2 -delete || true
+          sudo apt-get clean || true
+          sudo rm -rf /var/cache/apt/archives/* /var/tmp/* || true
+          df -h /
 
       - uses: actions/setup-node@v4
         with:
