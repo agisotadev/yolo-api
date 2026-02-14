@@ -21,7 +21,18 @@
 {% endif %}
 
 {{ source_domains.yolo }} {
-    redir https://github.com/{{ github_owner }}/{{ github_repo }}/releases/latest 302
+    @root path /
+    redir @root /latest 302
+
+    @latest path /latest
+    redir @latest https://github.com/{{ github_owner }}/{{ github_repo }}/releases/latest 302
+
+    root * {{ origin_release_root }}
+
+    @mutable path /appcast.xml /yoloapi/latest.json
+    header @mutable Cache-Control "no-store, no-cache, must-revalidate"
+
+    file_server
 }
 
 {{ source_domains.counter }} {

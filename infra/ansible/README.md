@@ -7,7 +7,7 @@
 - Prepares local runtime deploy for `yoloapi` + `control`.
 - Generates Caddy routing config for:
   - `counter.zed.md`
-  - `yolo.zed.md` (Sparkle feed + release artifacts; tailnet-only)
+  - `yolo.zed.md` (Sparkle feed + release artifacts)
   - `api.zed.md` (headscale CIDR restricted)
   - `control.zed.md`
 
@@ -20,7 +20,7 @@ cp group_vars/all.yml.example group_vars/all.yml
 ansible-playbook playbooks/site.yml
 ```
 
-## Deploy Edge Origin (control.zed.md + api.zed.md)
+## Deploy Edge Origin (control.zed.md + api.zed.md + yolo.zed.md release gateway)
 ```bash
 cd infra/ansible
 cp inventory/origin.example.yml inventory/origin.yml
@@ -31,7 +31,9 @@ ORIGIN_YOLO_MGMT_KEY='pizdariki' ansible-playbook -i inventory/origin.yml playbo
 What this playbook does:
 - builds `apps/control` dist locally and uploads it to origin
 - cross-compiles Linux `yoloapi` locally and installs it on origin via `systemd`
-- renders `/etc/caddy/Caddyfile` for `control.zed.md` and `api.zed.md`
+- configures `yolo.zed.md` to serve release files (`/appcast.xml`, `/yoloapi/latest.json`) and `/latest` redirect
+- enables periodic R2 -> origin release sync (cron) when R2 env vars are provided
+- renders `/etc/caddy/Caddyfile` for `control.zed.md`, `api.zed.md`, and `yolo.zed.md`
 - reloads Caddy and verifies local origin health checks
 
 ## Notes

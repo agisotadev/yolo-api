@@ -7,10 +7,9 @@
       Zone: {{ cloudflare_zone }}
 
       - {{ source_domains.counter }} -> redirect via reverse proxy to GitHub apps/counter
-      - {{ source_domains.yolo }} -> serve Sparkle feed/artifacts from local release dir (tailnet only)
+      - {{ source_domains.yolo }} -> serve Sparkle feed/artifacts from origin release gateway
       - {{ runtime_domains.control }} -> proxied to local control service
       - {{ runtime_domains.api }} -> proxied to yoloapi, restricted to {{ headscale_cidr }}
-      - DNS split-horizon required: {{ source_domains.yolo }} should resolve to tailnet host IP.
 
       Token source: CLOUDFLARE_API_TOKEN env or ansible-vault.
 

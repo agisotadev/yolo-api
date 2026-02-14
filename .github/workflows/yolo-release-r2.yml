@@ -20,7 +20,7 @@ on:
         default: "false"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: yolo-release-r2-${{ github.ref }}
@@ -93,6 +93,19 @@ jobs:
         env:
           RELEASE_BASE_URL: ${{ inputs.release_base_url || 'https://yolo.zed.md' }}
         run: curl -fsSL --max-time 15 "${RELEASE_BASE_URL}/appcast.xml" >/dev/null
+
+      - name: Publish GitHub release (tag push)
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Yolo ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            apps/yolo/build/release/*.zip
+            apps/yolo/build/release/*.dmg
+            apps/yolo/build/release/appcast.xml
+            apps/yolo/build/release/yoloapi/*
 
       - name: Upload local artifacts for diagnostics
         uses: actions/upload-artifact@v4

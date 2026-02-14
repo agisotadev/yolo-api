@@ -53,10 +53,9 @@
           - {{ runtime_domains.control }} -> {{ dns_cname_target_effective }} (CNAME)
           
           Next steps:
-          1. Configure split DNS in headscale/tailscale so {{ source_domains.yolo }} resolves to tailnet host.
-          2. Configure tailnet-only route for {{ source_domains.yolo }} (Sparkle appcast/artifacts).
-          3. Configure Cloudflare Access rules for {{ runtime_domains.api }} if exposing via Cloudflare.
-          4. Set up origin server rules for {{ runtime_domains.control }}.
+          1. Ensure origin reverse proxy serves release files for {{ source_domains.yolo }}.
+          2. Configure Cloudflare Access rules for {{ runtime_domains.api }} if exposing via Cloudflare.
+          3. Set up origin server rules for {{ runtime_domains.control }}.
       when: >
         (cloudflare_api_token | default('')) | length > 0 and
         (cloudflare_zone_id | default('')) | length > 0

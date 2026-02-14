@@ -8,6 +8,7 @@
     repo_root: "{{ playbook_dir }}/../../.."
 
     origin_control_root: "/var/www/control"
+    origin_release_root: "/var/www/yolo-release"
     origin_yoloapi_root: "/opt/zedmd/apps/yoloapi"
     origin_yoloapi_binary_local: "{{ repo_root }}/apps/yoloapi/yoloapi-linux-amd64"
     origin_yoloapi_binary_remote: "{{ origin_yoloapi_root }}/yoloapi-linux-amd64"
@@ -27,6 +28,22 @@
     origin_cloudfrost_upstream: "3.208.217.148:5000"
     origin_coolify_domain: "coolify.zed.md"
     origin_coolify_upstream: "3.208.217.148:8000"
+
+    origin_release_sync_script: "/usr/local/bin/yolo-release-sync.sh"
+    origin_release_sync_env: "/etc/default/yolo-release-sync"
+    origin_release_sync_enabled: "{{ lookup('env', 'ORIGIN_RELEASE_SYNC_ENABLED') | default(yolo_release_sync_enabled | default(true), true) | bool }}"
+    origin_release_sync_interval_minutes: "{{ lookup('env', 'ORIGIN_RELEASE_SYNC_INTERVAL_MINUTES') | default(yolo_release_sync_interval_minutes | default(5), true) | int }}"
+    origin_r2_endpoint: "{{ lookup('env', 'R2_ENDPOINT') | default(r2_endpoint | default(''), true) }}"
+    origin_r2_bucket: "{{ lookup('env', 'R2_BUCKET') | default(r2_bucket | default(''), true) }}"
+    origin_r2_prefix: "{{ lookup('env', 'R2_PREFIX') | default(r2_prefix | default('yolo/'), true) }}"
+    origin_r2_access_key_id: "{{ lookup('env', 'R2_ACCESS_KEY_ID') | default(r2_access_key_id | default(''), true) }}"
+    origin_r2_secret_access_key: "{{ lookup('env', 'R2_SECRET_ACCESS_KEY') | default(r2_secret_access_key | default(''), true) }}"
+    origin_release_sync_ready: >-
+      {{ origin_release_sync_enabled and
+         (origin_r2_endpoint | default('') | length > 0) and
+         (origin_r2_bucket | default('') | length > 0) and
+         (origin_r2_access_key_id | default('') | length > 0) and
+         (origin_r2_secret_access_key | default('') | length > 0) }}
 
   tasks:
     - name: Build control dist locally
@@ -57,6 +74,7 @@
       become: true
       loop:
         - "{{ origin_control_root }}"
+        - "{{ origin_release_root }}"
         - "{{ origin_yoloapi_root }}"
 
     - name: Clear existing control static files
@@ -83,6 +101,71 @@
         group: "{{ origin_service_group }}"
         mode: "0755"
       become: true
+
+    - name: Install awscli package for release sync
+      ansible.builtin.package:
+        name: awscli
+        state: present
+      become: true
+      when: origin_release_sync_ready
+
+    - name: Install release sync environment file
+      ansible.builtin.copy:
+        dest: "{{ origin_release_sync_env }}"
+        owner: root
+        group: root
+        mode: "0600"
+        content: |
+          AWS_ACCESS_KEY_ID={{ origin_r2_access_key_id }}
+          AWS_SECRET_ACCESS_KEY={{ origin_r2_secret_access_key }}
+          AWS_DEFAULT_REGION=auto
+          R2_ENDPOINT={{ origin_r2_endpoint }}
+          R2_BUCKET={{ origin_r2_bucket }}
+          R2_PREFIX={{ origin_r2_prefix }}
+          RELEASE_ROOT={{ origin_release_root }}
+      become: true
+      when: origin_release_sync_ready
+
+    - name: Install release sync script
+      ansible.builtin.copy:
+        dest: "{{ origin_release_sync_script }}"
+        owner: root
+        group: root
+        mode: "0750"
+        content: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          source "{{ origin_release_sync_env }}"
+          PREFIX="${R2_PREFIX#/}"
+          if [ -n "${PREFIX}" ] && [[ "${PREFIX}" != */ ]]; then PREFIX="${PREFIX}/"; fi
+          mkdir -p "${RELEASE_ROOT}"
+          aws --endpoint-url "${R2_ENDPOINT}" s3 sync "s3://${R2_BUCKET}/${PREFIX}" "${RELEASE_ROOT}/" --delete
+      become: true
+      when: origin_release_sync_ready
+
+    - name: Run initial release sync from R2
+      ansible.builtin.command: "{{ origin_release_sync_script }}"
+      become: true
+      register: origin_release_sync_run
+      changed_when: >-
+        'download:' in ((origin_release_sync_run.stdout | default('')) ~ (origin_release_sync_run.stderr | default('')))
+        or
+        'delete:' in ((origin_release_sync_run.stdout | default('')) ~ (origin_release_sync_run.stderr | default('')))
+      when: origin_release_sync_ready
+
+    - name: Configure periodic release sync cron
+      ansible.builtin.cron:
+        name: "yolo release sync from r2"
+        user: root
+        minute: "*/{{ origin_release_sync_interval_minutes }}"
+        job: "{{ origin_release_sync_script }} >> /var/log/yolo-release-sync.log 2>&1"
+      become: true
+      when: origin_release_sync_ready
+
+    - name: Skip release sync automation when R2 settings are missing
+      ansible.builtin.debug:
+        msg: "Release sync disabled or missing R2 settings; yolo.zed.md will serve only existing local files."
+      when: not origin_release_sync_ready
 
     - name: Render yoloapi origin config
       ansible.builtin.template:
@@ -140,6 +223,18 @@
       register: origin_health
       changed_when: false
 
+    - name: Verify release artifacts exist on origin
+      ansible.builtin.shell: |
+        set -e
+        test -f "{{ origin_release_root }}/appcast.xml"
+        test -f "{{ origin_release_root }}/yoloapi/latest.json"
+        echo "release_artifacts=ok"
+      args:
+        executable: /bin/bash
+      register: origin_release_verify
+      changed_when: false
+      when: origin_release_sync_ready
+
     - name: Deployment summary
       ansible.builtin.debug:
         msg: |
@@ -148,3 +243,5 @@
           control: https://{{ runtime_domains.control }}
           api: https://{{ runtime_domains.api }}
           yolo release: https://{{ source_domains.yolo }}
+          yolo latest: https://{{ source_domains.yolo }}/latest
+          release sync: {{ 'enabled' if origin_release_sync_ready else 'disabled' }}
