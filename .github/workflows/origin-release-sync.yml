@@ -3,6 +3,9 @@ name: origin-release-sync
 on:
   release:
     types: [published]
+  workflow_run:
+    workflows: ["yolo-release-r2"]
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: "*/10 * * * *"
@@ -17,6 +20,7 @@ concurrency:
 jobs:
   sync:
     name: sync latest release assets to yolo.zed.md origin
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: [self-hosted, Linux, X64]
     env:
       RELEASE_API_URL: https://api.github.com/repos/${{ github.repository }}/releases/latest
