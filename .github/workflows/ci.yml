@@ -12,7 +12,7 @@ permissions:
 jobs:
   yoloapi:
     name: yoloapi (go test/build)
-    runs-on: [self-hosted, macOS, ARM64, yolo-ci]
+    runs-on: [self-hosted, Linux, X64, yolo-ci-linux]
     steps:
       - uses: actions/checkout@v4
 
@@ -29,7 +29,7 @@ jobs:
 
   control:
     name: control (lint/typecheck/build)
-    runs-on: [self-hosted, macOS, ARM64, yolo-ci]
+    runs-on: [self-hosted, Linux, X64, yolo-ci-linux]
     steps:
       - uses: actions/checkout@v4
 
