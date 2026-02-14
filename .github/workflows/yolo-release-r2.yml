@@ -65,6 +65,11 @@ jobs:
           ./scripts/notarize.sh || true
           ./scripts/package.sh
 
+      - name: Ensure Go toolchain
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/yoloapi/go.mod
+
       - name: Build yoloapi mirror artifact (tailnet fallback installer source)
         env:
           RELEASE_BASE_URL: ${{ env.RELEASE_BASE_URL }}
