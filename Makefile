@@ -1,7 +1,8 @@
 .PHONY: ansible-install ansible-run branding-report \
 	dev-prepare-yoloapi dev-prepare-control \
 	dev-up dev-down dev-status dev-open doctor \
-	dev-launchd-install dev-launchd-uninstall dev-launchd-status dev-launchd-open
+	dev-launchd-install dev-launchd-uninstall dev-launchd-status dev-launchd-open \
+	dns-up dns-status
 
 YOLOAPI_PID := /tmp/zed-yoloapi.pid
 CONTROL_PID := /tmp/zed-control.pid
@@ -14,6 +15,7 @@ CONTROL_HOST ?= 127.0.0.1
 CONTROL_PORT ?= 5173
 YOLO_MGMT_KEY ?= pizdariki
 YOLO_API_KEY ?= dev-api-key
+DOMAIN_LIST ?= yolo.zed.md api.zed.md control.zed.md counter.zed.md
 LAUNCHD_DIR := $(HOME)/Library/LaunchAgents
 YOLOAPI_LABEL := zed.md.yoloapi
 CONTROL_LABEL := zed.md.control
@@ -164,3 +166,26 @@ doctor:
 	@curl -fsS --retry 10 --retry-delay 1 --retry-connrefused "http://$(CONTROL_HOST):$(CONTROL_PORT)/" >/dev/null && echo "  control: ok" || (echo "  control: failed"; exit 1)
 	@curl -fsS --retry 10 --retry-delay 1 --retry-connrefused "http://$(YOLOAPI_HOST):$(YOLOAPI_PORT)/" >/dev/null && echo "  yoloapi: ok" || (echo "  yoloapi: failed"; exit 1)
 	@curl -fsS --retry 10 --retry-delay 1 --retry-connrefused -H "Authorization: Bearer $(YOLO_MGMT_KEY)" "http://$(YOLOAPI_HOST):$(YOLOAPI_PORT)/v0/management/config" >/dev/null && echo "  management: ok" || (echo "  management: failed (check YOLO_MGMT_KEY)"; exit 1)
+
+dns-up:
+	@if [ -z "$$CLOUDFLARE_ZONE_ID" ] || [ -z "$$CLOUDFLARE_API_TOKEN" ]; then \
+		echo "[dns-up] missing env vars"; \
+		echo "  export CLOUDFLARE_ZONE_ID='...'" ; \
+		echo "  export CLOUDFLARE_API_TOKEN='...'" ; \
+		exit 1; \
+	fi
+	@cd infra/ansible && ansible-playbook playbooks/setup-dns.yml -c local
+
+dns-status:
+	@for d in $(DOMAIN_LIST); do \
+		echo "=== $$d ==="; \
+		echo "A: $$(dig +short A $$d | tr '\n' ' ' | sed 's/ *$$//')"; \
+		echo "AAAA: $$(dig +short AAAA $$d | tr '\n' ' ' | sed 's/ *$$//')"; \
+		echo "CNAME: $$(dig +short CNAME $$d | tr '\n' ' ' | sed 's/ *$$//')"; \
+		echo; \
+	done
+	@for d in $(DOMAIN_LIST); do \
+		echo "=== https://$$d ==="; \
+		curl -sSIL --max-time 10 https://$$d | sed -n '1,8p' || true; \
+		echo; \
+	done
