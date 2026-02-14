@@ -17,6 +17,7 @@ infra/reports/
 # YoloAPI built binary (local)
 apps/yoloapi/yoloapi
 apps/yoloapi/YoloAPI
+apps/yoloapi/yoloapi-linux-amd64
 
 # Ansible local configuration (may contain secrets; do not commit)
 infra/ansible/group_vars/all.yml

@@ -33,6 +33,7 @@ What this playbook does:
 - cross-compiles Linux `yoloapi` locally and installs it on origin via `systemd`
 - configures `yolo.zed.md` to serve release files (`/appcast.xml`, `/yoloapi/latest.json`) and `/latest` redirect
 - enables periodic R2 -> origin release sync (cron) when R2 env vars are provided
+- falls back to periodic GitHub `releases/latest` sync when R2 settings are missing
 - renders `/etc/caddy/Caddyfile` for `control.zed.md`, `api.zed.md`, and `yolo.zed.md`
 - reloads Caddy and verifies local origin health checks
 
@@ -46,3 +47,6 @@ What this playbook does:
   - `R2_PREFIX` (optional, default `yolo/`)
   - `R2_ACCESS_KEY_ID`
   - `R2_SECRET_ACCESS_KEY`
+- To sync private GitHub releases in fallback mode, set:
+  - `ORIGIN_GITHUB_TOKEN` (repo read access)
+  - `ORIGIN_GITHUB_SYNC_INTERVAL_MINUTES` (optional, default `10`)

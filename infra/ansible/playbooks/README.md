@@ -22,6 +22,8 @@ Optional env for autonomous release sync on origin (`yolo.zed.md`):
 - `R2_SECRET_ACCESS_KEY`
 - `ORIGIN_RELEASE_SYNC_ENABLED` (default `true`)
 - `ORIGIN_RELEASE_SYNC_INTERVAL_MINUTES` (default `5`)
+- `ORIGIN_GITHUB_TOKEN` (for private repo fallback sync from GitHub releases)
+- `ORIGIN_GITHUB_SYNC_INTERVAL_MINUTES` (fallback cadence, default `10`)
 
 Secrets should come from environment variables or ansible-vault.
 

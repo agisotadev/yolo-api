@@ -31,6 +31,11 @@
 
     origin_release_sync_script: "/usr/local/bin/yolo-release-sync.sh"
     origin_release_sync_env: "/etc/default/yolo-release-sync"
+    origin_release_sync_github_script: "/usr/local/bin/yolo-release-sync-github.sh"
+    origin_release_sync_github_env: "/etc/default/yolo-release-sync-github"
+    origin_release_sync_github_token: "{{ lookup('env', 'ORIGIN_GITHUB_TOKEN') | default(yolo_release_github_token | default(''), true) }}"
+    origin_release_sync_github_interval_minutes: "{{ lookup('env', 'ORIGIN_GITHUB_SYNC_INTERVAL_MINUTES') | default(10, true) | int }}"
+    origin_release_latest_api_url: "https://api.github.com/repos/{{ github_owner }}/{{ github_repo }}/releases/latest"
     origin_release_sync_enabled: "{{ lookup('env', 'ORIGIN_RELEASE_SYNC_ENABLED') | default(yolo_release_sync_enabled | default(true), true) | bool }}"
     origin_release_sync_interval_minutes: "{{ lookup('env', 'ORIGIN_RELEASE_SYNC_INTERVAL_MINUTES') | default(yolo_release_sync_interval_minutes | default(5), true) | int }}"
     origin_r2_endpoint: "{{ lookup('env', 'R2_ENDPOINT') | default(r2_endpoint | default(''), true) }}"
@@ -171,9 +176,117 @@
       become: true
       when: origin_release_sync_ready
 
+    - name: Remove GitHub fallback sync cron when R2 sync is active
+      ansible.builtin.cron:
+        name: "yolo release sync from github latest"
+        user: root
+        state: absent
+      become: true
+      when: origin_release_sync_ready
+
     - name: Skip release sync automation when R2 settings are missing
       ansible.builtin.debug:
-        msg: "Release sync disabled or missing R2 settings; yolo.zed.md will serve only existing local files."
+        msg: "R2 release sync disabled/missing; enabling GitHub latest release sync fallback."
+      when: not origin_release_sync_ready
+
+    - name: Install curl and jq for GitHub release fallback sync
+      ansible.builtin.package:
+        name:
+          - curl
+          - jq
+        state: present
+      become: true
+      when: not origin_release_sync_ready
+
+    - name: Remove R2 sync cron when GitHub fallback is active
+      ansible.builtin.cron:
+        name: "yolo release sync from r2"
+        user: root
+        state: absent
+      become: true
+      when: not origin_release_sync_ready
+
+    - name: Install GitHub release fallback environment file
+      ansible.builtin.copy:
+        dest: "{{ origin_release_sync_github_env }}"
+        owner: root
+        group: root
+        mode: "0600"
+        content: |
+          GITHUB_TOKEN={{ origin_release_sync_github_token }}
+          RELEASE_API_URL={{ origin_release_latest_api_url }}
+          RELEASE_ROOT={{ origin_release_root }}
+      become: true
+      when: not origin_release_sync_ready
+
+    - name: Install GitHub release sync fallback script
+      ansible.builtin.copy:
+        dest: "{{ origin_release_sync_github_script }}"
+        owner: root
+        group: root
+        mode: "0750"
+        content: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+          source "{{ origin_release_sync_github_env }}"
+          TMP_JSON="$(mktemp)"
+          trap 'rm -f "$TMP_JSON"' EXIT
+
+          mkdir -p "${RELEASE_ROOT}" "${RELEASE_ROOT}/yoloapi"
+
+          AUTH_HEADERS=()
+          if [ -n "${GITHUB_TOKEN:-}" ]; then
+            AUTH_HEADERS=(-H "Authorization: Bearer ${GITHUB_TOKEN}")
+          fi
+
+          curl -fsSL "${AUTH_HEADERS[@]}" "${RELEASE_API_URL}" -o "${TMP_JSON}" || exit 0
+
+          # No published release yet.
+          if jq -e '.message == "Not Found"' "${TMP_JSON}" >/dev/null 2>&1; then
+            exit 0
+          fi
+
+          jq -r '.assets[] | [.name, .browser_download_url] | @tsv' "${TMP_JSON}" | while IFS=$'\t' read -r name url; do
+            [ -n "${name}" ] || continue
+            [ -n "${url}" ] || continue
+            if [[ "${name}" == "latest.json" ]] || [[ "${name}" == yoloapi_* ]]; then
+              out="${RELEASE_ROOT}/yoloapi/${name}"
+            else
+              out="${RELEASE_ROOT}/${name}"
+            fi
+            curl -fsSL "${AUTH_HEADERS[@]}" "${url}" -o "${out}"
+          done
+      become: true
+      when: not origin_release_sync_ready
+
+    - name: Run initial GitHub release fallback sync
+      ansible.builtin.command: "{{ origin_release_sync_github_script }}"
+      become: true
+      register: origin_release_sync_github_run
+      changed_when: false
+      when: not origin_release_sync_ready
+
+    - name: Configure periodic GitHub release fallback sync cron
+      ansible.builtin.cron:
+        name: "yolo release sync from github latest"
+        user: root
+        minute: "*/{{ origin_release_sync_github_interval_minutes }}"
+        job: "{{ origin_release_sync_github_script }} >> /var/log/yolo-release-sync-github.log 2>&1"
+      become: true
+      when: not origin_release_sync_ready
+
+    - name: Check whether appcast exists after fallback sync
+      ansible.builtin.stat:
+        path: "{{ origin_release_root }}/appcast.xml"
+      register: origin_release_appcast_stat
+      become: true
+      when: not origin_release_sync_ready
+
+    - name: Check whether yoloapi manifest exists after fallback sync
+      ansible.builtin.stat:
+        path: "{{ origin_release_root }}/yoloapi/latest.json"
+      register: origin_release_manifest_stat
+      become: true
       when: not origin_release_sync_ready
 
     - name: Ensure placeholder yoloapi directory exists when release sync is disabled
@@ -203,7 +316,9 @@
             </channel>
           </rss>
       become: true
-      when: not origin_release_sync_ready
+      when:
+        - not origin_release_sync_ready
+        - not (origin_release_appcast_stat.stat.exists | default(false))
 
     - name: Seed placeholder yoloapi manifest when release sync is disabled
       ansible.builtin.copy:
@@ -217,7 +332,9 @@
             "assets": []
           }
       become: true
-      when: not origin_release_sync_ready
+      when:
+        - not origin_release_sync_ready
+        - not (origin_release_manifest_stat.stat.exists | default(false))
 
     - name: Render yoloapi origin config
       ansible.builtin.template:
@@ -285,15 +402,15 @@
         executable: /bin/bash
       register: origin_release_verify
       changed_when: false
-      when: origin_release_sync_ready
 
     - name: Deployment summary
       ansible.builtin.debug:
         msg: |
           Origin edge deployment complete.
           {{ origin_health.stdout }}
+          {{ origin_release_verify.stdout }}
           control: https://{{ runtime_domains.control }}
           api: https://{{ runtime_domains.api }}
           yolo release: https://{{ source_domains.yolo }}
           yolo latest: https://{{ source_domains.yolo }}/latest
-          release sync: {{ 'enabled' if origin_release_sync_ready else 'disabled' }}
+          release sync: {{ 'r2' if origin_release_sync_ready else 'github-fallback' }}
