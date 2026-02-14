@@ -16,7 +16,7 @@ concurrency:
 jobs:
   release:
     name: build + release assets
-    runs-on: macos-latest
+    runs-on: [self-hosted, macOS, ARM64]
     env:
       RELEASE_BASE_URL: "https://yolo.zed.md"
       RELEASE_APPCAST_URL: "https://yolo.zed.md/appcast.xml"
