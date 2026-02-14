@@ -77,6 +77,15 @@
         - "{{ origin_release_root }}"
         - "{{ origin_yoloapi_root }}"
 
+    - name: Ensure /var/tmp exists for systemd service namespace mounts
+      ansible.builtin.file:
+        path: /var/tmp
+        state: directory
+        owner: root
+        group: root
+        mode: "1777"
+      become: true
+
     - name: Clear existing control static files
       ansible.builtin.shell: rm -rf "{{ origin_control_root }}"/*
       args:
@@ -167,6 +176,49 @@
         msg: "Release sync disabled or missing R2 settings; yolo.zed.md will serve only existing local files."
       when: not origin_release_sync_ready
 
+    - name: Ensure placeholder yoloapi directory exists when release sync is disabled
+      ansible.builtin.file:
+        path: "{{ origin_release_root }}/yoloapi"
+        state: directory
+        owner: "{{ origin_service_user }}"
+        group: "{{ origin_service_group }}"
+        mode: "0755"
+      become: true
+      when: not origin_release_sync_ready
+
+    - name: Seed placeholder appcast when release sync is disabled
+      ansible.builtin.copy:
+        dest: "{{ origin_release_root }}/appcast.xml"
+        owner: "{{ origin_service_user }}"
+        group: "{{ origin_service_group }}"
+        mode: "0644"
+        content: |
+          <?xml version="1.0" encoding="utf-8"?>
+          <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <channel>
+              <title>Yolo Releases</title>
+              <link>https://{{ source_domains.yolo }}/latest</link>
+              <description>No signed Sparkle release has been published yet.</description>
+              <language>en</language>
+            </channel>
+          </rss>
+      become: true
+      when: not origin_release_sync_ready
+
+    - name: Seed placeholder yoloapi manifest when release sync is disabled
+      ansible.builtin.copy:
+        dest: "{{ origin_release_root }}/yoloapi/latest.json"
+        owner: "{{ origin_service_user }}"
+        group: "{{ origin_service_group }}"
+        mode: "0644"
+        content: |
+          {
+            "tag_name": "",
+            "assets": []
+          }
+      become: true
+      when: not origin_release_sync_ready
+
     - name: Render yoloapi origin config
       ansible.builtin.template:
         src: ../templates/yoloapi.origin.config.yaml.j2
@@ -207,10 +259,10 @@
       become: true
       changed_when: false
 
-    - name: Reload caddy
+    - name: Restart caddy
       ansible.builtin.systemd:
         name: caddy
-        state: reloaded
+        state: restarted
       become: true
 
     - name: Verify local origin endpoints
