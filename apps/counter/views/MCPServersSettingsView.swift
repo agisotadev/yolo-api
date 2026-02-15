@@ -183,6 +183,16 @@ struct MCPServersSettingsPane: View {
                         .font(.title3).fontWeight(.medium)
                     Text("Click Add to import a server.")
                         .font(.subheadline).foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        Button("Install Recommended") {
+                            Task { await vm.loadServers() }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        Button("Import from Home") {
+                            vm.beginImportFromHome()
+                        }
+                        .buttonStyle(.bordered)
+                    }
                 }
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 200)

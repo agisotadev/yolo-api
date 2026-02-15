@@ -4,6 +4,7 @@ import Foundation
 
 actor MCPServersStore {
     struct Paths { let home: URL; let fileURL: URL }
+    private struct MCPPresetFile: Codable { let servers: [MCPServer] }
 
     static func defaultPaths(fileManager: FileManager = .default) -> Paths {
         // Persist MCP servers under the real user home (~/.counter), not sandbox container
@@ -47,7 +48,10 @@ actor MCPServersStore {
     }
 
     // MARK: Public API
-    func list() -> [MCPServer] { load() }
+    func list() -> [MCPServer] {
+        initializeFromPayloadIfNeeded()
+        return load()
+    }
 
     func upsert(_ server: MCPServer) throws {
         var list = load()
@@ -159,5 +163,40 @@ actor MCPServersStore {
         }
         list[idx].capabilities = caps
         try save(list)
+    }
+
+    private func initializeFromPayloadIfNeeded() {
+        if fm.fileExists(atPath: paths.fileURL.path), !load().isEmpty {
+            return
+        }
+        let presets = loadBundledServers()
+        guard !presets.isEmpty else { return }
+        try? save(presets)
+    }
+
+    private func loadBundledServers() -> [MCPServer] {
+        let bundle = Bundle.main
+        var urls: [URL] = []
+        if let url = bundle.url(forResource: "mcp-servers", withExtension: "json") {
+            urls.append(url)
+        }
+        if let url = bundle.url(
+            forResource: "mcp-servers",
+            withExtension: "json",
+            subdirectory: "payload"
+        ) {
+            urls.append(url)
+        }
+        for url in urls {
+            guard let data = try? Data(contentsOf: url) else { continue }
+            let decoder = JSONDecoder()
+            if let wrapped = try? decoder.decode(MCPPresetFile.self, from: data) {
+                return wrapped.servers
+            }
+            if let list = try? decoder.decode([MCPServer].self, from: data) {
+                return list
+            }
+        }
+        return []
     }
 }

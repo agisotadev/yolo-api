@@ -1,0 +1,109 @@
+{
+  "rules": [
+    {
+      "id": "preset-stop-notify",
+      "name": "Stop · Desktop Notify",
+      "description": "Sends a local desktop event when a run stops.",
+      "event": "Stop",
+      "commands": [
+        {
+          "command": "/usr/bin/open",
+          "args": [
+            "-g",
+            "counter://notify?source=counter&event=stop"
+          ],
+          "timeoutMs": 10000
+        }
+      ],
+      "enabled": true,
+      "targets": { "codex": true, "claude": true, "gemini": true },
+      "source": "bundled",
+      "createdAt": "2026-02-15T00:00:00Z",
+      "updatedAt": "2026-02-15T00:00:00Z"
+    },
+    {
+      "id": "preset-pretool-audit",
+      "name": "PreToolUse · Audit Log",
+      "description": "Appends a pre-tool audit line to ~/.counter/hook-audit.log.",
+      "event": "PreToolUse",
+      "commands": [
+        {
+          "command": "/bin/sh",
+          "args": [
+            "-lc",
+            "mkdir -p ~/.counter && echo \"$(date -u +%FT%TZ) PRE_TOOL_USE\" >> ~/.counter/hook-audit.log"
+          ],
+          "timeoutMs": 15000
+        }
+      ],
+      "enabled": true,
+      "targets": { "codex": true, "claude": true, "gemini": true },
+      "source": "bundled",
+      "createdAt": "2026-02-15T00:00:00Z",
+      "updatedAt": "2026-02-15T00:00:00Z"
+    },
+    {
+      "id": "preset-posttool-audit",
+      "name": "PostToolUse · Audit Log",
+      "description": "Appends a post-tool audit line to ~/.counter/hook-audit.log.",
+      "event": "PostToolUse",
+      "commands": [
+        {
+          "command": "/bin/sh",
+          "args": [
+            "-lc",
+            "mkdir -p ~/.counter && echo \"$(date -u +%FT%TZ) POST_TOOL_USE\" >> ~/.counter/hook-audit.log"
+          ],
+          "timeoutMs": 15000
+        }
+      ],
+      "enabled": true,
+      "targets": { "codex": true, "claude": true, "gemini": true },
+      "source": "bundled",
+      "createdAt": "2026-02-15T00:00:00Z",
+      "updatedAt": "2026-02-15T00:00:00Z"
+    },
+    {
+      "id": "preset-userprompt-notify",
+      "name": "UserPromptSubmit · Notify",
+      "description": "Emits a lightweight notification on user prompt submit.",
+      "event": "UserPromptSubmit",
+      "commands": [
+        {
+          "command": "/usr/bin/open",
+          "args": [
+            "-g",
+            "counter://notify?source=counter&event=user_prompt_submit"
+          ],
+          "timeoutMs": 10000
+        }
+      ],
+      "enabled": true,
+      "targets": { "codex": true, "claude": true, "gemini": true },
+      "source": "bundled",
+      "createdAt": "2026-02-15T00:00:00Z",
+      "updatedAt": "2026-02-15T00:00:00Z"
+    },
+    {
+      "id": "preset-sessionstart-ping",
+      "name": "SessionStart · Ping",
+      "description": "Writes a session start marker to ~/.counter/session-hooks.log.",
+      "event": "SessionStart",
+      "commands": [
+        {
+          "command": "/bin/sh",
+          "args": [
+            "-lc",
+            "mkdir -p ~/.counter && echo \"$(date -u +%FT%TZ) SESSION_START\" >> ~/.counter/session-hooks.log"
+          ],
+          "timeoutMs": 10000
+        }
+      ],
+      "enabled": true,
+      "targets": { "codex": true, "claude": true, "gemini": true },
+      "source": "bundled",
+      "createdAt": "2026-02-15T00:00:00Z",
+      "updatedAt": "2026-02-15T00:00:00Z"
+    }
+  ]
+}

@@ -1,5 +1,11 @@
 {{ runtime_domains.control }} {
-  reverse_proxy 127.0.0.1:{{ control_port }}
+  @tailnet remote_ip {{ headscale_cidr }}
+  handle @tailnet {
+    reverse_proxy 127.0.0.1:{{ control_port }}
+  }
+  handle {
+    respond "forbidden" 403
+  }
 }
 
 {{ runtime_domains.api }} {

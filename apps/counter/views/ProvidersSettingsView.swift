@@ -561,9 +561,9 @@ struct ProvidersSettingsView: View {
                 }
             }
 
-            // 2. Public Access
+            // 2. Tailnet Access
             VStack(alignment: .leading, spacing: 10) {
-                Text("Public Access").font(.headline).fontWeight(.semibold)
+                Text("Tailnet Access").font(.headline).fontWeight(.semibold)
                 settingsCard {
                     Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 12) {
                         GridRow {
@@ -571,10 +571,10 @@ struct ProvidersSettingsView: View {
                                 HStack(spacing: 6) {
                                     Image(systemName: "network")
                                         .frame(width: 16, alignment: .leading)
-                                    Text("Public Access")
+                                    Text("Tailnet Access")
                                         .font(.subheadline).fontWeight(.medium)
                                 }
-                                Text("Expose a unified API endpoint for all providers")
+                                Text("Expose a unified API endpoint only for tailnet clients")
                                     .font(.caption).foregroundColor(.secondary)
                                     .padding(.leading, 22)
                             }
@@ -589,13 +589,13 @@ struct ProvidersSettingsView: View {
                             gridDivider
                             GridRow {
                                 VStack(alignment: .leading, spacing: 0) {
-                                    HStack(spacing: 6) {
-                                        Image(systemName: "link")
+                                HStack(spacing: 6) {
+                                    Image(systemName: "link")
                                             .frame(width: 16, alignment: .leading)
-                                        Text("Public URL")
+                                        Text("Tailnet URL")
                                             .font(.subheadline).fontWeight(.medium)
                                     }
-                                    Text("Publicly accessible server URL")
+                                    Text("Server URL available only inside tailnet")
                                         .font(.caption).foregroundColor(.secondary)
                                         .padding(.leading, 22)
                                 }
@@ -873,6 +873,7 @@ struct ProvidersSettingsView: View {
 
     private func getLocalIPAddress() {
         var address: String?
+        var fallbackAddress: String?
         var ifaddr: UnsafeMutablePointer<ifaddrs>?
         if getifaddrs(&ifaddr) == 0 {
             var ptr = ifaddr
@@ -883,20 +884,30 @@ struct ProvidersSettingsView: View {
                 let addrFamily = interface?.ifa_addr.pointee.sa_family
                 if addrFamily == UInt8(AF_INET) {
                     let name = String(cString: (interface?.ifa_name)!)
-                    if name == "en0" || name.starts(with: "en") {
-                        var hostname = [CChar](repeating: 0, count: Int(NI_MAXHOST))
-                        getnameinfo(
-                            interface?.ifa_addr, socklen_t((interface?.ifa_addr.pointee.sa_len)!),
-                            &hostname,
-                            socklen_t(hostname.count), nil, socklen_t(0), NI_NUMERICHOST)
-                        address = String(cString: hostname)
+                    var hostname = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+                    getnameinfo(
+                        interface?.ifa_addr, socklen_t((interface?.ifa_addr.pointee.sa_len)!),
+                        &hostname,
+                        socklen_t(hostname.count), nil, socklen_t(0), NI_NUMERICHOST)
+                    let ip = String(cString: hostname)
+
+                    // Prefer tailnet-style interfaces/addresses for the displayed public endpoint.
+                    if name.localizedCaseInsensitiveContains("tailscale")
+                        || name.localizedCaseInsensitiveContains("utun")
+                        || ip.hasPrefix("100.")
+                    {
+                        address = ip
+                        break
+                    }
+                    if fallbackAddress == nil, name == "en0" || name.starts(with: "en") {
+                        fallbackAddress = ip
                     }
                 }
             }
             freeifaddrs(ifaddr)
         }
 
-        localIP = address ?? "127.0.0.1"
+        localIP = address ?? fallbackAddress ?? "127.0.0.1"
     }
 
     private func loadPublicKey() {

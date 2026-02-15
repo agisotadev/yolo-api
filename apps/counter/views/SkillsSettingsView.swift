@@ -113,6 +113,16 @@ struct SkillsSettingsView: View {
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
+          HStack(spacing: 8) {
+            Button("Install Recommended") {
+              Task { await vm.load() }
+            }
+            .buttonStyle(.borderedProminent)
+            Button("Import from Home") {
+              vm.beginImportFromHome()
+            }
+            .buttonStyle(.bordered)
+          }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
       } else {

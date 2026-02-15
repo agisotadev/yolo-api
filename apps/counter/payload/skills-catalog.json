@@ -1,0 +1,11 @@
+{
+  "skills": [
+    { "id": "release-ops", "path": "skills-pack/release-ops", "source": "bundled", "isEnabled": true, "targets": { "codex": true, "claude": true, "gemini": true } },
+    { "id": "tailnet-hardening", "path": "skills-pack/tailnet-hardening", "source": "bundled", "isEnabled": true, "targets": { "codex": true, "claude": true, "gemini": true } },
+    { "id": "provider-rotation", "path": "skills-pack/provider-rotation", "source": "bundled", "isEnabled": true, "targets": { "codex": true, "claude": true, "gemini": true } },
+    { "id": "hooks-wizard", "path": "internal-skills/hooks-wizard", "source": "bundled", "isEnabled": true, "targets": { "codex": true, "claude": true, "gemini": true } },
+    { "id": "commands-wizard", "path": "internal-skills/commands-wizard", "source": "bundled", "isEnabled": true, "targets": { "codex": true, "claude": true, "gemini": true } },
+    { "id": "mcp-wizard", "path": "internal-skills/mcp-wizard", "source": "bundled", "isEnabled": true, "targets": { "codex": true, "claude": true, "gemini": true } },
+    { "id": "skills-wizard", "path": "internal-skills/skills-wizard", "source": "bundled", "isEnabled": true, "targets": { "codex": true, "claude": true, "gemini": true } }
+  ]
+}

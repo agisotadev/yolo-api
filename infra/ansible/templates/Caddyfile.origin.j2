@@ -40,15 +40,27 @@
 }
 
 {{ runtime_domains.control }} {
-    root * {{ origin_control_root }}
-    try_files {path} /index.html
-    file_server
+    @tailnet remote_ip {{ headscale_cidr }}
+    handle @tailnet {
+        root * {{ origin_control_root }}
+        try_files {path} /index.html
+        file_server
+    }
+    handle {
+        respond "forbidden" 403
+    }
 }
 
 {{ runtime_domains.api }} {
-    @root path /
-    handle @root {
+    @tailnet remote_ip {{ headscale_cidr }}
+    handle @tailnet {
+        @root path /
+        handle @root {
+            respond "forbidden" 403
+        }
+        reverse_proxy 127.0.0.1:{{ yoloapi_port }}
+    }
+    handle {
         respond "forbidden" 403
     }
-    reverse_proxy 127.0.0.1:{{ yoloapi_port }}
 }

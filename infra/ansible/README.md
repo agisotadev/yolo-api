@@ -5,6 +5,7 @@
 - Scans and rewrites branding/link references.
 - Runs per-app build/test checks.
 - Prepares local runtime deploy for `yoloapi` + `control`.
+- Enforces tailnet-only access on `api.zed.md` and `control.zed.md` via Caddy `remote_ip` ACL.
 - Generates Caddy routing config for:
   - `counter.zed.md`
   - `yolo.zed.md` (Sparkle feed + release artifacts)
@@ -19,6 +20,12 @@ cp group_vars/all.yml.example group_vars/all.yml
 # Fill github_owner/github_repo and secrets (vault/env)
 ansible-playbook playbooks/site.yml
 ```
+
+Important variables in `group_vars/all.yml`:
+- `yoloapi_tailnet_only` (default `true`)
+- `headscale_cidr`
+- `yoloapi_management_key`
+- `yoloapi_api_key`
 
 ## Deploy Edge Origin (control.zed.md + api.zed.md + yolo.zed.md release gateway)
 ```bash

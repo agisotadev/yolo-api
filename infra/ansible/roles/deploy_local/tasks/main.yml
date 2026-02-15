@@ -39,10 +39,42 @@
     dest: "{{ workspace_root }}/infra/ansible/files/Caddyfile.generated"
     mode: "0644"
 
-- name: Start yoloapi in background (local)
+- name: Detect tailnet IPv4 using tailscale
   ansible.builtin.shell: |
-    pgrep -f 'apps/yoloapi' >/dev/null || \
-    (cd '{{ apps_root }}/yoloapi' && nohup go run ./cmd/server >/tmp/yoloapi.log 2>&1 &)
+    set -euo pipefail
+    if command -v tailscale >/dev/null 2>&1; then
+      tailscale ip -4 | head -n 1
+    fi
+  args:
+    executable: /bin/bash
+  register: tailscale_ipv4
+  changed_when: false
+  failed_when: false
+
+- name: Resolve effective yoloapi bind IP
+  ansible.builtin.set_fact:
+    yoloapi_effective_bind_ip: >-
+      {{ (tailscale_ipv4.stdout | trim) if (tailscale_ipv4.stdout | trim | length > 0) else (yoloapi_bind_ip | default('', true)) }}
+
+- name: Fail when tailnet-only deploy has no bind IP
+  ansible.builtin.fail:
+    msg: >-
+      tailnet-only deployment requested but no tailnet IPv4 was detected.
+      Install/login tailscale or set yoloapi_bind_ip in group_vars.
+  when:
+    - yoloapi_tailnet_only | default(true) | bool
+    - (yoloapi_effective_bind_ip | default('') | trim | length) == 0
+
+- name: Render local yoloapi config
+  ansible.builtin.template:
+    src: yoloapi.local.config.yaml.j2
+    dest: "{{ workspace_root }}/infra/ansible/files/yoloapi.local.config.yaml"
+    mode: "0600"
+
+- name: Restart yoloapi in background (local)
+  ansible.builtin.shell: |
+    pgrep -f 'apps/yoloapi' >/dev/null && pkill -f 'apps/yoloapi' || true
+    (cd '{{ apps_root }}/yoloapi' && nohup go run ./cmd/server --config '{{ workspace_root }}/infra/ansible/files/yoloapi.local.config.yaml' >/tmp/yoloapi.log 2>&1 &)
   args:
     executable: /bin/bash
   changed_when: true

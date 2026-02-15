@@ -319,8 +319,8 @@ actor CommandsStore {
 
   /// Initialize commands from payload (one-time only)
   private func initializeFromPayloadIfNeeded() {
-    // Check if already initialized
-    if fm.fileExists(atPath: paths.indexURL.path) {
+    // If index exists and already has commands, keep user state untouched.
+    if fm.fileExists(atPath: paths.indexURL.path), !load().isEmpty {
       return
     }
 

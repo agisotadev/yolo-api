@@ -99,6 +99,9 @@ This does not diminish what Counter achieved. It reflects a shift in focus to wh
   - Uni-Import (paste/drag JSON), per-server enable toggle, per-target toggles (Codex/Claude/Gemini), and connectivity **Test**.
   - Storage: `~/.counter/mcp-servers.json`
   - Exports enabled servers into `~/.claude/settings.json` (and writes a helper file `~/.counter/mcp-enabled-claude.json`).
+- **Extensions bootstrap (Settings › Extensions)**:
+  - On first load, Counter seeds bundled presets for Commands/Hooks/MCP/Skills so the tabs are not empty.
+  - “Import” then merges additional items from `~/.codex`, `~/.claude`, and `~/.gemini` with dedupe.
 - **Claude Code notifications (Settings › Claude Code › Notifications)**:
   - Installs/removes hooks that forward permission/completion events via `counter://notify` and provides a self-test.
 - **Dialectics (Settings › Dialectics)**:

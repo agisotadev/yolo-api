@@ -1,1 +1,79 @@
-[]
+[
+  {
+    "id": "code-review",
+    "path": "library/code-review.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  },
+  {
+    "id": "plan-feature",
+    "path": "library/plan-feature.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  },
+  {
+    "id": "fix-ci",
+    "path": "library/fix-ci.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  },
+  {
+    "id": "write-tests",
+    "path": "library/write-tests.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  },
+  {
+    "id": "harden-security",
+    "path": "library/harden-security.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  },
+  {
+    "id": "docs-update",
+    "path": "library/docs-update.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  },
+  {
+    "id": "release-checklist",
+    "path": "library/release-checklist.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  },
+  {
+    "id": "incident-rca",
+    "path": "library/incident-rca.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  },
+  {
+    "id": "tailnet-verify",
+    "path": "library/tailnet-verify.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  },
+  {
+    "id": "mcp-onboard",
+    "path": "library/mcp-onboard.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  },
+  {
+    "id": "prompt-refine",
+    "path": "library/prompt-refine.md",
+    "source": "bundled",
+    "isEnabled": true,
+    "installedAt": "2026-02-15T00:00:00Z"
+  }
+]

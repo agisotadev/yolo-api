@@ -1,0 +1,64 @@
+{
+  "servers": [
+    {
+      "name": "filesystem-local",
+      "kind": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "~/"],
+      "meta": {
+        "description": "Local filesystem access for project navigation and edits.",
+        "repositoryURL": "https://github.com/modelcontextprotocol/servers"
+      },
+      "enabled": true,
+      "targets": { "codex": true, "claude": true, "gemini": true }
+    },
+    {
+      "name": "fetch-web",
+      "kind": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-fetch"],
+      "meta": {
+        "description": "HTTP/HTTPS fetch for documentation and lightweight web data.",
+        "repositoryURL": "https://github.com/modelcontextprotocol/servers"
+      },
+      "enabled": true,
+      "targets": { "codex": true, "claude": true, "gemini": true }
+    },
+    {
+      "name": "git-local",
+      "kind": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-git"],
+      "meta": {
+        "description": "Repository introspection and git operations.",
+        "repositoryURL": "https://github.com/modelcontextprotocol/servers"
+      },
+      "enabled": true,
+      "targets": { "codex": true, "claude": true, "gemini": true }
+    },
+    {
+      "name": "memory",
+      "kind": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
+      "meta": {
+        "description": "Persistent memory for long-running assistant context.",
+        "repositoryURL": "https://github.com/modelcontextprotocol/servers"
+      },
+      "enabled": true,
+      "targets": { "codex": true, "claude": true, "gemini": true }
+    },
+    {
+      "name": "sequential-thinking",
+      "kind": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "meta": {
+        "description": "Structured multi-step reasoning helper.",
+        "repositoryURL": "https://github.com/modelcontextprotocol/servers"
+      },
+      "enabled": true,
+      "targets": { "codex": true, "claude": true, "gemini": true }
+    }
+  ]
+}

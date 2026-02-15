@@ -15,6 +15,15 @@ enum SkillCreationError: LocalizedError {
 }
 
 actor SkillsStore {
+  private struct SkillCatalogFile: Codable { let skills: [SkillCatalogEntry] }
+  private struct SkillCatalogEntry: Codable {
+    let id: String
+    let path: String
+    let source: String?
+    let isEnabled: Bool?
+    let targets: MCPServerTargets?
+  }
+
   struct Paths {
     let root: URL
     let libraryDir: URL
@@ -41,7 +50,8 @@ actor SkillsStore {
   }
 
   func list() -> [SkillRecord] {
-    load()
+    initializeFromPayloadIfNeeded()
+    return load()
   }
 
   func record(id: String) -> SkillRecord? {
@@ -683,5 +693,98 @@ metadata:
       trimmed.removeLast()
     }
     return trimmed
+  }
+
+  private func initializeFromPayloadIfNeeded() {
+    if fm.fileExists(atPath: paths.indexURL.path), !load().isEmpty {
+      return
+    }
+    let catalog = loadBundledCatalog()
+    guard !catalog.isEmpty else { return }
+
+    try? fm.createDirectory(at: paths.libraryDir, withIntermediateDirectories: true)
+
+    var records: [SkillRecord] = []
+    for entry in catalog {
+      let skillID = entry.id.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !skillID.isEmpty else { continue }
+      guard let sourceDir = resolveBundledDirectory(for: entry.path) else { continue }
+      let sourceSkillFile = sourceDir.appendingPathComponent("SKILL.md", isDirectory: false)
+      guard fm.fileExists(atPath: sourceSkillFile.path) else { continue }
+
+      let destination = paths.libraryDir.appendingPathComponent(skillID, isDirectory: true)
+      if !fm.fileExists(atPath: destination.path) {
+        try? fm.copyItem(at: sourceDir, to: destination)
+      }
+      try? writeMarker(to: destination, id: skillID, sourceType: "bundled")
+
+      let sourceLabel = (entry.source?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false)
+        ? entry.source!
+        : "Bundled"
+      let metadata = (try? parseSkillMetadata(at: destination, sourceLabel: sourceLabel)) ?? ParsedMetadata(
+        name: skillID,
+        description: skillID,
+        summary: skillID,
+        tags: [],
+        source: sourceLabel
+      )
+      records.append(
+        SkillRecord(
+          id: skillID,
+          name: metadata.name,
+          description: metadata.description,
+          summary: metadata.summary,
+          tags: metadata.tags,
+          source: metadata.source,
+          path: destination.path,
+          isEnabled: entry.isEnabled ?? true,
+          targets: entry.targets ?? MCPServerTargets(codex: true, claude: true, gemini: true),
+          installedAt: Date()
+        )
+      )
+    }
+    if !records.isEmpty {
+      save(records)
+    }
+  }
+
+  private func loadBundledCatalog() -> [SkillCatalogEntry] {
+    let bundle = Bundle.main
+    var urls: [URL] = []
+    if let url = bundle.url(forResource: "skills-catalog", withExtension: "json") {
+      urls.append(url)
+    }
+    if let url = bundle.url(
+      forResource: "skills-catalog",
+      withExtension: "json",
+      subdirectory: "payload"
+    ) {
+      urls.append(url)
+    }
+    for url in urls {
+      guard let data = try? Data(contentsOf: url) else { continue }
+      let decoder = JSONDecoder()
+      if let wrapped = try? decoder.decode(SkillCatalogFile.self, from: data) {
+        return wrapped.skills
+      }
+      if let list = try? decoder.decode([SkillCatalogEntry].self, from: data) {
+        return list
+      }
+    }
+    return []
+  }
+
+  private func resolveBundledDirectory(for relativePath: String) -> URL? {
+    let trimmed = relativePath.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return nil }
+    guard let resourceRoot = Bundle.main.resourceURL else { return nil }
+
+    let payloadPath = resourceRoot.appendingPathComponent("payload", isDirectory: true)
+      .appendingPathComponent(trimmed, isDirectory: true)
+    if fm.fileExists(atPath: payloadPath.path) { return payloadPath }
+
+    let directPath = resourceRoot.appendingPathComponent(trimmed, isDirectory: true)
+    if fm.fileExists(atPath: directPath.path) { return directPath }
+    return nil
   }
 }

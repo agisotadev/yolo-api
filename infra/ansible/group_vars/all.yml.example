@@ -42,9 +42,17 @@ cloudflare_api_token: "{{ lookup('env', 'CLOUDFLARE_API_TOKEN') }}"
 # Headscale / tailnet access control
 headscale_interface: "tailscale0"
 headscale_cidr: "100.64.0.0/10"
-yoloapi_bind_ip: "100.100.100.100"
+yoloapi_tailnet_only: true
+yoloapi_bind_ip: ""
 yoloapi_port: 8317
 control_port: 5173
+yoloapi_management_key: "{{ lookup('env', 'YOLOAPI_MANAGEMENT_KEY') | default('pizdariki', true) }}"
+yoloapi_api_key: "{{ lookup('env', 'YOLOAPI_API_KEY') | default(yoloapi_management_key, true) }}"
+yoloapi_routing_strategy: "round-robin"
+yoloapi_request_retry: 3
+yoloapi_max_retry_interval: 30
+yoloapi_switch_project: true
+yoloapi_switch_preview_model: true
 
 # Rebranding / legacy cleanup
 rebrand_map:

@@ -1,0 +1,24 @@
+host: "{{ yoloapi_effective_bind_ip }}"
+port: {{ yoloapi_port }}
+
+remote-management:
+  allow-remote: true
+  secret-key: "{{ yoloapi_management_key }}"
+  disable-control-panel: false
+  panel-github-repository: "https://github.com/{{ github_owner }}/{{ github_repo }}/tree/main/apps/control"
+
+auth-dir: "~/.yoloapi"
+
+api-keys:
+  - "{{ yoloapi_api_key }}"
+
+debug: false
+request-retry: {{ yoloapi_request_retry | default(3) }}
+max-retry-interval: {{ yoloapi_max_retry_interval | default(30) }}
+
+quota-exceeded:
+  switch-project: {{ yoloapi_switch_project | default(true) | bool | lower }}
+  switch-preview-model: {{ yoloapi_switch_preview_model | default(true) | bool | lower }}
+
+routing:
+  strategy: "{{ yoloapi_routing_strategy | default('round-robin') }}"

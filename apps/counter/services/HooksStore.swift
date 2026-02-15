@@ -2,6 +2,7 @@ import Foundation
 
 actor HooksStore {
   struct Paths { let home: URL; let fileURL: URL }
+  private struct HookPresetFile: Codable { let rules: [HookRule] }
 
   static func defaultPaths(fileManager: FileManager = .default) -> Paths {
     let home = SessionPreferencesStore.getRealUserHomeURL()
@@ -18,7 +19,10 @@ actor HooksStore {
     self.fm = fileManager
   }
 
-  func list() -> [HookRule] { load() }
+  func list() -> [HookRule] {
+    initializeFromPayloadIfNeeded()
+    return load()
+  }
 
   func upsert(_ rule: HookRule) throws {
     var list = load()
@@ -87,5 +91,50 @@ actor HooksStore {
     try fm.moveItem(at: tmp, to: paths.fileURL)
     cache = list
   }
-}
 
+  private func initializeFromPayloadIfNeeded() {
+    if fm.fileExists(atPath: paths.fileURL.path), !load().isEmpty {
+      return
+    }
+    let rules = loadBundledRules()
+    guard !rules.isEmpty else { return }
+    let normalized = rules.map { rule in
+      var out = rule
+      if out.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        out.id = UUID().uuidString
+      }
+      if out.source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        out.source = "bundled"
+      }
+      return out
+    }
+    try? save(normalized)
+  }
+
+  private func loadBundledRules() -> [HookRule] {
+    let bundle = Bundle.main
+    var urls: [URL] = []
+    if let url = bundle.url(forResource: "hook-presets", withExtension: "json") {
+      urls.append(url)
+    }
+    if let url = bundle.url(
+      forResource: "hook-presets",
+      withExtension: "json",
+      subdirectory: "payload"
+    ) {
+      urls.append(url)
+    }
+    for url in urls {
+      guard let data = try? Data(contentsOf: url) else { continue }
+      let decoder = JSONDecoder()
+      decoder.dateDecodingStrategy = .iso8601
+      if let wrapped = try? decoder.decode(HookPresetFile.self, from: data) {
+        return wrapped.rules
+      }
+      if let list = try? decoder.decode([HookRule].self, from: data) {
+        return list
+      }
+    }
+    return []
+  }
+}
